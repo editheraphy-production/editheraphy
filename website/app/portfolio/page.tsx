@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { createServiceClient } from "@/lib/supabase-server";
+import { getPublishedPortfolio, showcasePhotos } from "@/lib/portfolio-showcase";
 import { StudioPortfolios } from "@/components/portfolio/StudioPortfolios";
 import { PortfolioGrid } from "@/components/portfolio/PortfolioGrid";
 import { PageHero } from "@/components/layout/PageHero";
-import type { PortfolioItem } from "@/types";
 
 export const metadata: Metadata = {
   title: "Portfolio",
@@ -15,18 +14,7 @@ export const metadata: Metadata = {
 export const revalidate = 3600;
 
 export default async function PortfolioPage() {
-  let items: PortfolioItem[] = [];
-  try {
-    const db = createServiceClient();
-    const { data } = await db
-      .from("edi_portfolio_items")
-      .select("*")
-      .eq("is_published", true)
-      .order("sort_order");
-    items = (data as PortfolioItem[]) ?? [];
-  } catch {
-    // DB unavailable
-  }
+  const items = await getPublishedPortfolio();
 
   return (
     <>
@@ -37,13 +25,8 @@ export default async function PortfolioPage() {
       />
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-        <StudioPortfolios items={items} />
-        <section aria-labelledby="before-after-title" className="mt-14">
-          <h2 id="before-after-title" className="mb-6 text-2xl font-bold tracking-tight text-ep-navy">
-            Before &amp; after examples
-          </h2>
-          <PortfolioGrid items={items} />
-        </section>
+        <PortfolioGrid photos={showcasePhotos(items)} />
+        <div className="mt-16"><StudioPortfolios items={items} /></div>
         <div className="mt-16 text-center">
           <Link
             href="/order"

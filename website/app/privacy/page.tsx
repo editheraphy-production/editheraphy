@@ -10,7 +10,7 @@ export default function PrivacyPage() {
     <MarketingPage
       eyebrow="Legal"
       title="Privacy Policy"
-      description="Last updated: June 2026. We take your data and your clients' property photos seriously."
+      description="Last updated: December 2026. We take your data and your clients' property photos seriously."
     >
       <div className="prose prose-slate max-w-none prose-headings:font-display prose-headings:text-ep-ink prose-p:text-ep-muted prose-li:text-ep-muted">
         <h2>What we collect</h2>
@@ -26,6 +26,12 @@ export default function PrivacyPage() {
           about order status, and improve our service. Property photos are
           accessed only for the purpose of editing and are handled under strict
           confidentiality.
+        </p>
+
+        <p>
+          If you join the AI Editor early-access list, we store your email and
+          signup date to contact you about early access and launch. You can
+          ask us to remove your email at any time.
         </p>
 
         <h2>Data retention</h2>
