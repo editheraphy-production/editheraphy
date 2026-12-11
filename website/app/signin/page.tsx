@@ -12,9 +12,9 @@ export const metadata: Metadata = { title: "Sign in" };
 export default async function SignInPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string; error?: string }>;
+  searchParams: Promise<{ next?: string; error?: string; reset?: string }>;
 }) {
-  const { next, error } = await searchParams;
+  const { next, error, reset } = await searchParams;
   const safeNext = safeNextPath(next ?? null) ?? undefined;
 
   // Already signed in? Don't show a login form — go where they belong.
@@ -31,6 +31,7 @@ export default async function SignInPage({
         googleEnabled={process.env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED === "true"}
         next={safeNext}
         initialError={error}
+        passwordReset={reset === "success"}
       />
     </main>
   );

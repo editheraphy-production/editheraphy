@@ -80,7 +80,7 @@ export async function resolveAccountContext(
   // well as user id: the applicant may have applied before ever signing in, so
   // there is no auth_user_id on the row yet. Without this rung they'd fall
   // through to "unknown" and be told to sign up again.
-  if (user.email) {
+  if (user.email && user.email_confirmed_at) {
     const { data: application } = await db
       .from("edi_partner_applications")
       .select("id, status")
@@ -102,7 +102,6 @@ export async function resolveAccountContext(
       return context("editor_pending");
     }
   }
-
 
   // 4 — a photographer with a client-portal row.
   const { data: photographer } = await db

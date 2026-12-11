@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { resolveAccountContext } from "@/lib/account-context";
 import { getSessionUser, createServiceClient } from "@/lib/supabase-server";
 
 // Photographer self-registration. No approval step — as soon as the row
@@ -34,31 +35,36 @@ export async function POST(req: Request) {
     );
   }
 
-  const db = createServiceClient();
-
-  // Already registered? Idempotent — a double submit or a back-button retry
-  // should land them in the portal, not on an error.
-  const { data: existing } = await db
-    .from("edi_partner_clients")
-    .select("id")
-    .eq("auth_user_id", user.id)
-    .maybeSingle();
-
-  if (existing) {
-    return NextResponse.json({ ok: true, redirectTo: "/client-portal" });
+  if (!user.email || !user.email_confirmed_at) {
+    return NextResponse.json({ error: "Verify your email first." }, { status: 403 });
   }
 
-  const { error } = await db.from("edi_partner_clients").insert({
-    business_name: parsed.data.businessName,
-    contact_email: user.email ?? null,
-    auth_user_id: user.id,
-    partner_team_id: null,
-  });
+  try {
+    const account = await resolveAccountContext(user);
+    if (account.role !== "unknown") {
+      return NextResponse.json({ ok: true, redirectTo: account.redirectTo });
+    }
 
-  if (error) {
-    console.error("[join/photographer] insert failed:", error);
+    const db = createServiceClient();
+    const { error } = await db.from("edi_partner_clients").insert({
+      business_name: parsed.data.businessName,
+      contact_email: user.email,
+      auth_user_id: user.id,
+      partner_team_id: null,
+    });
+    if (error) {
+      if (error.code !== "23505") throw error;
+      // A concurrent registration may have won the unique auth_user_id insert.
+      const { data: existing } = await db.from("edi_partner_clients")
+        .select("id")
+        .eq("auth_user_id", user.id)
+        .maybeSingle();
+      if (!existing) throw error;
+    }
+  } catch (error) {
+    console.error("[join/photographer] registration failed:", error);
     return NextResponse.json(
-      { error: "Could not finish setting up your account." },
+      { error: "Could not finish setting up your account. Please try again." },
       { status: 500 },
     );
   }

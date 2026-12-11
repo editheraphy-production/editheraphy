@@ -13,10 +13,10 @@ const PATHS = [
     icon: Camera,
     title: "I'm a photographer",
     blurb:
-      "Send us your shoots and track every edit your team is working on. No approval needed — your portal opens straight away.",
+      "Send us your shoots and track every edit your team is working on. Verify your email to open your portal.",
     cta: "Create my account",
     href: "/join/photographer",
-    timing: "Instant access",
+    timing: "Email verification",
     instant: true,
   },
   {

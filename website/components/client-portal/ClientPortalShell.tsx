@@ -8,14 +8,13 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
-import { LogOut, Loader2 } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { PARTNER_CLIENT_ROLE } from "@/lib/partners-portal";
 
-interface ClientSession {
+export interface ClientSession {
   userId: string;
-  teamId: string;
+  teamId: string | null;
   clientId: string;
   email: string;
 }
@@ -31,76 +30,31 @@ export function useClientSession(): ClientSession {
   return ctx;
 }
 
-// Client-side guard for the photographer portal. Mirrors PartnerDashboardShell
-// but requires role 'partner_client' + a bound partner_client_id. Sessions are
-// held client-side (no @supabase/ssr cookies), so the guard lives here; the data
-// itself is protected by RLS scoped on auth.uid().
-export function ClientPortalShell({ children }: { children: ReactNode }) {
+export function ClientPortalShell({
+  children,
+  session,
+}: {
+  children: ReactNode;
+  session: ClientSession;
+}) {
   const router = useRouter();
   const [queryClient] = useState(() => new QueryClient());
-  const [session, setSession] = useState<ClientSession | null>(null);
-  const [state, setState] = useState<"checking" | "ready" | "denied">(
-    "checking",
-  );
+  const [signOutError, setSignOutError] = useState(false);
 
   useEffect(() => {
-    let active = true;
-
-    async function resolve() {
-      const { data } = await supabase.auth.getSession();
-      const user = data.session?.user;
-      const role = user?.app_metadata?.role;
-      const teamId = user?.app_metadata?.partner_team_id as string | undefined;
-      const clientId = user?.app_metadata?.partner_client_id as
-        | string
-        | undefined;
-
-      if (!user || role !== PARTNER_CLIENT_ROLE || !teamId || !clientId) {
-        if (active) {
-          setState("denied");
-          router.replace("/signin");
-        }
-        return;
-      }
-
-      if (active) {
-        setSession({
-          userId: user.id,
-          teamId,
-          clientId,
-          email: user.email ?? "",
-        });
-        setState("ready");
-      }
-    }
-
-    resolve();
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
-      if (!s && active) {
-        setState("denied");
-        router.replace("/signin");
-      }
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") router.replace("/signin");
     });
-
-    return () => {
-      active = false;
-      sub.subscription.unsubscribe();
-    };
+    return () => data.subscription.unsubscribe();
   }, [router]);
 
   async function handleLogout() {
-    await supabase.auth.signOut();
-    router.replace("/signin");
-  }
-
-  if (state !== "ready" || !session) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-ep-surface">
-        <Loader2 className="h-6 w-6 animate-spin text-ep-blue" aria-hidden />
-        <span className="sr-only">Loading…</span>
-      </div>
-    );
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+    if (error) {
+      setSignOutError(true);
+      return;
+    }
+    window.location.replace("/signin");
   }
 
   return (
@@ -122,7 +76,10 @@ export function ClientPortalShell({ children }: { children: ReactNode }) {
               </button>
             </div>
           </header>
-          <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">{children}</div>
+          <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+            {signOutError && <p role="alert" className="mb-4 text-sm text-red-600">Couldn&apos;t sign out. Please try again.</p>}
+            {children}
+          </div>
         </div>
       </ClientSessionContext.Provider>
     </QueryClientProvider>
