@@ -6,7 +6,7 @@ This repository organizes the Editheraphy Production website and the versioned m
 
 | Area | What belongs here |
 | --- | --- |
-| [Website](website/) | Website source, assets, and app-specific tests. The export has been reviewed. See the [migration plan](website/MIGRATION.md). |
+| [Website](website/) | Website source, assets, and app-specific tests. The available source is imported. See the [migration plan](website/MIGRATION.md). |
 | [Editing teams](operations/editing-teams/) | Assignment, editing, review, and delivery procedures and templates. |
 | [Customers](operations/customers/) | Intake, handoff, revision, and support procedures and templates. |
 | [Sales](operations/sales/) | Lead qualification, proposal, and follow-up playbooks and templates. |
@@ -23,6 +23,6 @@ This repository organizes the Editheraphy Production website and the versioned m
 2. For a change spanning areas, identify which area owns each definition and link to it from the other areas. Update affected instructions and tests together.
 3. Open a pull request describing what changed, how you checked it, and any unresolved decisions.
 
-For development and testing, use the commands documented by the component you change. The repository currently contains documentation and placeholders. Runtime, build, database, and test commands will be documented when the corresponding components arrive.
+For development and testing, use the commands documented by the component you change. See the [website development guide](website/README.md) for current build prerequisites and CI behavior.
 
 For sales and operations, use this repository for reusable playbooks and templates. Keep customer records, contact lists, contracts, editing footage, and production data in their approved systems. Use synthetic examples in Git.

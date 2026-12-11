@@ -1,0 +1,61 @@
+import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { MarketingShell } from "@/components/MarketingShell";
+import { PageHero } from "@/components/layout/PageHero";
+import { getSessionUser } from "@/lib/supabase-server";
+import { resolveAccountContext } from "@/lib/account-context";
+import { PhotographerJoinForm } from "@/components/auth/PhotographerJoinForm";
+import { SignInCard } from "@/components/auth/SignInCard";
+
+export const metadata: Metadata = { title: "Join as a photographer" };
+
+// Two states in one route: sign in first, then name the studio. Keeping them
+// on one URL means the Google round-trip returns here rather than dumping the
+// person back at a generic sign-in with their intent lost.
+export default async function PhotographerJoinPage() {
+  const user = await getSessionUser();
+
+  if (user) {
+    // Already known to us? Don't ask them to register twice.
+    const account = await resolveAccountContext(user);
+    if (account.role !== "unknown") redirect(account.redirectTo);
+  }
+
+  return (
+    <MarketingShell contentClassName="min-h-screen bg-ep-mint pt-20 pb-24 md:pb-12">
+      <PageHero
+        eyebrow="Photographers"
+        title={user ? "One last thing" : "Create your account"}
+        description={
+          user
+            ? "Tell us what to call your studio and your portal is ready."
+            : "Sign in first — then you'll be straight into your portal."
+        }
+      />
+
+      <div className="mx-auto max-w-md px-4 pb-16 sm:px-6">
+        {user ? (
+          <div className="rounded-2xl border border-ep-border bg-white p-6">
+            <p className="mb-5 text-sm text-ep-muted">
+              Signed in as <span className="font-semibold text-ep-navy">{user.email}</span>
+            </p>
+            <PhotographerJoinForm
+              defaultName={
+                (user.user_metadata?.full_name as string | undefined) ?? ""
+              }
+            />
+          </div>
+        ) : (
+          <div className="flex justify-center">
+            <SignInCard
+              googleEnabled={
+                process.env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED === "true"
+              }
+              next="/join/photographer"
+            />
+          </div>
+        )}
+      </div>
+    </MarketingShell>
+  );
+}
