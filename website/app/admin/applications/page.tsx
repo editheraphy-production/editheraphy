@@ -29,6 +29,7 @@ type ApplicationRow = {
   status: "pending" | "approved" | "rejected";
   reviewed_at: string | null;
   review_note: string | null;
+  edi_partner_teams: { display_name: string; bio: string | null } | null;
 };
 
 function queueHref(status: string, page = 1) {
@@ -55,14 +56,15 @@ export default async function AdminApplicationsPage({
     const db = createServiceClient();
     let query = db
       .from("edi_partner_applications")
-      .select("id, created_at, team_name, contact_name, email, phone, portfolio_link, team_size, experience_years, message, status, reviewed_at, review_note", { count: "exact" });
+      .select("id, created_at, team_name, contact_name, email, phone, portfolio_link, team_size, experience_years, message, status, reviewed_at, review_note, edi_partner_teams(display_name, bio)", { count: "exact" });
     if (status.value !== "all") query = query.eq("status", status.value);
     const result = await query
       .order("created_at", { ascending: false })
       .order("id", { ascending: false })
-      .range(start, start + pageSize - 1);
+      .range(start, start + pageSize - 1)
+      .overrideTypes<ApplicationRow[], { merge: false }>();
     if (result.error) throw result.error;
-    rows = result.data as ApplicationRow[];
+    rows = result.data;
     count = result.count ?? 0;
   } catch (error) {
     console.error("[admin/applications] could not load queue", error);
