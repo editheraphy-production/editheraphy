@@ -16,9 +16,6 @@ export const WorksetInput = CreateOrderSchema.pick({
     if (items.length > 6 || new Set(items.map((item) => item.serviceType)).size !== items.length) {
       context.addIssue({ code: "custom", path: ["items"], message: "Select each photo service once." });
     }
-    if (items.some(({ serviceType }) => serviceType === "video_walkthrough")) {
-      context.addIssue({ code: "custom", path: ["items"], message: "Preview-first checkout is available for photos only." });
-    }
   });
 
 const note = z.string().trim().min(1).max(1000);

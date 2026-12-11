@@ -15,7 +15,7 @@ const FEATURED: ServiceType[] = [
   "sky_replacement",
   "twilight_conversion",
   "virtual_staging",
-  "video_walkthrough",
+  "drone_edit",
 ];
 
 export const ServicesOverview: FC = () => (

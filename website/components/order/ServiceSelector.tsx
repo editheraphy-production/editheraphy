@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { Check, Clapperboard, Minus, Plane, Plus, X } from "lucide-react";
+import { Check, Minus, Plane, Plus, X } from "lucide-react";
 import { useOrderStore } from "@/store/orderStore";
 import { SERVICE_LABELS, SERVICE_DESCRIPTIONS, SERVICE_PRICES_CENTS, SERVICE_UNITS, formatCents } from "@/lib/pricing";
-import { MAX_QUANTITY_PER_ITEM, SERVICE_TYPES } from "@/lib/validations/order";
+import { MAX_QUANTITY_PER_ITEM, ORDERABLE_SERVICE_TYPES } from "@/lib/validations/order";
 import { cn } from "@/lib/utils";
 import type { ServiceType } from "@/types";
 
@@ -64,10 +64,9 @@ export function ServiceSelector() {
 
   return (
     <div className="grid gap-3 sm:grid-cols-2">
-      {SERVICE_TYPES.map((type) => {
+      {ORDERABLE_SERVICE_TYPES.map((type) => {
         const quantity = items.find((item) => item.serviceType === type)?.quantity ?? 0;
         const photo = serviceImages[type];
-        const Icon = type === "video_walkthrough" ? Clapperboard : Plane;
         const name = SERVICE_LABELS[type];
 
         return (
@@ -77,7 +76,7 @@ export function ServiceSelector() {
           )}>
             <div className="flex items-center gap-3">
               <div className="relative flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-ep-blue-50 text-ep-blue">
-                {photo ? <Image src={`/images/before-after/${photo}-after.jpg`} fill sizes="56px" alt="" className="object-cover" /> : <Icon size={22} aria-hidden="true" />}
+                {photo ? <Image src={`/images/before-after/${photo}-after.jpg`} fill sizes="56px" alt="" className="object-cover" /> : <Plane size={22} aria-hidden="true" />}
               </div>
               <div className="min-w-0">
                 <h3 className="font-semibold leading-snug text-ep-navy">{name}</h3>

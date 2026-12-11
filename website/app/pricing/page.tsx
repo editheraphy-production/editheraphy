@@ -41,7 +41,7 @@ export default function PricingPage() {
         <section className="mb-16">
           <h2 className="text-xl font-bold text-ep-navy">Pay-as-you-go</h2>
           <p className="mt-1 text-sm text-ep-muted">
-            Prices are in USD and billed per finished image, room, or video.
+            Prices are in USD and billed per finished image or room.
           </p>
           <div className="mt-6 overflow-hidden rounded-xl border border-ep-border bg-white shadow-sm">
             <table className="w-full text-sm">
@@ -68,16 +68,15 @@ export default function PricingPage() {
                       {SERVICE_LABELS[type]}
                     </td>
                     <td className="px-6 py-4 text-right font-bold text-ep-blue">
-                      {formatCents(SERVICE_PRICES_CENTS[type])}{" "}
-                      <span className="font-normal text-ep-muted">
-                        / {SERVICE_UNITS[type].replace("per ", "")}
-                      </span>
+                      {type === "video_walkthrough" ? "Coming soon" : (
+                        <>
+                          {formatCents(SERVICE_PRICES_CENTS[type])}{" "}
+                          <span className="font-normal text-ep-muted">/ {SERVICE_UNITS[type].replace("per ", "")}</span>
+                        </>
+                      )}
                     </td>
                     <td className="hidden px-6 py-4 text-right text-ep-muted sm:table-cell">
-                      {type === "virtual_staging" ||
-                      type === "video_walkthrough"
-                        ? "48 hr"
-                        : "24 hr"}
+                      {type === "video_walkthrough" ? "—" : type === "virtual_staging" ? "48 hr" : "24 hr"}
                     </td>
                   </tr>
                 ))}

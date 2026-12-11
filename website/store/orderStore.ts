@@ -3,6 +3,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { ServiceType } from "@/types";
+import { ORDERABLE_SERVICE_TYPES } from "@/lib/validations/order";
 
 interface OrderItem {
   serviceType: ServiceType;
@@ -89,6 +90,12 @@ export const useOrderStore = create<OrderState>()(
     }),
     {
       name: "editheraphy-order-draft",
+      version: 1,
+      migrate: (persisted) => {
+        const draft = persisted as Partial<OrderState> | undefined;
+        const items = draft?.items?.filter(({ serviceType }) => ORDERABLE_SERVICE_TYPES.some((type) => type === serviceType)) ?? [];
+        return { ...initialState, ...draft, items, step: items.length && items.length === draft?.items?.length ? draft.step ?? 1 : 1 };
+      },
       partialize: (state) => ({
         step: state.step,
         items: state.items,
