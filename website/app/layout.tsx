@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "@fontsource-variable/dm-sans";
 import { Analytics } from "@vercel/analytics/react";
 import { SupportChatWidget } from "@/components/SupportChatWidget";
+import { formatCents, SERVICE_PRICES_CENTS } from "@/lib/pricing";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s · Editheraphy",
   },
   description:
-    "Professional real estate photo and video editing for US photographers. HDR blending, sky replacement, virtual staging. MLS-ready results in 24 hours. Starting $0.99/image.",
+    `Professional real estate photo and video editing for US photographers. MLS-ready HDR blends for ${formatCents(SERVICE_PRICES_CENTS.hdr_blend)} per finished image.`,
   keywords: [
     "real estate photo editing service",
     "real estate photo editor",
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Editheraphy — Real Estate Photo Editing · 24-Hour Delivery",
     description:
-      "24-hour real estate photo editing. MLS-ready. Starting $0.99/image.",
+      `24-hour real estate photo editing. MLS-ready HDR blends for ${formatCents(SERVICE_PRICES_CENTS.hdr_blend)} per finished image.`,
     siteName: "Editheraphy",
     type: "website",
     url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://editheraphy.com",

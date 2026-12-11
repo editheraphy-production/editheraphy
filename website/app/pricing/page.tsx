@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Check, Mail } from "lucide-react";
 import {
+  RUSH_MULTIPLIER,
   SERVICE_LABELS,
   SERVICE_PRICES_CENTS,
   SERVICE_UNITS,
@@ -13,8 +13,7 @@ import { OrderTrustBadges } from "@/components/order/OrderTrust";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description:
-    "Transparent per-image pricing and monthly subscription plans. Starting at $0.99/image — no hidden fees.",
+  description: `Pay-as-you-go real estate photo editing. HDR blending is ${formatCents(SERVICE_PRICES_CENTS.hdr_blend)} per finished image.`,
 };
 
 const PAYG_SERVICES: ServiceType[] = [
@@ -27,55 +26,13 @@ const PAYG_SERVICES: ServiceType[] = [
   "drone_edit",
 ];
 
-const plans = [
-  {
-    name: "Starter",
-    price: 299,
-    description: "For part-time photographers",
-    features: [
-      "350 basic edits / month",
-      "24-hour turnaround",
-      "Consistent editor team",
-      "Email & WhatsApp support",
-    ],
-    highlight: false,
-  },
-  {
-    name: "Pro",
-    price: 599,
-    description: "For full-time photographers",
-    features: [
-      "800 basic edits / month",
-      "100 HDR blends / month",
-      "24-hour turnaround",
-      "Priority queue",
-      "Dedicated editor",
-      "Style preference profile",
-    ],
-    highlight: true,
-  },
-  {
-    name: "Agency",
-    price: 999,
-    description: "For studios and teams",
-    features: [
-      "Unlimited basic edits",
-      "Priority queue always",
-      "Dedicated editor team",
-      "Style guide onboarding",
-      "Slack / WhatsApp direct line",
-    ],
-    highlight: false,
-  },
-];
-
 export default function PricingPage() {
   return (
     <>
       <PageHero
         eyebrow="Pricing"
         title="Transparent, per-image pricing"
-        description="Pay as you go today — subscription plans are coming soon. Every price below comes from our live order form; no hidden fees."
+        description={`Get MLS-ready HDR blends for ${formatCents(SERVICE_PRICES_CENTS.hdr_blend)} per finished image with 24-hour standard delivery.`}
       >
         <OrderTrustBadges />
       </PageHero>
@@ -84,7 +41,7 @@ export default function PricingPage() {
         <section className="mb-16">
           <h2 className="text-xl font-bold text-ep-navy">Pay-as-you-go</h2>
           <p className="mt-1 text-sm text-ep-muted">
-            Order exactly what each listing needs — billed per image or room.
+            Prices are in USD and billed per finished image, room, or video.
           </p>
           <div className="mt-6 overflow-hidden rounded-xl border border-ep-border bg-white shadow-sm">
             <table className="w-full text-sm">
@@ -129,7 +86,7 @@ export default function PricingPage() {
                     Rush delivery add-on
                   </td>
                   <td className="px-6 py-4 text-right font-bold text-ep-amber">
-                    +50%
+                    +{Math.round((RUSH_MULTIPLIER - 1) * 100)}%
                   </td>
                   <td className="hidden px-6 py-4 text-right text-ep-muted sm:table-cell">
                     6–8 hr
@@ -150,66 +107,14 @@ export default function PricingPage() {
 
         <section>
           <h2 className="text-xl font-bold text-ep-navy">
-            Monthly subscription plans
+            Pricing for recurring shoots
           </h2>
           <p className="mt-1 text-sm text-ep-muted">
-            Save up to 35% vs. pay-as-you-go when subscriptions launch.
+            Contact us for a quote based on your monthly editing volume.
           </p>
-          <div className="mt-6 grid gap-6 md:grid-cols-3">
-            {plans.map((plan) => (
-              <div
-                key={plan.name}
-                className={`flex flex-col rounded-xl border p-6 ${
-                  plan.highlight
-                    ? "border-ep-teal bg-ep-teal/5 shadow-lg ring-1 ring-ep-teal/20"
-                    : "border-ep-border bg-white"
-                }`}
-              >
-                {plan.highlight && (
-                  <span className="mb-3 self-start rounded-full bg-ep-teal/15 px-2 py-0.5 text-xs font-bold text-ep-teal">
-                    Most popular
-                  </span>
-                )}
-                <h3 className="text-xl font-bold text-ep-navy">{plan.name}</h3>
-                <p className="mt-1 text-sm text-ep-muted">{plan.description}</p>
-                <p className="mb-6 mt-4 text-3xl font-bold text-ep-navy">
-                  ${plan.price}
-                  <span className="text-base font-normal text-ep-muted">
-                    /mo
-                  </span>
-                </p>
-                <ul className="mb-8 flex-1 space-y-2">
-                  {plan.features.map((f) => (
-                    <li
-                      key={f}
-                      className="flex items-start gap-2 text-sm text-ep-muted"
-                    >
-                      <Check
-                        className="mt-0.5 h-4 w-4 shrink-0 text-ep-teal"
-                        aria-hidden="true"
-                      />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <Link
-                  href={plan.name === "Agency" ? "/contact" : "/#get-started"}
-                  className={`block cursor-pointer rounded-lg py-2.5 text-center text-sm font-semibold transition-colors ${
-                    plan.highlight
-                      ? "bg-ep-cta text-white hover:brightness-105"
-                      : "border border-ep-border text-ep-navy hover:bg-ep-surface"
-                  }`}
-                >
-                  {plan.name === "Agency" ? "Join waitlist" : "Join waitlist"}
-                </Link>
-              </div>
-            ))}
-          </div>
-          <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs text-ep-muted">
-            <Mail size={14} aria-hidden="true" />
-            Subscriptions launching soon — use pay-as-you-go or request a free
-            sample edit today.
-          </p>
+          <Link href="/contact" className="mt-4 inline-block font-semibold text-ep-blue">
+            Request a volume quote
+          </Link>
         </section>
       </div>
     </>
