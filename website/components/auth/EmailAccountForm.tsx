@@ -9,7 +9,7 @@ type Mode = "signup" | "verify" | "recovery" | "invite";
 
 const MIN_PASSWORD_LENGTH = 8;
 const authConfigured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
-const confirmationUrl = () => new URL("/auth/callback?next=/join/photographer", SITE_URL).href;
+const confirmationUrl = () => new URL("/auth/callback", SITE_URL).href;
 const inputClass = "w-full rounded-lg border border-ep-border px-3 py-2.5 text-sm text-ep-navy focus:border-ep-blue focus:outline-none";
 const labelClass = "mb-1 block text-xs font-semibold text-ep-navy";
 const linkClass = "font-semibold text-ep-blue hover:underline";
@@ -59,9 +59,10 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
 
   async function sendCode() {
     const { error } = await requestCode();
+    setCode("");
     if (error && error.status !== 404) {
       setError(error.status === 429
-        ? "Please wait a minute before requesting another code."
+        ? "Wait at least a minute before requesting another code."
         : "We couldn't send a code right now. Please try again.");
       return;
     }
@@ -69,7 +70,7 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
     setMessage(
       recovery
         ? "If an account exists for this email, a reset code is on its way."
-        : "If this email is awaiting verification, a code is on its way.",
+        : "If your account is awaiting verification, a new code will arrive by email. Check your spam folder too.",
     );
   }
 
@@ -102,7 +103,7 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
         }
         setPassword("");
         setEnteringCode(true);
-        setMessage("If this address needs verification, check your inbox for a code or confirmation link. Already verified? Sign in instead.");
+        setMessage("Check your inbox for your verification code.");
         return;
       }
 
@@ -157,7 +158,9 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
 
   return (
     <div className="w-full max-w-sm rounded-2xl border border-ep-border bg-white p-8 shadow-sm">
-      <h2 className="text-2xl font-bold text-ep-navy">{headings[mode]}</h2>
+      <h2 className="text-2xl font-bold text-ep-navy">
+        {mode === "signup" && enteringCode ? headings.verify : headings[mode]}
+      </h2>
       <form className="mt-5 space-y-4" onSubmit={submit}>
         <div>
           <label htmlFor="account-email" className={labelClass}>Email</label>
@@ -226,7 +229,9 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
       </form>
 
       <p className="mt-6 text-center text-sm">
-        <Link href="/signin" className={linkClass}>Back to sign in</Link>
+        <Link href={recovery ? "/signin" : "/signin?next=/join/photographer"} className={linkClass}>
+          {!recovery && enteringCode ? "Already verified? Sign in" : "Back to sign in"}
+        </Link>
       </p>
     </div>
   );
