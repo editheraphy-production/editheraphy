@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   SERVICE_LABELS,
@@ -27,22 +28,18 @@ const ALL_SERVICES: ServiceType[] = [
   "drone_edit",
 ];
 
-const SERVICE_GRADIENTS: Partial<
-  Record<ServiceType, { before: string; after: string }>
-> = {
-  basic_edit: {
-    before: "linear-gradient(135deg, #cbd5e1, #94a3b8)",
-    after: "linear-gradient(135deg, #bfdbfe, #93c5fd)",
-  },
-  hdr_blend: {
-    before: "linear-gradient(135deg, #e2e8f0, #94a3b8)",
-    after: "linear-gradient(135deg, #a7f3d0, #6ee7b7)",
-  },
-  sky_replacement: {
-    before: "linear-gradient(180deg, #94a3b8, #e2e8f0)",
-    after: "linear-gradient(180deg, #3b82f6, #93c5fd)",
-  },
+const SERVICE_EXAMPLES: Partial<Record<ServiceType, string>> = {
+  basic_edit: "single-exposure",
+  hdr_blend: "multiple-exposure",
+  sky_replacement: "sky-replacement",
+  twilight_conversion: "twilight",
+  virtual_staging: "virtual-staging",
 };
+
+const EXAMPLE_VIEWS = [
+  { key: "before", label: "Before" },
+  { key: "after", label: "After" },
+] as const;
 
 export default function ServicesPage() {
   return (
@@ -56,38 +53,21 @@ export default function ServicesPage() {
       </PageHero>
 
       <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
           {ALL_SERVICES.map((type) => {
-            const gradient = SERVICE_GRADIENTS[type];
+            const example = SERVICE_EXAMPLES[type];
             return (
               <article
                 key={type}
-                className="ep-proof-card overflow-hidden transition-shadow duration-200 hover:shadow-md"
+                className="ep-proof-card flex min-w-0 flex-col overflow-hidden transition-shadow duration-200 hover:shadow-md"
               >
-                {gradient ? (
-                  <div className="flex h-24" aria-hidden="true">
-                    <div
-                      className="flex-1"
-                      style={{ background: gradient.before }}
-                    />
-                    <div
-                      className="flex-1"
-                      style={{ background: gradient.after }}
-                    />
-                  </div>
-                ) : (
-                  <div
-                    className="h-24 bg-gradient-to-r from-ep-surface to-ep-blue-50"
-                    aria-hidden="true"
-                  />
-                )}
-                <div className="p-6">
-                  <div className="mb-3 flex items-start justify-between gap-3">
-                    <h2 className="text-lg font-bold text-ep-navy">
+                <div className="flex-1 p-4 sm:p-6">
+                  <div className="mb-2 flex items-start justify-between gap-3">
+                    <h2 className="min-w-0 text-base font-bold sm:text-lg text-ep-navy">
                       {SERVICE_LABELS[type]}
                     </h2>
                     <div className="shrink-0 text-right">
-                      <p className="font-bold text-ep-blue">
+                      <p className="whitespace-nowrap font-bold tabular-nums text-ep-blue">
                         {formatCents(SERVICE_PRICES_CENTS[type])}
                       </p>
                       <p className="text-xs text-ep-muted">
@@ -99,6 +79,24 @@ export default function ServicesPage() {
                     {SERVICE_DESCRIPTIONS[type]}
                   </p>
                 </div>
+                {example && (
+                  <div className="grid grid-cols-2 gap-px border-t border-ep-border bg-ep-border">
+                    {EXAMPLE_VIEWS.map(({ key, label }) => (
+                      <figure key={key} className="relative aspect-[4/3] overflow-hidden bg-ep-surface">
+                        <Image
+                          src={`/images/before-after/${example}-${key}.jpg`}
+                          alt={`${SERVICE_LABELS[type]} example ${key} editing`}
+                          fill
+                          sizes="(min-width: 1024px) 238px, (min-width: 640px) 25vw, calc(50vw - 16px)"
+                          className="object-cover"
+                        />
+                        <figcaption className="absolute bottom-2 left-2 rounded bg-ep-navy px-2 py-1 text-xs font-medium text-white">
+                          {label}
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                )}
               </article>
             );
           })}
