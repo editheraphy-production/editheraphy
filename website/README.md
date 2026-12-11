@@ -2,13 +2,26 @@
 
 The Editheraphy Next.js application lives here. See the [migration plan](MIGRATION.md) for standalone dependency and integration requirements.
 
+## Pull request previews
+
+Vercel builds feature-branch pushes as Preview deployments through its GitHub
+integration. Open or update a pull request against `main` to find the latest
+preview URL in the Vercel check or deployment on the pull request. The same
+GitHub account may need access to the Vercel project to open a protected
+preview.
+
+The [Vercel config](vercel.json) disables Git deployments from `main`.
+Merging a pull request leaves the live domain on its current deployment.
+Preview uses its own Vercel environment variables. Use staging service
+credentials there when testing signup, email, or other integrations.
+
 ## Manual Vercel deployment
 
-1. Create a dedicated Vercel project in the intended Editheraphy team. Use Next.js, Root Directory `website`, and Production Branch `main` if linking the GitHub repository. Keep Git-triggered deploys disabled for the project so Actions is the manual release path. The imported [Vercel config](vercel.json) also disables Git-triggered deployments.
+1. Create a dedicated Vercel project in the intended Editheraphy team. Use Next.js, Root Directory `website`, and Production Branch `main` if linking the GitHub repository. Use the Git integration for Preview deployments. GitHub Actions is the manual production release path.
 2. Configure runtime and build variables directly in the Vercel project for Preview and Production. Use [.env.example](.env.example) for names and complete the package and Supabase inventory in the migration plan. Use test services in Preview.
 3. In Vercel, open [Account Settings → Tokens](https://vercel.com/account/tokens) and create an access token. Select the team that owns the new Editheraphy project and set an expiration. Copy the value when Vercel shows it. Under GitHub Settings → Environments → `preview` → Environment secrets, add it as `VERCEL_TOKEN`. The workflow also needs `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` for that project. GitHub Actions repository secrets with those names work across both environments, while environment secrets let you scope credentials to a release target. Configure `production` before the first live release, restrict it to `main`, and require approval if available. Keep application credentials in Vercel.
 4. From `website/`, run `npm ci`, `npm run lint`, and `npm run build`. The app uses its own lockfile and public npm packages. Vercel performs the deployment build.
-5. After merging the workflow, use Actions → Deploy Editheraphy website → Run workflow. Preview is the default. Production requires selecting it explicitly from `main`. The workflow submits the repository from its root and Vercel builds the configured website directory once. Verify Preview before the first production release and leave the live domain on the old project until cutover is approved.
+5. After merging the workflow, use Actions → Deploy Editheraphy website → Run workflow. Preview is the default. Production requires selecting it explicitly from `main`. The workflow submits the repository from its root and Vercel builds the configured website directory once. Verify the Preview deployment before manually deploying the reviewed commit to Production.
 
 ## Runtime integrations
 
