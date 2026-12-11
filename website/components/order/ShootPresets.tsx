@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { useOrderStore } from "@/store/orderStore";
 import { SHOOT_PRESETS } from "@/lib/shootPresets";
 import { calculateOrderTotal, formatCents } from "@/lib/pricing";
@@ -8,26 +7,26 @@ import { cn } from "@/lib/utils";
 
 export function ShootPresets() {
   const { items, applyPreset } = useOrderStore();
-  const [activePreset, setActivePreset] = useState<string | null>(null);
 
   return (
     <div className="mb-6">
       <p className="mb-3 text-sm font-semibold text-ep-navy">
-        Quick start — pick a typical shoot
+        Start with a shoot preset
       </p>
+      <p className="mb-3 text-xs text-ep-muted">A preset replaces your current selections. You can adjust quantities after applying it.</p>
       <div className="grid gap-3 sm:grid-cols-3">
         {SHOOT_PRESETS.map((preset) => {
-          const isActive = activePreset === preset.id;
+          const isActive = items.length === preset.items.length && preset.items.every(
+            (presetItem) => items.some((item) => item.serviceType === presetItem.serviceType && item.quantity === presetItem.quantity),
+          );
           const { totalCents } = calculateOrderTotal(preset.items, false);
 
           return (
             <button
               key={preset.id}
               type="button"
-              onClick={() => {
-                applyPreset(preset.items);
-                setActivePreset(preset.id);
-              }}
+              aria-pressed={isActive}
+              onClick={() => applyPreset(preset.items)}
               className={cn(
                 "cursor-pointer rounded-xl border p-4 text-left transition-all duration-200",
                 isActive
@@ -42,15 +41,13 @@ export function ShootPresets() {
                 {preset.description}
               </p>
               <p className="mt-2 text-sm font-bold text-ep-blue">
-                from {formatCents(totalCents)}
+                {formatCents(totalCents)}
               </p>
             </button>
           );
         })}
       </div>
-      {items.length > 0 && activePreset === null && (
-        <p className="mt-2 text-xs text-ep-muted">Custom selection below</p>
-      )}
+
     </div>
   );
 }

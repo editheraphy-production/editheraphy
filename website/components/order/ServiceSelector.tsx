@@ -1,120 +1,113 @@
 "use client";
 
-import { type FC } from "react";
-import { Star } from "lucide-react";
+import { useState } from "react";
+import Image from "next/image";
+import { Check, Clapperboard, Minus, Plane, Plus, X } from "lucide-react";
 import { useOrderStore } from "@/store/orderStore";
-import {
-  SERVICE_LABELS,
-  SERVICE_DESCRIPTIONS,
-  SERVICE_PRICES_CENTS,
-  SERVICE_UNITS,
-  formatCents,
-} from "@/lib/pricing";
-import type { ServiceType } from "@/types";
+import { SERVICE_LABELS, SERVICE_DESCRIPTIONS, SERVICE_PRICES_CENTS, SERVICE_UNITS, formatCents } from "@/lib/pricing";
+import { MAX_QUANTITY_PER_ITEM, SERVICE_TYPES } from "@/lib/validations/order";
 import { cn } from "@/lib/utils";
+import type { ServiceType } from "@/types";
 
-const ALL_SERVICES: ServiceType[] = [
-  "basic_edit",
-  "hdr_blend",
-  "sky_replacement",
-  "twilight_conversion",
-  "virtual_staging",
-  "video_walkthrough",
-  "drone_edit",
-];
+const serviceImages: Partial<Record<ServiceType, string>> = {
+  basic_edit: "single-exposure",
+  hdr_blend: "multiple-exposure",
+  sky_replacement: "sky-replacement",
+  twilight_conversion: "twilight",
+  virtual_staging: "virtual-staging",
+};
 
-const POPULAR: ServiceType[] = ["basic_edit", "hdr_blend", "sky_replacement"];
-
-export const ServiceSelector: FC = () => {
-  const { items, setItem, removeItem } = useOrderStore();
-
-  const getQty = (type: ServiceType) =>
-    items.find((i) => i.serviceType === type)?.quantity ?? 0;
-
-  const handleQtyChange = (type: ServiceType, raw: string) => {
-    const qty = parseInt(raw, 10);
-    if (!qty || qty < 1) {
-      removeItem(type);
-    } else {
-      setItem(type, qty);
-    }
-  };
+function QuantityControl({ type, quantity }: { type: ServiceType; quantity: number }) {
+  const setItem = useOrderStore((state) => state.setItem);
+  const [draft, setDraft] = useState<string | null>(null);
+  const name = SERVICE_LABELS[type];
+  const control = "inline-flex h-10 w-10 items-center justify-center rounded-lg border border-ep-border bg-white text-ep-navy hover:bg-ep-blue-50 disabled:opacity-35";
 
   return (
-    <div className="space-y-3">
-      {ALL_SERVICES.map((type) => {
-        const qty = getQty(type);
-        const selected = qty > 0;
-        const isPopular = POPULAR.includes(type);
+    <div className="flex items-center gap-1.5" role="group" aria-label={`${name} quantity controls`}>
+      <button type="button" className={control} aria-label={`Decrease ${name} quantity`}
+        disabled={quantity <= 1} onClick={() => setItem(type, quantity - 1)}>
+        <Minus size={15} aria-hidden="true" />
+      </button>
+      <input
+        aria-label={`${name} quantity`}
+        type="text"
+        inputMode="numeric"
+        pattern="[0-9]*"
+        maxLength={3}
+        value={draft ?? quantity}
+        onBlur={() => setDraft(null)}
+        onChange={(event) => {
+          const raw = event.target.value;
+          if (!/^\d{0,3}$/.test(raw)) return;
+          const next = Number(raw);
+          if (next >= 1 && next <= MAX_QUANTITY_PER_ITEM) {
+            setDraft(null);
+            setItem(type, next);
+          } else {
+            setDraft(raw === "" || next === 0 ? raw : String(MAX_QUANTITY_PER_ITEM));
+            if (next > MAX_QUANTITY_PER_ITEM) setItem(type, MAX_QUANTITY_PER_ITEM);
+          }
+        }}
+        className="h-10 w-12 rounded-lg border border-ep-border bg-white text-center text-sm font-semibold text-ep-navy"
+      />
+      <button type="button" className={control} aria-label={`Increase ${name} quantity`}
+        disabled={quantity >= MAX_QUANTITY_PER_ITEM} onClick={() => setItem(type, quantity + 1)}>
+        <Plus size={15} aria-hidden="true" />
+      </button>
+    </div>
+  );
+}
+
+export function ServiceSelector() {
+  const { items, setItem, removeItem } = useOrderStore();
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {SERVICE_TYPES.map((type) => {
+        const quantity = items.find((item) => item.serviceType === type)?.quantity ?? 0;
+        const photo = serviceImages[type];
+        const Icon = type === "video_walkthrough" ? Clapperboard : Plane;
+        const name = SERVICE_LABELS[type];
 
         return (
-          <div
-            key={type}
-            className={cn(
-              "rounded-xl border p-4 transition-all duration-200",
-              selected
-                ? "border-ep-teal bg-ep-teal/5 shadow-sm"
-                : "border-ep-border bg-white hover:border-ep-blue/30 hover:shadow-sm",
-            )}
-          >
-            <div className="flex items-start gap-3">
-              <input
-                type="checkbox"
-                id={type}
-                checked={selected}
-                onChange={(e) =>
-                  e.target.checked ? setItem(type, 1) : removeItem(type)
-                }
-                className="mt-1 h-4 w-4 shrink-0 cursor-pointer accent-ep-teal"
-              />
-              <label htmlFor={type} className="flex-1 cursor-pointer">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="flex items-center gap-2 text-sm font-semibold text-ep-navy">
-                      {SERVICE_LABELS[type]}
-                      {isPopular && (
-                        <span className="inline-flex items-center gap-0.5 rounded-full bg-ep-blue/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-ep-blue">
-                          <Star size={10} aria-hidden="true" />
-                          Popular
-                        </span>
-                      )}
-                    </span>
-                    <p className="mt-0.5 text-xs leading-relaxed text-ep-muted">
-                      {SERVICE_DESCRIPTIONS[type]}
-                    </p>
-                  </div>
-                  <span className="shrink-0 text-sm font-bold text-ep-blue">
-                    {formatCents(SERVICE_PRICES_CENTS[type])}
-                    <span className="block text-right text-[10px] font-normal text-ep-muted">
-                      /{SERVICE_UNITS[type].replace("per ", "")}
-                    </span>
-                  </span>
-                </div>
-              </label>
-            </div>
-
-            {selected && (
-              <div className="mt-3 ml-7 flex items-center gap-3">
-                <label
-                  htmlFor={`qty-${type}`}
-                  className="text-xs font-medium text-ep-muted"
-                >
-                  Quantity:
-                </label>
-                <input
-                  id={`qty-${type}`}
-                  type="number"
-                  min={1}
-                  max={10000}
-                  value={qty}
-                  onChange={(e) => handleQtyChange(type, e.target.value)}
-                  className="w-24 cursor-pointer rounded-lg border border-ep-border px-3 py-2 text-sm focus:border-ep-blue focus:outline-none focus:ring-2 focus:ring-ep-blue/20"
-                />
+          <article key={type} className={cn(
+            "flex min-w-0 flex-col rounded-2xl border bg-white p-4 transition-colors",
+            quantity ? "border-ep-blue/45 bg-ep-blue-50/30 ring-1 ring-ep-blue/20" : "border-ep-border hover:border-ep-blue/35",
+          )}>
+            <div className="flex items-center gap-3">
+              <div className="relative flex h-12 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-ep-blue-50 text-ep-blue">
+                {photo ? <Image src={`/images/before-after/${photo}-after.jpg`} fill sizes="56px" alt="" className="object-cover" /> : <Icon size={22} aria-hidden="true" />}
               </div>
-            )}
-          </div>
+              <div className="min-w-0">
+                <h3 className="font-semibold leading-snug text-ep-navy">{name}</h3>
+                <p className="mt-1 text-xs text-ep-muted">
+                  <strong className="text-sm text-ep-blue">{formatCents(SERVICE_PRICES_CENTS[type])}</strong>{" "}
+                  {type === "hdr_blend" ? "per finished image" : SERVICE_UNITS[type]}
+                </p>
+              </div>
+            </div>
+            <p className="mb-4 mt-3 text-sm leading-relaxed text-ep-muted">{SERVICE_DESCRIPTIONS[type]}</p>
+            <div className="mt-auto flex min-h-10 items-center justify-between gap-2">
+              {quantity ? (
+                <>
+                  <QuantityControl type={type} quantity={quantity} />
+                  <button type="button" aria-label={`Remove ${name}`} onClick={() => removeItem(type)}
+                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ep-muted hover:bg-white hover:text-ep-navy">
+                    <X size={17} aria-hidden="true" />
+                  </button>
+                </>
+              ) : (
+                <button type="button" aria-label={`Add ${name}`} onClick={() => setItem(type, 1)}
+                  className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-lg border border-ep-border bg-white text-sm font-semibold text-ep-blue hover:border-ep-blue/40 hover:bg-ep-blue-50">
+                  <Plus size={16} aria-hidden="true" /> Add service
+                </button>
+              )}
+              {quantity > 0 && <Check size={16} className="hidden shrink-0 text-ep-teal xl:block" aria-hidden="true" />}
+            </div>
+          </article>
         );
       })}
     </div>
   );
-};
+}
