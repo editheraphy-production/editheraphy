@@ -1,14 +1,12 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { useRouter } from "next/navigation";
 
 export function PhotographerJoinForm({
   defaultName,
 }: {
   defaultName?: string;
 }) {
-  const router = useRouter();
   const [businessName, setBusinessName] = useState(defaultName ?? "");
   const [status, setStatus] = useState<"idle" | "loading">("idle");
   const [error, setError] = useState("");
@@ -29,8 +27,7 @@ export function PhotographerJoinForm({
         setError(body.error ?? "That didn't work. Try again.");
         return;
       }
-      router.replace(body.redirectTo ?? "/client-portal");
-      router.refresh();
+      window.location.assign(body.redirectTo ?? "/client-portal");
     } catch {
       setError("Couldn't finish setting up your account. Please try again.");
     } finally {
@@ -60,7 +57,7 @@ export function PhotographerJoinForm({
           autoFocus
         />
         <p className="mt-1.5 text-xs text-ep-muted">
-          This is how your shoots are labelled for the editing team.
+          This is the business name on your photographer profile.
         </p>
       </div>
 

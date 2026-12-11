@@ -25,6 +25,7 @@ export function SignInCard({ googleEnabled, next, initialError, passwordReset }:
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [status, setStatus] = useState<"idle" | "loading">("idle");
+  const [emailUnconfirmed, setEmailUnconfirmed] = useState(false);
   const [error, setError] = useState(
     initialError ? (ERROR_COPY[initialError] ?? ERROR_COPY.auth) : "",
   );
@@ -33,6 +34,7 @@ export function SignInCard({ googleEnabled, next, initialError, passwordReset }:
     e.preventDefault();
     setStatus("loading");
     setError("");
+    setEmailUnconfirmed(false);
 
     try {
       if (!email.includes("@")) {
@@ -55,6 +57,7 @@ export function SignInCard({ googleEnabled, next, initialError, passwordReset }:
         password,
       });
       if (signInError) {
+        setEmailUnconfirmed(signInError.code === "email_not_confirmed");
         setError(signInError.code === "email_not_confirmed"
           ? "Verify your email before signing in."
           : signInError.code === "invalid_credentials"
@@ -93,6 +96,7 @@ export function SignInCard({ googleEnabled, next, initialError, passwordReset }:
       {error && (
         <p role="alert" className="mt-5 text-sm text-red-600">
           {error}
+          {emailUnconfirmed && <Link href="/verify-email" className="ml-1 font-semibold underline">Enter a verification code</Link>}
         </p>
       )}
 

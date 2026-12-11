@@ -26,7 +26,7 @@ export function EmailAccountForm({ mode, staff = false }: { mode: Mode; staff?: 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
-  const [enteringCode, setEnteringCode] = useState(staff || mode === "invite");
+  const [enteringCode, setEnteringCode] = useState(staff || mode === "invite" || mode === "verify");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -84,7 +84,11 @@ export function EmailAccountForm({ mode, staff = false }: { mode: Mode; staff?: 
           options: { emailRedirectTo: confirmationUrl() },
         });
         if (error) {
-          if (error.code === "weak_password") {
+          if (error.code === "user_already_exists" || error.code === "email_exists") {
+            setPassword("");
+            setEnteringCode(true);
+            setMessage("If you already have a verification code, enter it here. If you have verified this email, sign in.");
+          } else if (error.code === "weak_password") {
             setError("Choose a stronger password.");
           } else if (error.status === 429) {
             setError("Too many signup attempts or verification emails. Wait before trying again.");
@@ -157,7 +161,7 @@ export function EmailAccountForm({ mode, staff = false }: { mode: Mode; staff?: 
   }
 
   return (
-    <div className="w-full max-w-sm rounded-2xl border border-ep-border bg-white p-8 shadow-sm">
+    <div className="w-full max-w-sm rounded-2xl border border-ep-border bg-white p-6 shadow-sm sm:p-8">
       <h2 className="text-2xl font-bold text-ep-navy">
         {staff ? "Set up your staff password" : mode === "signup" && enteringCode ? headings.verify : headings[mode]}
       </h2>
@@ -181,7 +185,7 @@ export function EmailAccountForm({ mode, staff = false }: { mode: Mode; staff?: 
             </label>
             <input id="account-code" className={inputClass} inputMode="numeric"
               autoComplete="one-time-code" required pattern="[0-9]{6,10}"
-              value={code} disabled={busy} onChange={(event) => setCode(event.target.value)} />
+              value={code} disabled={busy} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 10))} />
           </div>
         )}
 
@@ -221,8 +225,13 @@ export function EmailAccountForm({ mode, staff = false }: { mode: Mode; staff?: 
               {mode === "signup" ? "Start over" : "Back to email"}
             </button>
           </div>
-        ) : mode !== "signup" && (
-          <button type="button" className={linkClass} disabled={busy} onClick={() => setEnteringCode(true)}>
+        ) : (
+          <button type="button" className={linkClass} disabled={busy} onClick={() => {
+            setPassword("");
+            setError("");
+            setMessage("");
+            setEnteringCode(true);
+          }}>
             I already have a code
           </button>
         ))}

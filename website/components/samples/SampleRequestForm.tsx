@@ -14,7 +14,6 @@ import {
 interface TeamOption {
   slug: string;
   name: string;
-  capacity: "taking_clients" | "waitlist";
 }
 
 interface SampleRequestFormProps {
@@ -100,10 +99,15 @@ export function SampleRequestForm({
         error?: string;
         trackUrl?: string;
       };
+      if (res.status === 409) setTeam("match");
       if (!res.ok) throw new Error(json.error ?? "Something went wrong");
-      trackConversion(team);
       setTrackUrl(json.trackUrl ?? null);
       setState("sent");
+      try {
+        trackConversion(team);
+      } catch {
+        // Conversion tracking never changes the result of a saved request.
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
       setState("idle");
@@ -118,10 +122,9 @@ export function SampleRequestForm({
         <h2 className="mt-3 text-xl font-bold text-ep-navy">Sample received</h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-ep-muted">
           {chosen
-            ? `We\u2019ve routed it to ${chosen.name}.`
+            ? `We\u2019ve recorded ${chosen.name} as your preferred studio.`
             : "We\u2019re picking the studio that best fits your style."}{" "}
-          You&apos;ll get an email when the edits are ready to review — usually
-          within 24 hours.
+          Use your tracking link to follow the request and review the edits when they&apos;re ready.
         </p>
         {trackUrl && (
           <Link href={trackUrl} className="btn-primary mt-6 inline-flex">
@@ -142,7 +145,6 @@ export function SampleRequestForm({
             {
               slug: "match",
               name: "Match me",
-              capacity: "taking_clients" as const,
             },
             ...teams,
           ].map((t) => (
@@ -166,9 +168,7 @@ export function SampleRequestForm({
               <span className="mt-1 block text-xs text-ep-muted">
                 {t.slug === "match"
                   ? "Editheraphy picks the best fit"
-                  : t.capacity === "taking_clients"
-                    ? "Taking new clients"
-                    : "Waitlist — we may route to a backup"}
+                  : "Available for samples"}
               </span>
             </label>
           ))}

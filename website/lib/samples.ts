@@ -153,15 +153,15 @@ export const SampleRequestSchema = z.object({
     .min(1, "Pick at least one edit type")
     .max(SAMPLE_SERVICES.length),
   styleNotes: optionalText(2000),
-  // Partner team slug from lib/partners.ts, or "match" to let Editheraphy pick.
-  team: z.string().trim().max(80).default("match"),
+  // Active team slug, or "match" to let Editheraphy pick.
+  team: z.string().trim().min(1).max(80).default("match"),
   attribution: z
     .record(z.string().max(40), z.string().max(200))
     .optional()
     .default({}),
   sourcePath: z.string().max(300).optional(),
   // Honeypot — real users never see or fill this.
-  website: z.string().max(0).optional(),
+  website: z.string().max(500).optional(),
 });
 export type SampleRequestInput = z.input<typeof SampleRequestSchema>;
 

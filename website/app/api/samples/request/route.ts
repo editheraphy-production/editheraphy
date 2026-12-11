@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import { countRollingWindow, resolveClientIp } from "@/lib/request-quota";
 import { createServiceClient, getSessionUser } from "@/lib/supabase-server";
 import { hashClientIp, isDemoIpSaltConfigured } from "@/lib/rate-limit";
-import { PARTNER_TEAMS } from "@/lib/partners";
+import { sampleStudios } from "@/lib/sample-studios";
 import {
+  redactContactDetails,
   SampleRequestSchema,
   type SampleRequestRow,
 } from "@/lib/samples";
@@ -48,14 +49,6 @@ export async function POST(req: Request) {
 
   // Honeypot filled → pretend success, store nothing.
   if (input.website) return NextResponse.json({ ok: true });
-
-  const staticTeam =
-    input.team === "match"
-      ? null
-      : (PARTNER_TEAMS.find((t) => t.slug === input.team) ?? null);
-  if (input.team !== "match" && !staticTeam) {
-    return NextResponse.json({ error: "Unknown studio" }, { status: 400 });
-  }
 
   let db;
   try {
@@ -104,14 +97,17 @@ export async function POST(req: Request) {
     console.error("[samples/request] quota check failed:", err);
   }
 
-  let requestedTeamId: string | null = null;
-  if (staticTeam) {
-    const { data: team } = await db
-      .from("edi_partner_teams")
-      .select("id")
-      .eq("slug", staticTeam.slug)
-      .maybeSingle();
-    requestedTeamId = team?.id ?? null;
+  let requestedTeam: { id: string; display_name: string } | null = null;
+  if (input.team !== "match") {
+    const { data, error } = await sampleStudios(db).eq("slug", input.team).maybeSingle();
+    if (error) {
+      console.error("[samples/request] studio lookup failed:", error.code);
+      return NextResponse.json({ error: "Could not check studio availability. Please try again." }, { status: 503 });
+    }
+    if (!data) {
+      return NextResponse.json({ error: "That studio is no longer available. Choose another studio or submit with Match me." }, { status: 409 });
+    }
+    requestedTeam = data;
   }
 
   const attribution = Object.fromEntries(
@@ -122,32 +118,19 @@ export async function POST(req: Request) {
 
   const user = await getSessionUser();
 
-  // Generate the client code in the DB (collision-checked against both tables).
-  const { data: code, error: codeErr } = await db.rpc(
-    "edi_generate_client_code",
-  );
-  if (codeErr || typeof code !== "string") {
-    console.error("[samples/request] code generation failed:", codeErr);
-    return NextResponse.json(
-      { error: "Could not save your request. Please try again." },
-      { status: 500 },
-    );
-  }
-
   const { data: row, error } = await db
     .from("edi_sample_requests")
     .insert({
-      client_code: code,
       photographer_name: input.name,
       photographer_email: input.email,
       business_name: input.businessName ?? null,
       phone: input.phone ?? null,
       weekly_volume: input.weeklyVolume,
-      auth_user_id: user?.id ?? null,
+      auth_user_id: user?.email_confirmed_at && user.email?.trim().toLowerCase() === input.email ? user.id : null,
       file_link: input.fileLink,
       services: input.services,
-      style_notes: input.styleNotes ?? null,
-      requested_team_id: requestedTeamId,
+      style_notes: input.styleNotes ? redactContactDetails(input.styleNotes).text : null,
+      requested_team_id: requestedTeam?.id ?? null,
       attribution,
       source_path: input.sourcePath ?? null,
       client_ip_hash: ipHash,
@@ -164,7 +147,7 @@ export async function POST(req: Request) {
   }
 
   const sample = row as SampleRequestRow;
-  const teamName = staticTeam?.name ?? null;
+  const teamName = requestedTeam?.display_name ?? null;
 
   await Promise.all([
     notifyOperatorSampleRequested(sample, teamName),

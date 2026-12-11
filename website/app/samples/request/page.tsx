@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import { EyeOff, Send, UserCheck, MessagesSquare } from "lucide-react";
 import { MarketingPage } from "@/components/layout/MarketingPage";
 import { SampleRequestForm } from "@/components/samples/SampleRequestForm";
-import { PARTNER_TEAMS } from "@/lib/partners";
+import { createServiceClient } from "@/lib/supabase-server";
+import { sampleStudios } from "@/lib/sample-studios";
 import { SITE_URL } from "@/lib/site-url";
 
 export const metadata: Metadata = {
@@ -67,11 +68,15 @@ export default async function SampleRequestPage({
   searchParams: Promise<{ team?: string }>;
 }) {
   const { team } = await searchParams;
-  const teams = PARTNER_TEAMS.map((t) => ({
-    slug: t.slug,
-    name: t.name,
-    capacity: t.capacity,
-  }));
+  let teams: { slug: string; name: string }[] = [];
+  try {
+    const { data, error } = await sampleStudios(createServiceClient()).order("display_name");
+    if (error) throw error;
+    teams = data.map(({ slug, display_name }) => ({ slug, name: display_name }));
+  } catch (error) {
+    console.error("[samples] Could not list studios", error);
+  }
+  const defaultTeam = typeof team === "string" && teams.some(({ slug }) => slug === team) ? team : undefined;
 
   const jsonLd = [
     {
@@ -105,7 +110,7 @@ export default async function SampleRequestPage({
 
   return (
     <MarketingPage
-      eyebrow="Free sample · 24-hour turnaround"
+      eyebrow="Free editing sample"
       title="Try a dedicated editing studio on your own photos — free"
       description="Pick one of our vetted partner studios (or let us match you), send a few RAW photos, and approve the edit before anyone is introduced."
       backHref="/editors"
@@ -135,10 +140,13 @@ export default async function SampleRequestPage({
           Request your free sample
         </h2>
         <p className="mt-2 text-sm text-ep-muted">
-          Takes about a minute. We reply within one business day.
+          We’ll confirm studio availability after you submit.
         </p>
         <div className="mt-8">
-          <SampleRequestForm teams={teams} defaultTeam={team} />
+          {typeof team === "string" && team !== "match" && !defaultTeam && (
+            <p className="mb-4 text-sm text-ep-muted">This studio is currently unavailable for samples. Choose another studio or select Match me.</p>
+          )}
+          <SampleRequestForm teams={teams} defaultTeam={defaultTeam} />
         </div>
       </section>
 
