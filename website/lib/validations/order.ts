@@ -33,8 +33,8 @@ export const CreateOrderSchema = z.object({
     .refine(
       (url) => {
         try {
-          const host = new URL(url).hostname;
-          return ALLOWED_FILE_HOSTS.includes(host);
+          const { protocol, hostname } = new URL(url);
+          return (protocol === "https:" || protocol === "http:") && ALLOWED_FILE_HOSTS.includes(hostname);
         } catch {
           return false;
         }
