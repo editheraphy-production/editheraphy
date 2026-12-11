@@ -1,0 +1,523 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight, Loader2, RotateCcw, ShieldCheck } from "lucide-react";
+import { ScrollReveal } from "./ScrollReveal";
+import { DemoUploadDropzone } from "./DemoUploadDropzone";
+import { DemoResultSlider } from "./DemoResultSlider";
+import { AI_EDIT_TYPES } from "@/lib/validations/ai-edit";
+import {
+  AI_EDIT_PRESETS,
+  PRESET_LABELS,
+  type AiEditPreset,
+} from "@/lib/ai-edit";
+
+type DemoEditType = (typeof AI_EDIT_TYPES)[number];
+
+type DemoState =
+  | { phase: "idle" }
+  | { phase: "submitting" }
+  | { phase: "processing"; id: string }
+  | { phase: "ready"; beforeUrl: string; afterUrl: string }
+  | { phase: "error"; message: string }
+  | { phase: "quota" }
+  | { phase: "unavailable" };
+
+const POLL_INTERVAL_MS = 2500;
+const MAX_POLL_MS = 120_000;
+
+export function TryTheEditor() {
+  const [state, setState] = useState<DemoState>({ phase: "idle" });
+  const [preset, setPreset] = useState<AiEditPreset>("standard");
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const pollStartRef = useRef<number>(0);
+
+  const stopPolling = () => {
+    if (pollRef.current) {
+      clearInterval(pollRef.current);
+      pollRef.current = null;
+    }
+  };
+
+  useEffect(() => {
+    return () => stopPolling();
+  }, []);
+
+  const startPolling = (id: string) => {
+    stopPolling();
+    pollStartRef.current = Date.now();
+    pollRef.current = setInterval(async () => {
+      if (Date.now() - pollStartRef.current > MAX_POLL_MS) {
+        stopPolling();
+        setState({
+          phase: "error",
+          message: "This is taking longer than expected — please try again.",
+        });
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/demo-edit/${id}`);
+        if (!res.ok) {
+          stopPolling();
+          setState({
+            phase: "error",
+            message:
+              "We lost track of your edit while checking its status. Please try again.",
+          });
+          return;
+        }
+        const json = await res.json();
+        if (json.status === "ready") {
+          stopPolling();
+          setState({
+            phase: "ready",
+            beforeUrl: json.beforeUrl,
+            afterUrl: json.afterUrl,
+          });
+        } else if (json.status === "failed") {
+          stopPolling();
+          setState({
+            phase: "error",
+            message:
+              typeof json.error === "string"
+                ? json.error
+                : "We couldn't finish editing your photo. Please try again.",
+          });
+        }
+        // status === "processing" — keep polling.
+      } catch {
+        stopPolling();
+        setState({
+          phase: "error",
+          message:
+            "We lost connection while checking your edit. Please try again.",
+        });
+      }
+    }, POLL_INTERVAL_MS);
+  };
+
+  const handleSubmit = async (file: File, editType: DemoEditType) => {
+    setState({ phase: "submitting" });
+
+    const body = new FormData();
+    body.append("file", file);
+    body.append("editType", editType);
+    body.append("preset", preset);
+
+    try {
+      const res = await fetch("/api/demo-edit", {
+        method: "POST",
+        body,
+      });
+
+      if (res.status === 429) {
+        stopPolling();
+        setState({ phase: "quota" });
+        return;
+      }
+      if (res.status === 503) {
+        stopPolling();
+        setState({ phase: "unavailable" });
+        return;
+      }
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        setState({
+          phase: "error",
+          message:
+            typeof json?.error === "string"
+              ? json.error
+              : "We couldn't start your demo edit. Please try again.",
+        });
+        return;
+      }
+
+      const json = await res.json();
+      if (
+        json.status === "ready" &&
+        typeof json.beforeUrl === "string" &&
+        typeof json.afterUrl === "string"
+      ) {
+        setState({
+          phase: "ready",
+          beforeUrl: json.beforeUrl,
+          afterUrl: json.afterUrl,
+        });
+        return;
+      }
+
+      setState({ phase: "processing", id: json.id });
+      startPolling(json.id);
+    } catch {
+      setState({
+        phase: "error",
+        message:
+          "We couldn't reach our editor. Check your connection and try again.",
+      });
+    }
+  };
+
+  const resetToIdle = () => {
+    stopPolling();
+    setState({ phase: "idle" });
+  };
+
+  return (
+    <section
+      id="try-the-editor"
+      style={{ padding: "100px 24px", background: "var(--ep-surface)" }}
+    >
+      <div style={{ maxWidth: "720px", margin: "0 auto" }}>
+        <ScrollReveal>
+          <div style={{ textAlign: "center", marginBottom: "48px" }}>
+            <p
+              className="ep-label"
+              style={{ justifyContent: "center", marginBottom: "16px" }}
+            >
+              See It In Action
+            </p>
+            <h2
+              style={{
+                fontFamily: "var(--font-body), DM Sans, sans-serif",
+                fontSize: "var(--type-h2)",
+                fontWeight: 800,
+                color: "var(--ep-navy)",
+                letterSpacing: "-0.03em",
+                lineHeight: 1.15,
+                marginBottom: "16px",
+              }}
+            >
+              Try our AI editor on your own photo{" "}
+              <span
+                style={{
+                  display: "inline-block",
+                  verticalAlign: "middle",
+                  fontSize: "12px",
+                  fontWeight: 700,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  color: "var(--ep-amber)",
+                  background: "rgba(245, 166, 35, 0.12)",
+                  borderRadius: "999px",
+                  padding: "4px 10px",
+                }}
+              >
+                Beta
+              </span>
+            </h2>
+            <p
+              style={{
+                fontFamily: "var(--font-body), DM Sans, sans-serif",
+                fontSize: "16px",
+                color: "var(--ep-muted)",
+                maxWidth: "440px",
+                margin: "0 auto",
+              }}
+            >
+              Upload one photo. Watch our AI editor transform it in seconds — no
+              account, no payment. AI editing is in active development: it
+              assists our editing teams, and a human editor always finishes
+              every paid order.
+            </p>
+          </div>
+        </ScrollReveal>
+
+        <ScrollReveal delay={1}>
+          <div className="ep-card" style={{ padding: "32px" }}>
+            {state.phase === "idle" && (
+              <>
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {AI_EDIT_PRESETS.map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setPreset(p)}
+                      className={`text-xs font-semibold px-3 py-1.5 rounded-full border transition-colors ${
+                        preset === p
+                          ? "bg-teal/20 border-teal text-navy"
+                          : "border-gray-200 text-gray-500 hover:border-teal"
+                      }`}
+                    >
+                      {PRESET_LABELS[p]}
+                    </button>
+                  ))}
+                </div>
+                <DemoUploadDropzone onSubmit={handleSubmit} disabled={false} />
+                <p
+                  style={{
+                    display: "flex",
+                    alignItems: "flex-start",
+                    gap: "8px",
+                    marginTop: "20px",
+                    marginBottom: 0,
+                    fontFamily: "var(--font-body), DM Sans, sans-serif",
+                    fontSize: "12px",
+                    color: "var(--ep-muted)",
+                    lineHeight: 1.6,
+                  }}
+                >
+                  <ShieldCheck
+                    size={14}
+                    style={{
+                      color: "var(--ep-muted)",
+                      flexShrink: 0,
+                      marginTop: "2px",
+                    }}
+                    aria-hidden="true"
+                  />
+                  Your sample photo is used only to generate this preview and
+                  isn&apos;t shared or published.
+                </p>
+              </>
+            )}
+
+            {state.phase === "submitting" && <DemoSubmittingState />}
+
+            {state.phase === "processing" && <DemoProcessingState />}
+
+            {state.phase === "ready" && (
+              <div style={{ display: "grid", gap: "24px" }}>
+                <DemoResultSlider
+                  beforeUrl={state.beforeUrl}
+                  afterUrl={state.afterUrl}
+                />
+                <div
+                  style={{
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    gap: "12px",
+                    textAlign: "center",
+                  }}
+                >
+                  <p
+                    style={{
+                      fontFamily: "var(--font-body), DM Sans, sans-serif",
+                      fontSize: "14px",
+                      color: "var(--ep-muted)",
+                      margin: 0,
+                    }}
+                  >
+                    That&apos;s the same editing your real listings would get.
+                  </p>
+                  <Link href="/order" className="btn-primary">
+                    Order this edit for your full shoot
+                    <ArrowRight size={16} />
+                  </Link>
+                  <Link
+                    href="/#get-started"
+                    className="btn-outline"
+                    style={{ fontSize: "14px" }}
+                  >
+                    Or request a free sample first
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={resetToIdle}
+                    className="btn-ghost-ep"
+                    style={{ marginTop: "4px" }}
+                  >
+                    <RotateCcw size={14} />
+                    Try another photo
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {state.phase === "error" && (
+              <DemoMessageState
+                heading="We couldn't finish your edit"
+                message={state.message}
+                ctaLabel="Try again"
+                onCta={resetToIdle}
+              />
+            )}
+
+            {state.phase === "quota" && (
+              <DemoMessageState
+                heading="You've used today's free demo edits"
+                message="Claim your 10 free images instead — same AI editor, no daily limit."
+                ctaLabel="Like it? Get your first 10 images edited free"
+                ctaHref="#get-started"
+                showSecondaryReset
+                onReset={resetToIdle}
+              />
+            )}
+
+            {state.phase === "unavailable" && (
+              <DemoMessageState
+                heading="The live demo is temporarily unavailable"
+                message="But you can still claim 10 free edits below — we'll handle them by hand."
+                ctaLabel="Like it? Get your first 10 images edited free"
+                ctaHref="#get-started"
+                showSecondaryReset
+                onReset={resetToIdle}
+              />
+            )}
+          </div>
+        </ScrollReveal>
+      </div>
+    </section>
+  );
+}
+
+function DemoSubmittingState() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: "12px",
+        padding: "48px 16px",
+        textAlign: "center",
+      }}
+    >
+      <Loader2
+        size={28}
+        className="animate-spin text-teal motion-reduce:animate-none"
+        aria-hidden="true"
+      />
+      <p
+        style={{
+          fontFamily: "var(--font-body), DM Sans, sans-serif",
+          fontSize: "14px",
+          color: "var(--ep-muted)",
+          margin: 0,
+        }}
+      >
+        Uploading your photo…
+      </p>
+    </div>
+  );
+}
+
+function DemoProcessingState() {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: "14px",
+        padding: "56px 16px",
+        textAlign: "center",
+      }}
+    >
+      <Loader2
+        size={32}
+        className="animate-spin text-teal motion-reduce:animate-none"
+        aria-hidden="true"
+      />
+      <p
+        style={{
+          fontFamily: "var(--font-body), DM Sans, sans-serif",
+          fontSize: "15px",
+          fontWeight: 600,
+          color: "var(--ep-navy)",
+          margin: 0,
+        }}
+      >
+        Editing your photo… typically 15–30 seconds
+      </p>
+      <p
+        style={{
+          fontFamily: "var(--font-body), DM Sans, sans-serif",
+          fontSize: "13px",
+          color: "var(--ep-muted)",
+          margin: 0,
+        }}
+      >
+        Real AI editing takes a little time — worth the wait.
+      </p>
+    </div>
+  );
+}
+
+interface DemoMessageStateProps {
+  heading: string;
+  message: string;
+  ctaLabel: string;
+  ctaHref?: string;
+  onCta?: () => void;
+  showSecondaryReset?: boolean;
+  onReset?: () => void;
+}
+
+function DemoMessageState({
+  heading,
+  message,
+  ctaLabel,
+  ctaHref,
+  onCta,
+  showSecondaryReset,
+  onReset,
+}: DemoMessageStateProps) {
+  return (
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: "12px",
+        padding: "40px 16px",
+        textAlign: "center",
+      }}
+    >
+      <h3
+        style={{
+          fontFamily: "var(--font-body), DM Sans, sans-serif",
+          fontSize: "18px",
+          fontWeight: 700,
+          color: "var(--ep-navy)",
+          margin: 0,
+        }}
+      >
+        {heading}
+      </h3>
+      <p
+        style={{
+          fontFamily: "var(--font-body), DM Sans, sans-serif",
+          fontSize: "14px",
+          color: "var(--ep-muted)",
+          maxWidth: "380px",
+          margin: 0,
+        }}
+      >
+        {message}
+      </p>
+      {ctaHref ? (
+        <a href={ctaHref} className="btn-primary" style={{ marginTop: "8px" }}>
+          {ctaLabel}
+          <ArrowRight size={16} />
+        </a>
+      ) : (
+        <button
+          type="button"
+          onClick={onCta}
+          className="btn-primary"
+          style={{ marginTop: "8px" }}
+        >
+          {ctaLabel}
+        </button>
+      )}
+      {showSecondaryReset && (
+        <button
+          type="button"
+          onClick={onReset}
+          className="btn-ghost-ep"
+          style={{ marginTop: "2px" }}
+        >
+          <RotateCcw size={14} />
+          Try the demo again
+        </button>
+      )}
+    </div>
+  );
+}

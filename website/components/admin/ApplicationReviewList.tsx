@@ -1,0 +1,206 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { ExternalLink } from "lucide-react";
+import { safeHref } from "@/lib/safe-url";
+
+type Application = {
+  id: string;
+  created_at: string;
+  team_name: string;
+  contact_name: string;
+  email: string;
+  phone: string | null;
+  portfolio_link: string;
+  message: string | null;
+  status: "pending" | "approved" | "rejected";
+  reviewed_at: string | null;
+  review_note: string | null;
+  teamSizeLabel: string;
+  experienceLabel: string;
+};
+
+const STATUS_STYLE: Record<Application["status"], string> = {
+  pending: "bg-amber-50 text-amber-700",
+  approved: "bg-emerald-50 text-emerald-700",
+  rejected: "bg-red-50 text-red-700",
+};
+
+export function ApplicationReviewList({
+  applications,
+}: {
+  applications: Application[];
+}) {
+  if (applications.length === 0) {
+    return (
+      <p className="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-500">
+        No applications yet.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {applications.map((application) => (
+        <ApplicationCard key={application.id} application={application} />
+      ))}
+    </div>
+  );
+}
+
+function ApplicationCard({ application }: { application: Application }) {
+  const router = useRouter();
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
+  const [error, setError] = useState("");
+
+  const isPending = application.status === "pending";
+  const portfolioHref = safeHref(application.portfolio_link);
+
+  async function review(action: "approve" | "reject") {
+    setBusy(action);
+    setError("");
+
+    const res = await fetch(`/api/admin/applications/${application.id}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, note: note.trim() || undefined }),
+    });
+
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({}));
+      setError(body.error ?? "That didn't work. Try again.");
+      setBusy(null);
+      return;
+    }
+
+    // Server component holds the list — refresh rather than mutating locally,
+    // so what's on screen is what's in the database.
+    router.refresh();
+    setBusy(null);
+  }
+
+  return (
+    <article className="rounded-xl border border-gray-200 bg-white p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="font-bold text-navy">{application.team_name}</h2>
+          <p className="mt-0.5 text-sm text-gray-500">
+            {application.contact_name} · {application.email}
+            {application.phone ? ` · ${application.phone}` : ""}
+          </p>
+        </div>
+        <span
+          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[application.status]}`}
+        >
+          {application.status}
+        </span>
+      </div>
+
+      <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+        <div className="flex gap-2">
+          <dt className="text-gray-500">Team size</dt>
+          <dd className="font-medium text-navy">{application.teamSizeLabel}</dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="text-gray-500">Experience</dt>
+          <dd className="font-medium text-navy">
+            {application.experienceLabel}
+          </dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="text-gray-500">Applied</dt>
+          <dd className="font-medium text-navy">
+            {new Date(application.created_at).toLocaleDateString("en-GB", {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            })}
+          </dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="text-gray-500">Portfolio</dt>
+          <dd className="min-w-0">
+            {/* Never render an unvalidated scheme here. Applications are
+                submitted through a public form, and this queue exists to be
+                clicked by the operator — the highest-privilege user — so a
+                javascript: link would run attacker code on our origin in their
+                session. Rows predating the schema guard are covered too. */}
+            {portfolioHref ? (
+              <a
+                href={portfolioHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 font-medium text-blue-600 hover:underline"
+              >
+                Open
+                <ExternalLink size={12} />
+              </a>
+            ) : (
+              <span
+                className="break-all text-gray-500"
+                title="Not a valid http(s) link — shown as text"
+              >
+                {application.portfolio_link}
+              </span>
+            )}
+          </dd>
+        </div>
+      </dl>
+
+      {application.message && (
+        <p className="mt-4 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
+          {application.message}
+        </p>
+      )}
+
+      {application.review_note && !isPending && (
+        <p className="mt-4 text-sm text-gray-500">
+          <span className="font-medium text-navy">Note:</span>{" "}
+          {application.review_note}
+        </p>
+      )}
+
+      {isPending && (
+        <div className="mt-5 border-t border-gray-100 pt-4">
+          <label
+            htmlFor={`note-${application.id}`}
+            className="mb-1 block text-xs font-semibold text-gray-600"
+          >
+            Note (optional — shown to the applicant)
+          </label>
+          <input
+            id={`note-${application.id}`}
+            type="text"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+            placeholder="Why, in one line"
+            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+          />
+
+          {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              onClick={() => review("approve")}
+              disabled={busy !== null}
+              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+            >
+              {busy === "approve" ? "Approving…" : "Approve"}
+            </button>
+            <button
+              type="button"
+              onClick={() => review("reject")}
+              disabled={busy !== null}
+              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+            >
+              {busy === "reject" ? "Rejecting…" : "Reject"}
+            </button>
+          </div>
+        </div>
+      )}
+    </article>
+  );
+}
