@@ -9,16 +9,14 @@ import {
 } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { LogOut, Loader2 } from "lucide-react";
+import { LogOut } from "lucide-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
-import { PARTNER_EDITOR_ROLE } from "@/lib/partners-portal";
 
 interface PartnerSession {
   userId: string;
   teamId: string;
   email: string;
-  displayName: string | null;
 }
 
 const PartnerSessionContext = createContext<PartnerSession | null>(null);
@@ -35,76 +33,31 @@ export function usePartnerSession(): PartnerSession {
   return ctx;
 }
 
-// Client-side route guard for /partners/dashboard/**. The app uses
-// @supabase/supabase-js with client-held sessions (no @supabase/ssr cookies), so
-// route protection lives here rather than in proxy.ts. Data is independently
-// protected by RLS (auth.uid()-scoped) regardless of this UI guard.
-export function PartnerDashboardShell({ children }: { children: ReactNode }) {
+export function PartnerDashboardShell({
+  children,
+  session,
+}: {
+  children: ReactNode;
+  session: PartnerSession;
+}) {
   const router = useRouter();
   const [queryClient] = useState(() => new QueryClient());
-  const [session, setSession] = useState<PartnerSession | null>(null);
-  const [state, setState] = useState<"checking" | "ready" | "denied">(
-    "checking",
-  );
+  const [signOutError, setSignOutError] = useState(false);
 
   useEffect(() => {
-    let active = true;
-
-    async function resolve() {
-      const { data } = await supabase.auth.getSession();
-      const user = data.session?.user;
-      const role = user?.app_metadata?.role;
-      const teamId = user?.app_metadata?.partner_team_id as string | undefined;
-
-      if (!user || role !== PARTNER_EDITOR_ROLE || !teamId) {
-        if (active) {
-          setState("denied");
-          router.replace("/signin");
-        }
-        return;
-      }
-
-      if (active) {
-        setSession({
-          userId: user.id,
-          teamId,
-          email: user.email ?? "",
-          displayName:
-            (user.user_metadata?.display_name as string | undefined) ?? null,
-        });
-        setState("ready");
-      }
-    }
-
-    resolve();
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
-      if (!s) {
-        if (active) {
-          setState("denied");
-          router.replace("/signin");
-        }
-      }
+    const { data } = supabase.auth.onAuthStateChange((event) => {
+      if (event === "SIGNED_OUT") router.replace("/signin");
     });
-
-    return () => {
-      active = false;
-      sub.subscription.unsubscribe();
-    };
+    return () => data.subscription.unsubscribe();
   }, [router]);
 
   async function handleLogout() {
-    await supabase.auth.signOut();
-    router.replace("/signin");
-  }
-
-  if (state !== "ready" || !session) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-ep-surface">
-        <Loader2 className="h-6 w-6 animate-spin text-ep-blue" aria-hidden />
-        <span className="sr-only">Loading…</span>
-      </div>
-    );
+    const { error } = await supabase.auth.signOut({ scope: "local" });
+    if (error) {
+      setSignOutError(true);
+      return;
+    }
+    window.location.replace("/signin");
   }
 
   return (
@@ -128,7 +81,8 @@ export function PartnerDashboardShell({ children }: { children: ReactNode }) {
               </button>
             </div>
           </header>
-          <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">{children}</div>
+          <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">{signOutError && <p role="alert" className="mb-4 text-sm text-red-600">Couldn&apos;t sign out. Please try again.</p>}
+            {children}</div>
         </div>
       </PartnerSessionContext.Provider>
     </QueryClientProvider>

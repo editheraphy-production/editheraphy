@@ -3,7 +3,6 @@ import Link from "next/link";
 import { MarketingShell } from "@/components/MarketingShell";
 import { PageHero } from "@/components/layout/PageHero";
 import { OrderLookupForm } from "@/components/account/OrderLookupForm";
-import { PortalPicker } from "@/components/account/PortalPicker";
 
 export const metadata: Metadata = { title: "Sign in" };
 

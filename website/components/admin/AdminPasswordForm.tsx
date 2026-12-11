@@ -3,10 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-// Legacy shared-password gate. Still the default until ADMIN_AUTH_MODE=google
-// is verified in production; removed once it is.
-export function AdminPasswordForm() {
+export function AdminPasswordForm({ editorOnly = false }: { editorOnly?: boolean }) {
   const router = useRouter();
+  const [username, setUsername] = useState(editorOnly ? "editor" : "admin");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -16,22 +15,38 @@ export function AdminPasswordForm() {
     setLoading(true);
     setError("");
 
-    const res = await fetch("/api/admin/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ password }),
-    });
-
-    if (res.ok) {
-      router.push("/admin");
-    } else {
-      setError("Incorrect password.");
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      if (!res.ok) {
+        setError("Sign-in failed. Check your credentials.");
+        return;
+      }
+      router.push(username === "editor" ? "/admin/applications" : "/admin");
+      router.refresh();
+    } catch {
+      setError("Could not sign in. Try again.");
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <div>
+        <label htmlFor="admin-username" className="mb-1 block text-sm font-medium text-gray-700">
+          Username
+        </label>
+        <select id="admin-username" name="username" value={username}
+          onChange={(event) => setUsername(event.target.value)}
+          className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2.5 text-sm">
+          {!editorOnly && <option value="admin">admin · Client and order admin</option>}
+          <option value="editor">editor · Editor applications</option>
+        </select>
+      </div>
       <div>
         <label
           htmlFor="admin-password"
@@ -45,10 +60,11 @@ export function AdminPasswordForm() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
           className="w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-teal"
-          autoFocus
+          autoComplete="current-password"
+          required
         />
       </div>
-      {error && <p className="text-sm text-red-500">{error}</p>}
+      {error && <p role="alert" className="text-sm text-red-500">{error}</p>}
       <button
         type="submit"
         disabled={loading || !password}

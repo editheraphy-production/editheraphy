@@ -1,84 +1,43 @@
 "use client";
 
-import { type FC } from "react";
-import { Clock, ShieldCheck } from "lucide-react";
+import { ClipboardList } from "lucide-react";
 import { useOrderStore } from "@/store/orderStore";
-import {
-  SERVICE_LABELS,
-  SERVICE_PRICES_CENTS,
-  formatCents,
-  calculateOrderTotal,
-} from "@/lib/pricing";
-import {
-  OvernightTimeline,
-  OrderTrustBadges,
-} from "@/components/order/OrderTrust";
+import { SERVICE_LABELS, SERVICE_PRICES_CENTS, formatCents, calculateOrderTotal } from "@/lib/pricing";
 
-export const OrderSummary: FC = () => {
+export function OrderSummary() {
   const { items, rushDelivery } = useOrderStore();
-
-  if (items.length === 0) {
-    return (
-      <div className="ep-proof-card p-6 text-center">
-        <p className="text-sm text-ep-muted">
-          Select services to see your total.
-        </p>
-        <div className="mt-4">
-          <OrderTrustBadges />
-        </div>
-      </div>
-    );
-  }
-
-  const { subtotalCents, rushSurchargeCents, totalCents } = calculateOrderTotal(
-    items,
-    rushDelivery,
-  );
+  const { subtotalCents, rushSurchargeCents, totalCents } = calculateOrderTotal(items, rushDelivery);
 
   return (
-    <div className="ep-proof-card overflow-hidden">
-      <div className="border-b border-ep-border bg-ep-surface px-4 py-3">
-        <p className="flex items-center gap-2 text-sm font-semibold text-ep-navy">
-          <ShieldCheck size={16} className="text-ep-teal" aria-hidden="true" />
-          Order Summary
-        </p>
+    <section aria-labelledby="order-summary-heading" className="overflow-hidden rounded-2xl border border-ep-border bg-white shadow-sm">
+      <div className="flex items-center gap-3 border-b border-ep-border bg-ep-blue-50/60 px-5 py-4">
+        <ClipboardList size={19} className="text-ep-blue" aria-hidden="true" />
+        <h2 id="order-summary-heading" className="font-bold text-ep-navy">Order summary</h2>
       </div>
-      <div className="space-y-2 p-4">
-        {items.map((item) => (
-          <div key={item.serviceType} className="flex justify-between text-sm">
-            <span className="text-ep-muted">
-              {SERVICE_LABELS[item.serviceType]} × {item.quantity}
-            </span>
-            <span className="font-medium text-ep-navy">
-              {formatCents(
-                SERVICE_PRICES_CENTS[item.serviceType] * item.quantity,
-              )}
-            </span>
-          </div>
-        ))}
-
-        {rushDelivery && (
-          <div className="flex justify-between text-sm text-ep-amber">
-            <span className="flex items-center gap-1">
-              <Clock size={14} aria-hidden="true" />
-              Rush delivery (+50%)
-            </span>
-            <span className="font-medium">
-              {formatCents(rushSurchargeCents)}
-            </span>
-          </div>
+      <div className="space-y-4 px-5 py-4">
+        {items.length ? (
+          <ul className="space-y-3">
+            {items.map(({ serviceType, quantity }) => (
+              <li key={serviceType} className="flex justify-between gap-3 text-sm">
+                <span className="min-w-0 text-ep-muted">{SERVICE_LABELS[serviceType]} × {quantity}</span>
+                <span className="shrink-0 font-semibold tabular-nums text-ep-navy">
+                  {formatCents(SERVICE_PRICES_CENTS[serviceType] * quantity)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : <p className="text-sm text-ep-muted">Add a service to see your estimate.</p>}
+        {rushSurchargeCents > 0 && (
+          <dl className="space-y-2 border-t border-ep-border pt-3 text-sm text-ep-muted">
+            <div className="flex justify-between gap-3"><dt>Subtotal</dt><dd>{formatCents(subtotalCents)}</dd></div>
+            <div className="flex justify-between gap-3"><dt>Rush surcharge</dt><dd>{formatCents(rushSurchargeCents)}</dd></div>
+          </dl>
         )}
-
-        <div className="flex justify-between border-t border-ep-border pt-3">
-          <span className="font-bold text-ep-navy">Total</span>
-          <span className="text-lg font-bold text-ep-blue">
-            {formatCents(totalCents)}
-          </span>
+        <div className="flex items-baseline justify-between gap-3 border-t border-ep-border pt-3">
+          <span className="text-sm font-semibold text-ep-navy">Total <span className="font-normal text-ep-muted">USD</span></span>
+          <output aria-label="Order total" className="text-2xl font-bold tabular-nums text-ep-navy">{formatCents(totalCents)}</output>
         </div>
       </div>
-      <div className="border-t border-ep-border p-4">
-        <OvernightTimeline />
-      </div>
-    </div>
+    </section>
   );
-};
+}

@@ -23,6 +23,7 @@ export interface PartnerTeam {
   // the card renders them on a navy tile). Real social handles are filled in
   // per team as the client confirms them; leave undefined to hide the icon.
   logoUrl?: string;
+  publicPortfolioUrl?: string;
   instagramUrl?: string;
   facebookUrl?: string;
 }
@@ -49,6 +50,7 @@ export const PARTNER_TEAMS: PartnerTeam[] = [
     founder: "C. Jeevan",
     tagline: "The capture is yours, the beautification is ours.",
     logoUrl: "/images/partners/creative-estates-logo.jpg",
+    publicPortfolioUrl: "https://drive.google.com/drive/folders/19gOmRfApAyM1tucSZU3Skyz6LnDudp-V?hl=en_GB",
     instagramUrl:
       "https://www.instagram.com/creativezestates?igsi=cjA1eXpicGVsbHk0",
     facebookUrl: "https://www.facebook.com/share/1CF6nLZDKb/",
@@ -72,13 +74,6 @@ export const PARTNER_TEAMS: PartnerTeam[] = [
     ratingStatus: "collecting",
     tagline: "Perfect photos, lightning fast.",
     logoUrl: "/images/partners/sunlight-designings-logo.jpg",
-    // Placeholder: Sunlight's own handles are not confirmed yet, so both socials
-    // point at Creative Estates for now (owner decision, 2026-08-29). Swap these
-    // for Sunlight's real URLs here AND in
-    // infra/supabase/tbc-platform/09-editheraphy-partners-seed.sql when known.
-    instagramUrl:
-      "https://www.instagram.com/creativezestates?igsi=cjA1eXpicGVsbHk0",
-    facebookUrl: "https://www.facebook.com/share/1CF6nLZDKb/",
   },
 ];
 

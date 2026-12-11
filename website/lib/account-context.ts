@@ -76,11 +76,32 @@ export async function resolveAccountContext(
     return context("editor", { partnerTeamId: editor.partner_team_id });
   }
 
+  // An unbound approved membership can only be claimed with the
+  // confirmed address on the application.
+  const email = user.email?.trim().toLowerCase();
+  if (email && user.email_confirmed_at) {
+    const { data: approved } = await db
+      .from("edi_partner_accounts")
+      .update({ auth_user_id: user.id })
+      .eq("email", email)
+      .is("auth_user_id", null)
+      .select("partner_team_id")
+      .maybeSingle();
+    if (approved) return context("editor", { partnerTeamId: approved.partner_team_id });
+    const { data: bound } = await db
+      .from("edi_partner_accounts")
+      .select("partner_team_id")
+      .eq("email", email)
+      .eq("auth_user_id", user.id)
+      .maybeSingle();
+    if (bound) return context("editor", { partnerTeamId: bound.partner_team_id });
+  }
+
   // 3 — an editor application that hasn't been approved. Matched on email as
   // well as user id: the applicant may have applied before ever signing in, so
   // there is no auth_user_id on the row yet. Without this rung they'd fall
   // through to "unknown" and be told to sign up again.
-  if (user.email) {
+  if (user.email && user.email_confirmed_at) {
     const { data: application } = await db
       .from("edi_partner_applications")
       .select("id, status")
@@ -102,7 +123,6 @@ export async function resolveAccountContext(
       return context("editor_pending");
     }
   }
-
 
   // 4 — a photographer with a client-portal row.
   const { data: photographer } = await db

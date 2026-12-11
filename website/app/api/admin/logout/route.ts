@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { EDITOR_SESSION_COOKIE } from "@/lib/adminAuth";
 
 // zod-api: exempt (GET, no request body — just clears the admin session cookie)
 export async function GET() {
@@ -9,5 +10,6 @@ export async function GET() {
     ),
   );
   res.cookies.delete("admin_session");
+  res.cookies.delete(EDITOR_SESSION_COOKIE);
   return res;
 }

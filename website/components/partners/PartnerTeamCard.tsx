@@ -15,6 +15,7 @@ import type { PartnerTeam } from "@/lib/partners";
 interface PartnerTeamCardProps {
   team: PartnerTeam;
   variant?: "default" | "spotlight";
+  linkToProfile?: boolean;
 }
 
 function LogoTile({ team, size }: { team: PartnerTeam; size: "sm" | "lg" }) {
@@ -146,10 +147,14 @@ const PRIVACY_NOTE = (
 export function PartnerTeamCard({
   team,
   variant = "default",
+  linkToProfile = false,
 }: PartnerTeamCardProps) {
+  const name = linkToProfile ? (
+    <Link href={`/editors/${team.slug}`} className="hover:underline">{team.name}</Link>
+  ) : team.name;
   if (variant === "spotlight") {
     return (
-      <article className="ep-proof-card relative overflow-hidden p-6 sm:p-10">
+      <article id={team.slug} className="ep-proof-card scroll-mt-24 relative overflow-hidden p-6 sm:p-10">
         <span className="ep-label inline-flex items-center gap-1.5 text-ep-blue">
           <Award size={14} aria-hidden="true" />
           Editheraphy&apos;s founding studio
@@ -161,7 +166,7 @@ export function PartnerTeamCard({
             <div className="flex items-center gap-4">
               <LogoTile team={team} size="lg" />
               <div>
-                <h3 className="text-2xl font-bold text-ep-navy">{team.name}</h3>
+                <h3 className="text-2xl font-bold text-ep-navy">{name}</h3>
                 <p className="mt-1 text-sm font-medium text-ep-teal">
                   Partner studio · {team.yearsActive}{" "}
                   {team.yearsActive === 1 ? "year" : "years"} with Editheraphy
@@ -205,12 +210,12 @@ export function PartnerTeamCard({
   }
 
   return (
-    <article className="ep-proof-card flex h-full flex-col p-6 sm:p-8">
+    <article id={team.slug} className="ep-proof-card scroll-mt-24 flex h-full flex-col p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <LogoTile team={team} size="sm" />
           <div>
-            <h3 className="text-xl font-bold text-ep-navy">{team.name}</h3>
+            <h3 className="text-xl font-bold text-ep-navy">{name}</h3>
             <p className="mt-1 text-sm font-medium text-ep-teal">
               Partner studio · {team.yearsActive}{" "}
               {team.yearsActive === 1 ? "year" : "years"} with Editheraphy

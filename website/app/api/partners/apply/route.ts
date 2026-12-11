@@ -8,15 +8,6 @@ import {
   EXPERIENCE_LABELS,
 } from "@/lib/validations/partner";
 
-// Editor-team join applications (supply side — not client leads).
-//
-// The application row in edi_partner_applications is the one that matters: it
-// is the approval queue /admin/applications reads, and an editor cannot sign
-// in until it is approved. The CRM record and the operator email remain as
-// independent best-effort channels, so neither can lose an application — but
-// unlike before, an email failure no longer means the application exists
-// nowhere.
-
 const TBC_DATA_COLLECTION_EMAIL = "ranaik@thebraincord.in";
 
 function escapeHtml(s: string): string {
@@ -29,19 +20,9 @@ function escapeHtml(s: string): string {
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
+    const body = await req.json().catch(() => null);
     const data = PartnerApplySchema.parse(body);
 
-    console.log("[editheraphy/partners/apply]", {
-      teamName: data.teamName,
-      email: data.email,
-      ts: new Date().toISOString(),
-    });
-
-    // The queue write is the one channel allowed to fail loudly: if the
-    // application isn't recorded, the applicant would wait on a review that
-    // can never happen. A duplicate is not an error — it means they already
-    // applied, which is exactly what the pending screen tells them.
     const db = createServiceClient();
     const { error: insertError } = await db
       .from("edi_partner_applications")
@@ -57,7 +38,10 @@ export async function POST(req: Request) {
       });
 
     // 23505 = unique_violation on the open-application-per-email index.
-    if (insertError && insertError.code !== "23505") {
+    if (insertError?.code === "23505") {
+      return NextResponse.json({ ok: true });
+    }
+    if (insertError) {
       console.error("[partners/apply] queue insert failed:", insertError);
       return NextResponse.json(
         { error: "Could not record your application. Please try again." },
@@ -80,7 +64,7 @@ export async function POST(req: Request) {
 <p><strong>Team size:</strong> ${TEAM_SIZE_LABELS[data.teamSize]}</p>
 <p><strong>RE editing experience:</strong> ${EXPERIENCE_LABELS[data.experienceYears]}</p>
 <p><strong>Message:</strong> ${data.message ? escapeHtml(data.message) : "—"}</p>
-<p>Next step: send the standard 10-image RAW test set before any client exposure.</p>`,
+<p>Open the editor applications queue to review this submission.</p>`,
       }).catch((err) =>
         console.error("[partners/apply] notification email failed:", err),
       );
@@ -90,7 +74,7 @@ export async function POST(req: Request) {
   } catch (err) {
     if (err instanceof z.ZodError) {
       return NextResponse.json(
-        { error: "Invalid form data", issues: err.issues },
+        { error: "Check the application fields and try again." },
         { status: 400 },
       );
     }

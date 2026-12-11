@@ -11,6 +11,7 @@ type Props = {
   googleEnabled: boolean;
   next?: string;
   initialError?: string;
+  passwordReset?: boolean;
 };
 
 const ERROR_COPY: Record<string, string> = {
@@ -19,7 +20,7 @@ const ERROR_COPY: Record<string, string> = {
   link: "That sign-in link has expired or was already used. Sign in with Google using the same email, or request a new link from your sample page.",
 };
 
-export function SignInCard({ googleEnabled, next, initialError }: Props) {
+export function SignInCard({ googleEnabled, next, initialError, passwordReset }: Props) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -33,28 +34,46 @@ export function SignInCard({ googleEnabled, next, initialError }: Props) {
     setStatus("loading");
     setError("");
 
-    const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+    try {
+      if (!email.includes("@")) {
+        const response = await fetch("/api/auth/studio-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: email, password }),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          setError(result.error);
+          return;
+        }
+        window.location.assign(result.redirectTo);
+        return;
+      }
 
-    if (signInError) {
+      const { error: signInError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (signInError) {
+        setError(signInError.code === "email_not_confirmed"
+          ? "Verify your email before signing in."
+          : signInError.code === "invalid_credentials"
+            ? "Incorrect email or password."
+            : "We couldn't sign you in. Please try again.");
+        return;
+      }
+
+      const res = await fetch("/api/auth/resolve", { cache: "no-store" });
+      if (!res.ok) throw new Error("Account resolution failed");
+
+      const { redirectTo } = (await res.json()) as { redirectTo: string };
+      router.replace(safeNextPath(next ?? null) ?? redirectTo);
+      router.refresh();
+    } catch {
+      setError("We couldn't load your account. Please try again.");
+    } finally {
       setStatus("idle");
-      setError("Incorrect email or password.");
-      return;
     }
-
-    // The browser knows the session exists but not what it means — role lives
-    // in tables only the server may read. Ask, then go where it says.
-    const res = await fetch("/api/auth/resolve");
-    if (!res.ok) {
-      setStatus("idle");
-      setError("Signed in, but we couldn't load your account. Try again.");
-      return;
-    }
-
-    const { redirectTo } = (await res.json()) as { redirectTo: string };
-    router.replace(safeNextPath(next ?? null) ?? redirectTo);
   }
 
   return (
@@ -64,6 +83,12 @@ export function SignInCard({ googleEnabled, next, initialError }: Props) {
         One sign-in for photographers, editing teams and customers — we&apos;ll
         take you to the right place.
       </p>
+
+      {passwordReset && !error && (
+        <p role="status" className="mt-5 text-sm text-ep-navy">
+          Your password was updated. You can now sign in.
+        </p>
+      )}
 
       {error && (
         <p role="alert" className="mt-5 text-sm text-red-600">
@@ -91,13 +116,13 @@ export function SignInCard({ googleEnabled, next, initialError }: Props) {
               htmlFor="email"
               className="mb-1 block text-xs font-semibold text-ep-navy"
             >
-              Email
+              Email or studio username
             </label>
             <input
               id="email"
-              type="email"
+              type="text"
               required
-              autoComplete="email"
+              autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-lg border border-ep-border px-3 py-2.5 text-sm text-ep-navy focus:border-ep-blue focus:outline-none"
@@ -129,6 +154,15 @@ export function SignInCard({ googleEnabled, next, initialError }: Props) {
           </button>
         </div>
       </form>
+
+      <div className="mt-4 flex flex-wrap justify-between gap-2 text-xs">
+        <Link href="/reset-password" className="font-semibold text-ep-blue">
+          Forgot password?
+        </Link>
+        <Link href="/verify-email" className="font-semibold text-ep-blue">
+          Verify email
+        </Link>
+      </div>
 
       <p className="mt-6 text-center text-xs text-ep-muted">
         New here?{" "}

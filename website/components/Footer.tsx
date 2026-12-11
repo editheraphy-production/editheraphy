@@ -15,7 +15,7 @@ const serviceLinks = [
 const companyLinks = [
   { label: "About", href: "/about" },
   { label: "Editing Teams", href: "/editors" },
-  { label: "Join as an Editor Team", href: "/editors#join" },
+  { label: "Apply as an Editor", href: "/join/editor" },
   { label: "Contact", href: "/contact" },
   { label: "Free Sample", href: "/samples/request" },
   { label: "Privacy Policy", href: "/privacy" },

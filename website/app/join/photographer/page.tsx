@@ -5,7 +5,8 @@ import { PageHero } from "@/components/layout/PageHero";
 import { getSessionUser } from "@/lib/supabase-server";
 import { resolveAccountContext } from "@/lib/account-context";
 import { PhotographerJoinForm } from "@/components/auth/PhotographerJoinForm";
-import { SignInCard } from "@/components/auth/SignInCard";
+import { EmailAccountForm } from "@/components/auth/EmailAccountForm";
+import { GoogleButton } from "@/components/auth/GoogleButton";
 
 export const metadata: Metadata = { title: "Join as a photographer" };
 
@@ -29,7 +30,7 @@ export default async function PhotographerJoinPage() {
         description={
           user
             ? "Tell us what to call your studio and your portal is ready."
-            : "Sign in first — then you'll be straight into your portal."
+            : "Create an account and verify your email to open your portal."
         }
       />
 
@@ -41,18 +42,20 @@ export default async function PhotographerJoinPage() {
             </p>
             <PhotographerJoinForm
               defaultName={
-                (user.user_metadata?.full_name as string | undefined) ?? ""
+                typeof user.user_metadata?.full_name === "string"
+                  ? user.user_metadata.full_name
+                  : ""
               }
             />
           </div>
         ) : (
-          <div className="flex justify-center">
-            <SignInCard
-              googleEnabled={
-                process.env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED === "true"
-              }
-              next="/join/photographer"
-            />
+          <div className="flex flex-col items-center gap-4">
+            <EmailAccountForm mode="signup" />
+            {process.env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED === "true" && (
+              <div className="w-full max-w-sm">
+                <GoogleButton next="/join/photographer" />
+              </div>
+            )}
           </div>
         )}
       </div>

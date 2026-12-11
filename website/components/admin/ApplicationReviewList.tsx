@@ -17,6 +17,7 @@ type Application = {
   status: "pending" | "approved" | "rejected";
   reviewed_at: string | null;
   review_note: string | null;
+  edi_partner_teams: { display_name: string; bio: string | null } | null;
   teamSizeLabel: string;
   experienceLabel: string;
 };
@@ -49,36 +50,55 @@ export function ApplicationReviewList({
   );
 }
 
+type ReviewAction = "approve" | "reject" | "reply" | "invite" | "profile";
+
 function ApplicationCard({ application }: { application: Application }) {
   const router = useRouter();
   const [note, setNote] = useState("");
-  const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
+  const [busy, setBusy] = useState<ReviewAction | null>(null);
+  const [displayName, setDisplayName] = useState(application.edi_partner_teams?.display_name ?? application.team_name);
+  const [bio, setBio] = useState(application.edi_partner_teams?.bio ?? "");
   const [error, setError] = useState("");
+  const [feedback, setFeedback] = useState("");
 
   const isPending = application.status === "pending";
   const portfolioHref = safeHref(application.portfolio_link);
 
-  async function review(action: "approve" | "reject") {
+  async function review(action: ReviewAction) {
     setBusy(action);
     setError("");
 
-    const res = await fetch(`/api/admin/applications/${application.id}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, note: note.trim() || undefined }),
-    });
-
-    if (!res.ok) {
+    setFeedback("");
+    try {
+      const res = await fetch(`/api/admin/applications/${application.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(action === "profile" ? { action, displayName, bio } : { action, note: note.trim() || undefined }),
+      });
       const body = await res.json().catch(() => ({}));
-      setError(body.error ?? "That didn't work. Try again.");
-      setBusy(null);
-      return;
-    }
+      if (!res.ok) {
+        setError(body.error ?? "That didn't work. Try again.");
+        return;
+      }
 
-    // Server component holds the list — refresh rather than mutating locally,
-    // so what's on screen is what's in the database.
-    router.refresh();
-    setBusy(null);
+      setNote("");
+      if (action === "reply" || action === "invite") {
+        setFeedback(action === "invite" ? "Studio invitation sent." : "Email sent to the applicant.");
+      } else if (action === "profile") {
+        setFeedback("Studio profile updated.");
+        router.refresh();
+      } else {
+        setFeedback(action === "approve" && !body.invitationSent
+          ? "Approved. Email delivery failed. Retry from the Approved tab."
+          : "Decision saved.");
+        // Keep a failed invitation visible until the reviewer sees the status.
+        if (action !== "approve" || body.invitationSent) router.refresh();
+      }
+    } catch {
+      setError("Could not complete the action. Try again.");
+    } finally {
+      setBusy(null);
+    }
   }
 
   return (
@@ -162,44 +182,78 @@ function ApplicationCard({ application }: { application: Application }) {
         </p>
       )}
 
-      {isPending && (
-        <div className="mt-5 border-t border-gray-100 pt-4">
-          <label
-            htmlFor={`note-${application.id}`}
-            className="mb-1 block text-xs font-semibold text-gray-600"
-          >
-            Note (optional — shown to the applicant)
-          </label>
-          <input
-            id={`note-${application.id}`}
-            type="text"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Why, in one line"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-          />
+      <div className="mt-5 border-t border-gray-100 pt-4">
+        <label
+          htmlFor={`note-${application.id}`}
+          className="mb-1 block text-xs font-semibold text-gray-600"
+        >
+          Feedback or decision note
+        </label>
+        <textarea
+          id={`note-${application.id}`}
+          rows={3}
+          maxLength={1000}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Share feedback or ask for specific portfolio examples."
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+        />
 
-          {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+        <p className="mt-1 text-xs text-gray-500">
+          Send feedback emails the applicant. Approve and Reject save the text as a decision note.
+        </p>
+        {error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}
+        {feedback && <p role="status" className="mt-2 text-sm text-gray-700">{feedback}</p>}
 
-          <div className="mt-3 flex gap-2">
-            <button
-              type="button"
-              onClick={() => review("approve")}
-              disabled={busy !== null}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
-            >
-              {busy === "approve" ? "Approving…" : "Approve"}
-            </button>
-            <button
-              type="button"
-              onClick={() => review("reject")}
-              disabled={busy !== null}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
-            >
-              {busy === "reject" ? "Rejecting…" : "Reject"}
-            </button>
-          </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => review("reply")}
+            disabled={busy !== null || !note.trim()}
+            className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            {busy === "reply" ? "Sending…" : "Send feedback"}
+          </button>
+          {isPending && (
+            <>
+              <button
+                type="button"
+                onClick={() => review("approve")}
+                disabled={busy !== null}
+                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {busy === "approve" ? "Approving…" : "Approve"}
+              </button>
+              <button
+                type="button"
+                onClick={() => review("reject")}
+                disabled={busy !== null}
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+              >
+                {busy === "reject" ? "Rejecting…" : "Reject"}
+              </button>
+            </>
+          )}
         </div>
+      </div>
+      {application.status === "approved" && application.edi_partner_teams && (
+        <form className="mt-5 space-y-3 border-t pt-4" onSubmit={(event) => {
+          event.preventDefault();
+          void review("profile");
+        }}>
+          <label className="block text-sm font-semibold">
+            Studio display name
+            <input className="mt-1 block w-full rounded border p-2 font-normal" required minLength={2}
+              maxLength={100} value={displayName} onChange={(event) => setDisplayName(event.target.value)} />
+          </label>
+          <label className="block text-sm font-semibold">
+            Studio bio
+            <textarea className="mt-1 block w-full rounded border p-2 font-normal"
+              maxLength={1000} value={bio} onChange={(event) => setBio(event.target.value)} />
+          </label>
+          <div className="flex flex-wrap gap-3">
+            <button className="rounded border px-3 py-2 text-sm font-semibold" disabled={!!busy}>Save studio profile</button>
+            <button type="button" className="rounded border px-3 py-2 text-sm font-semibold"
+              disabled={!!busy} onClick={() => void review("invite")}>Resend studio invitation</button>
+          </div>
+        </form>
       )}
     </article>
   );

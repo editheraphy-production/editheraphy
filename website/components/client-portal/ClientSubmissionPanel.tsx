@@ -42,7 +42,7 @@ interface ClientProfile {
   default_style_preset: string | null;
 }
 
-export function ClientSubmissionPanel() {
+export function ClientSubmissionPanel({ teamId }: { teamId: string }) {
   const session = useClientSession();
   const qc = useQueryClient();
   const [driveLink, setDriveLink] = useState("");
@@ -65,12 +65,12 @@ export function ClientSubmissionPanel() {
   });
 
   const { data: teamName } = useQuery({
-    queryKey: ["client-team", session.teamId],
+    queryKey: ["client-team", teamId],
     queryFn: async (): Promise<string | null> => {
       const { data, error } = await supabase
         .from("edi_partner_teams")
         .select("display_name")
-        .eq("id", session.teamId)
+        .eq("id", teamId)
         .maybeSingle();
       if (error) throw new Error(error.message);
       return data?.display_name ?? null;
@@ -116,7 +116,7 @@ export function ClientSubmissionPanel() {
       const { data, error } = await supabase
         .from("edi_partner_ai_requests")
         .insert({
-          partner_team_id: session.teamId,
+          partner_team_id: teamId,
           partner_client_id: session.clientId,
           drive_link: parsed.data.drive_link,
           requested_edit_types: ["custom"],

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getStripe } from "@/lib/stripe";
 import { markOrderPaid } from "@/lib/payments";
+import { confirmWorksetPayment } from "@/lib/worksets/payments";
 
 // zod-api: exempt (Stripe-signed webhook — constructEvent() signature
 // verification is the security boundary; payload shape is provider-defined)
@@ -31,6 +32,15 @@ export async function POST(req: Request) {
   }
 
   const session = event.data.object;
+  if (session.metadata?.workset_id) {
+    try {
+      await confirmWorksetPayment(session);
+      return NextResponse.json({ received: true });
+    } catch (error) {
+      console.error("[worksets] Stripe confirmation failed", error);
+      return NextResponse.json({ error: "Payment confirmation unavailable" }, { status: 500 });
+    }
+  }
   const orderId = session.metadata?.order_id;
 
   if (!orderId) {

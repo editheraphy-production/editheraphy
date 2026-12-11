@@ -1,8 +1,6 @@
-"use client";
-
+import { worksetsEnabled } from "@/lib/worksets/server";
 import Link from "next/link";
 
-import { usePartnerSession } from "@/components/partners/dashboard/PartnerDashboardShell";
 import { ClientRoster } from "@/components/partners/dashboard/ClientRoster";
 import { CreditBalance } from "@/components/partners/dashboard/CreditBalance";
 import { InvoiceRequestPanel } from "@/components/partners/dashboard/InvoiceRequestPanel";
@@ -13,8 +11,6 @@ import { TeamInbox } from "@/components/partners/dashboard/TeamInbox";
 import { StudioOrdersPanel } from "@/components/partners/dashboard/StudioOrdersPanel";
 
 export default function PartnerDashboardPage() {
-  const session = usePartnerSession();
-
   return (
     <div className="space-y-6">
       <div>
@@ -24,6 +20,12 @@ export default function PartnerDashboardPage() {
           editing jobs to Editheraphy.
         </p>
       </div>
+
+      {worksetsEnabled() && (
+        <Link href="/worksets" className="block rounded-2xl border border-ep-border bg-white p-5 font-semibold text-ep-blue">
+          Open your photo workset queue
+        </Link>
+      )}
 
       {/* Paid work from matched clients — highest priority */}
       <StudioOrdersPanel />
@@ -62,9 +64,6 @@ export default function PartnerDashboardPage() {
         <AIToolsPanel />
       </div>
 
-      <p className="pt-2 text-center text-xs text-ep-muted">
-        Signed in as {session.email}
-      </p>
     </div>
   );
 }

@@ -22,7 +22,7 @@ A: Standard target is **24 hours** from when we receive editable files (RAW, bra
 A: You shoot; we edit overnight. No hiring, training, or managing in-house editors. Consistent style across every listing frees you to book more shoots.
 
 **Q: How does outsourcing save money vs DIY?**
-A: You avoid software subscriptions, hardware upgrades, and hours per shoot. Per-image pricing on the site scales with volume — large shoots get package discounts.
+A: You avoid software subscriptions, hardware upgrades, and hours per shoot. You can order per image or ask for a quote for recurring shoots.
 
 **Q: Why trust Editheraphy for continuous use?**
 A: Same editor team learns your style guide over time. Repeat clients get predictable color, cropping, and delivery format — reliable for high-volume agents and photographers.
@@ -36,7 +36,7 @@ A: Guest checkout works. An account tracks order history and speeds reorders for
 A: Use the order flow on the site or the homepage contact form. You receive upload instructions and a delivery link.
 
 **Q: How much does editing cost?**
-A: Per-image and package pricing is on the site. Volume discounts apply for large shoots — request a quote for ongoing partnerships.
+A: Current pay-as-you-go rates are listed at /pricing. Contact the studio for a volume quote for recurring shoots.
 
 **Q: Do you work with my MLS?**
 A: We deliver files sized for your workflow. You handle MLS compliance and virtual-staging disclosure in your market.

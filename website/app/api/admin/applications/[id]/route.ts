@@ -1,22 +1,16 @@
+import { createHash } from "node:crypto";
+import { sendEmail, FROM_EMAIL } from "@/lib/resend";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { sendEditorInvitation } from "@/lib/email/editor-invitation";
 import { createServiceClient } from "@/lib/supabase-server";
 
-// Admin-only (gated by proxy.ts on /api/admin/*). Approving an application is
-// what actually creates an editor's ability to sign in:
-//
-//   1. a partner team, if this application isn't joining an existing one
-//   2. an edi_partner_accounts row carrying their email, auth_user_id null
-//
-// The account row is deliberately created WITHOUT a user attached. The
-// applicant's next Google sign-in matches on email and binds it — so no
-// password is ever generated, sent, or stored, and approval needs nothing
-// from the applicant in the moment.
-
 const ReviewSchema = z.object({
-  action: z.enum(["approve", "reject"]),
+  action: z.enum(["approve", "reject", "reply", "invite", "profile"]),
   note: z.string().trim().max(1000).optional(),
   // Attach to an existing team instead of creating one.
+  displayName: z.string().trim().min(2).max(100).optional(),
+  bio: z.string().trim().max(1000).optional(),
   partnerTeamId: z.string().uuid().optional(),
 });
 
@@ -35,6 +29,9 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  if (!z.string().uuid().safeParse(id).success) {
+    return NextResponse.json({ error: "Application not found" }, { status: 404 });
+  }
 
   let body: unknown;
   try {
@@ -56,7 +53,7 @@ export async function POST(
 
   const { data: application, error: readError } = await db
     .from("edi_partner_applications")
-    .select("id, team_name, contact_name, email, status")
+    .select("id, team_name, contact_name, email, status, partner_team_id")
     .eq("id", id)
     .maybeSingle();
 
@@ -66,6 +63,64 @@ export async function POST(
   if (!application) {
     return NextResponse.json({ error: "Application not found" }, { status: 404 });
   }
+  async function invite(username: string) {
+    try {
+      await sendEditorInvitation(db, application!.email, username);
+      return true;
+    } catch {
+      console.error("[applications/invite] delivery failed");
+      return false;
+    }
+  }
+
+  if (action === "invite" || action === "profile") {
+    if (application.status !== "approved" || !application.partner_team_id) {
+      return NextResponse.json({ error: "Approve the application first." }, { status: 409 });
+    }
+    if (action === "profile") {
+      const { displayName, bio } = parsed.data;
+      if (!displayName) return NextResponse.json({ error: "Enter a studio name." }, { status: 400 });
+      const { error } = await db.from("edi_partner_teams")
+        .update({ display_name: displayName, bio: bio || null })
+        .eq("id", application.partner_team_id);
+      return error
+        ? NextResponse.json({ error: "Could not update the studio profile." }, { status: 500 })
+        : NextResponse.json({ ok: true });
+    }
+    const { data: account } = await db.from("edi_partner_accounts")
+      .select("username")
+      .eq("partner_team_id", application.partner_team_id)
+      .eq("email", application.email.toLowerCase())
+      .maybeSingle();
+    if (!account?.username || !(await invite(account.username))) {
+      return NextResponse.json({ error: "Could not send the studio invitation. Check the sender settings before retrying." }, { status: 502 });
+    }
+    return NextResponse.json({ ok: true });
+  }
+
+  if (action === "reply") {
+    if (!note) {
+      return NextResponse.json({ error: "Enter a message before sending." }, { status: 400 });
+    }
+    if (!process.env.RESEND_API_KEY) {
+      return NextResponse.json({ error: "Applicant email is unavailable." }, { status: 503 });
+    }
+    const messageHash = createHash("sha256").update(note).digest("hex");
+    try {
+      await sendEmail({
+        from: FROM_EMAIL,
+        to: application.email,
+        replyTo: process.env.LEAD_NOTIFY_EMAIL ?? FROM_EMAIL,
+        subject: "Your Editheraphy editor application",
+        text: note,
+      }, { idempotencyKey: `editor-application-${id}-${messageHash}` });
+    } catch (error) {
+      console.error("[applications/reply] send failed", error);
+      return NextResponse.json({ error: "Could not send the email. Try again." }, { status: 502 });
+    }
+    return NextResponse.json({ ok: true });
+  }
+
   if (application.status !== "pending") {
     return NextResponse.json(
       { error: `This application is already ${application.status}.` },
@@ -74,75 +129,41 @@ export async function POST(
   }
 
   if (action === "reject") {
-    const { error } = await db
+    const { data, error } = await db
       .from("edi_partner_applications")
       .update({
         status: "rejected",
         reviewed_at: new Date().toISOString(),
         review_note: note ?? null,
       })
-      .eq("id", id);
+      .eq("id", id)
+      .eq("status", "pending")
+      .select("id")
+      .maybeSingle();
 
+    if (!data && !error) return NextResponse.json({ error: "Application is no longer pending." }, { status: 409 });
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
     return NextResponse.json({ ok: true, status: "rejected" });
   }
 
-  // --- approve ---
-  let teamId = partnerTeamId ?? null;
+  const username = `${slugify(application.team_name)}-${id.slice(0, 8)}`;
+  const { data: approval, error } = await db.rpc("edi_approve_editor_application", {
+    p_application_id: id,
+    p_team_id: partnerTeamId ?? null,
+    p_slug: username,
+    p_note: note ?? null,
+  }).single<{ team_id: string; username: string }>();
 
-  if (!teamId) {
-    const { data: team, error: teamError } = await db
-      .from("edi_partner_teams")
-      .insert({
-        slug: `${slugify(application.team_name)}-${id.slice(0, 8)}`,
-        display_name: application.team_name,
-        status: "active",
-      })
-      .select("id")
-      .single();
-
-    if (teamError || !team) {
-      return NextResponse.json(
-        { error: teamError?.message ?? "Could not create the partner team" },
-        { status: 500 },
-      );
-    }
-    teamId = team.id;
+  if (error || !approval) {
+    console.error("[applications/approve] could not approve", error?.code);
+    const conflict = error?.code === "P0001" || error?.code === "23505";
+    return NextResponse.json({
+      error: conflict ? "This application is no longer pending or the email already belongs to an editor." : "Could not approve the application.",
+    }, { status: conflict ? 409 : 500 });
   }
 
-  const { error: accountError } = await db
-    .from("edi_partner_accounts")
-    .insert({
-      partner_team_id: teamId,
-      email: application.email,
-      display_name: application.contact_name,
-      // role defaults to 'editor' (edi_partner_account_role). That is the
-      // team-membership role, not the auth app_metadata role — don't conflate
-      // them.
-    });
-
-  if (accountError) {
-    return NextResponse.json(
-      { error: `Team created, but the editor account failed: ${accountError.message}` },
-      { status: 500 },
-    );
-  }
-
-  const { error: updateError } = await db
-    .from("edi_partner_applications")
-    .update({
-      status: "approved",
-      reviewed_at: new Date().toISOString(),
-      review_note: note ?? null,
-      partner_team_id: teamId,
-    })
-    .eq("id", id);
-
-  if (updateError) {
-    return NextResponse.json({ error: updateError.message }, { status: 500 });
-  }
-
-  return NextResponse.json({ ok: true, status: "approved", partnerTeamId: teamId });
+  const invitationSent = await invite(approval.username);
+  return NextResponse.json({ ok: true, status: "approved", partnerTeamId: approval.team_id, invitationSent });
 }

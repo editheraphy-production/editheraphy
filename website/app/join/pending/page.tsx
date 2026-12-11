@@ -37,7 +37,7 @@ export default async function JoinPendingPage() {
   const user = await getSessionUser();
   if (!user) redirect("/signin?next=/join/pending");
 
-  const application = user.email ? await loadApplication(user.email) : null;
+  const application = user.email && user.email_confirmed_at ? await loadApplication(user.email) : null;
   const rejected = application?.status === "rejected";
 
   return (
