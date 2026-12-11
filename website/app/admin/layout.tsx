@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { EDITOR_SESSION_COOKIE, hasEditorSession } from "@/lib/adminAuth";
+import { worksetsEnabled } from "@/lib/worksets/server";
 import { LayoutDashboard, LogOut } from "lucide-react";
 
 export default async function AdminLayout({
@@ -28,6 +29,7 @@ export default async function AdminLayout({
               <Link href="/admin" className="text-gray-400 hover:text-white">
                 Orders
               </Link>
+              {worksetsEnabled() && <Link href="/admin/worksets" className="text-gray-400 hover:text-white">Worksets</Link>}
               <Link href="/admin/samples" className="text-gray-400 hover:text-white">
                 Samples
               </Link>

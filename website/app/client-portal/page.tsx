@@ -1,5 +1,5 @@
-"use client";
-
+import Link from "next/link";
+import { worksetsEnabled } from "@/lib/worksets/server";
 import { ClientPortalShell } from "@/components/client-portal/ClientPortalShell";
 import { ClientSubmissionPanel } from "@/components/client-portal/ClientSubmissionPanel";
 import { ClientMessagesPanel } from "@/components/client-portal/ClientMessagesPanel";
@@ -11,6 +11,11 @@ export default function ClientPortalPage() {
   return (
     <ClientPortalShell>
       <div className="space-y-6">
+        {worksetsEnabled() && (
+          <Link href="/worksets" className="block rounded-2xl border border-ep-border bg-white p-5 font-semibold text-ep-blue">
+            Open photo worksets and invoices
+          </Link>
+        )}
         <ClientSubmissionPanel />
         <ClientMessagesPanel />
       </div>

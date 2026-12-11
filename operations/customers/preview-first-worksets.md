@@ -1,5 +1,18 @@
 # Preview-first orders and daily worksets
 
+## Pilot configuration
+
+The website implementation supports a photo-only pilot with one open unpaid
+workset and up to 25 edits for new photographers. It uses Stripe card checkout
+for preview-first payments. Matched clients explicitly approved for invoice terms
+can download clean photos after quality check and settle a consolidated invoice
+on the agreed terms. No existing customer is enrolled automatically.
+
+See [setup and staging checks](../../website/README.md#preview-first-workset-pilot)
+before enabling the feature flag. Keep existing production billing and file
+handoffs in place until the studio and photographer pass the staging pilot.
+
+
 ## Customer order
 
 1. The photographer chooses edits and quantities, adds a Drive or Dropbox source folder, and sees the quoted USD total. The final action is **Submit for editing**. A verified account owns the workset. Save the quote and quantities when it is submitted.
