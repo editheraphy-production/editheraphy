@@ -149,7 +149,7 @@ export function PartnerTeamCard({
 }: PartnerTeamCardProps) {
   if (variant === "spotlight") {
     return (
-      <article className="ep-proof-card relative overflow-hidden p-6 sm:p-10">
+      <article id={team.slug} className="ep-proof-card scroll-mt-24 relative overflow-hidden p-6 sm:p-10">
         <span className="ep-label inline-flex items-center gap-1.5 text-ep-blue">
           <Award size={14} aria-hidden="true" />
           Editheraphy&apos;s founding studio
@@ -205,7 +205,7 @@ export function PartnerTeamCard({
   }
 
   return (
-    <article className="ep-proof-card flex h-full flex-col p-6 sm:p-8">
+    <article id={team.slug} className="ep-proof-card scroll-mt-24 flex h-full flex-col p-6 sm:p-8">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex items-center gap-3">
           <LogoTile team={team} size="sm" />
