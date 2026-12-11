@@ -1,3 +1,4 @@
+import { BUSINESS_EMAIL } from "@/lib/business-contact";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { sendEmail, FROM_EMAIL } from "@/lib/resend";
@@ -36,7 +37,7 @@ export async function POST(req: Request) {
 
     if (process.env.RESEND_API_KEY) {
       const notifyEmail =
-        process.env.LEAD_NOTIFY_EMAIL ?? "thebraincordservices@gmail.com";
+        process.env.LEAD_NOTIFY_EMAIL ?? BUSINESS_EMAIL;
       await sendEmail({
         from: FROM_EMAIL,
         to: notifyEmail,

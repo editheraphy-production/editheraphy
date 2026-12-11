@@ -70,7 +70,7 @@ export default async function SampleRequestPage({
   const { team } = await searchParams;
   let teams: { slug: string; name: string }[] = [];
   try {
-    const { data, error } = await sampleStudios(createServiceClient()).order("display_name");
+    const { data, error } = await sampleStudios(createServiceClient(), true).order("display_name");
     if (error) throw error;
     teams = data.map(({ slug, display_name }) => ({ slug, name: display_name }));
   } catch (error) {

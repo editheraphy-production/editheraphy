@@ -1,3 +1,4 @@
+import { BUSINESS_EMAIL } from "@/lib/business-contact";
 import { Resend } from "resend";
 import type { CreateEmailOptions } from "resend";
 
@@ -53,7 +54,7 @@ export async function notifySupportChatHandoff(
   if (!process.env.RESEND_API_KEY) return;
 
   const notifyEmail =
-    process.env.LEAD_NOTIFY_EMAIL ?? "thebraincordservices@gmail.com";
+    process.env.LEAD_NOTIFY_EMAIL ?? BUSINESS_EMAIL;
 
   const rows: string[] = [
     `<p><strong>Source:</strong> editheraphy support chat</p>`,

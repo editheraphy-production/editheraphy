@@ -21,7 +21,9 @@ const headings: Record<Mode, string> = {
   invite: "Set up your studio password",
 };
 
-export function EmailAccountForm({ mode, staff = false }: { mode: Mode; staff?: boolean }) {
+export function EmailAccountForm({ mode, staff = false, studioVerification }: {
+  mode: Mode; staff?: boolean; studioVerification?: "invite" | "magiclink";
+}) {
   const emailInput = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -30,7 +32,7 @@ export function EmailAccountForm({ mode, staff = false }: { mode: Mode; staff?: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const recovery = mode === "recovery" || mode === "invite";
+  const recovery = mode === "recovery" || (mode === "invite" && !studioVerification);
 
   async function requestCode() {
     const address = email.trim();
@@ -70,7 +72,7 @@ export function EmailAccountForm({ mode, staff = false }: { mode: Mode; staff?: 
     setMessage(
       recovery
         ? "If an account exists for this email, a reset code is on its way."
-        : "If your account is awaiting verification, a new code will arrive by email. Check your spam folder too.",
+        : "If your account is awaiting verification, look for a new code and confirmation link. Check your spam folder too.",
     );
   }
 
@@ -107,7 +109,7 @@ export function EmailAccountForm({ mode, staff = false }: { mode: Mode; staff?: 
         }
         setPassword("");
         setEnteringCode(true);
-        setMessage("Check your inbox for your verification code.");
+        setMessage("Check your inbox. Enter the verification code here or click the confirmation link in the email.");
         return;
       }
 
@@ -119,7 +121,7 @@ export function EmailAccountForm({ mode, staff = false }: { mode: Mode; staff?: 
       const { error } = await supabase.auth.verifyOtp({
         email: email.trim(),
         token: code.trim(),
-        type: mode === "invite" ? "invite" : recovery ? "recovery" : "email",
+        type: studioVerification ?? (mode === "invite" ? "invite" : recovery ? "recovery" : "email"),
       });
       if (error) {
         setError(mode === "invite"
@@ -128,7 +130,7 @@ export function EmailAccountForm({ mode, staff = false }: { mode: Mode; staff?: 
         return;
       }
       if (!recovery) {
-        window.location.assign("/join/photographer");
+        window.location.assign(studioVerification ? "/activate-studio" : "/join/photographer");
         return;
       }
 
@@ -163,8 +165,9 @@ export function EmailAccountForm({ mode, staff = false }: { mode: Mode; staff?: 
   return (
     <div className="w-full max-w-sm rounded-2xl border border-ep-border bg-white p-6 shadow-sm sm:p-8">
       <h2 className="text-2xl font-bold text-ep-navy">
-        {staff ? "Set up your staff password" : mode === "signup" && enteringCode ? headings.verify : headings[mode]}
+        {studioVerification ? "Verify your studio email" : staff ? "Set up your staff password" : mode === "signup" && enteringCode ? headings.verify : headings[mode]}
       </h2>
+      {enteringCode && (!recovery || studioVerification) && <p className="mt-2 text-sm text-ep-muted">Enter the email code or click the confirmation link in the email.</p>}
       <form className="mt-5 space-y-4" onSubmit={submit}>
         <div>
           <label htmlFor="account-email" className={labelClass}>Email</label>
@@ -181,7 +184,7 @@ export function EmailAccountForm({ mode, staff = false }: { mode: Mode; staff?: 
         {enteringCode && (
           <div>
             <label htmlFor="account-code" className={labelClass}>
-              {staff || mode === "invite" ? "Setup code" : recovery ? "Reset code" : "Verification code"}
+              {staff || (mode === "invite" && !studioVerification) ? "Setup code" : recovery ? "Reset code" : "Verification code"}
             </label>
             <input id="account-code" className={inputClass} inputMode="numeric"
               autoComplete="one-time-code" required pattern="[0-9]{6,10}"

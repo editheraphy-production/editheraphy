@@ -100,7 +100,7 @@ export async function proxy(request: NextRequest) {
     if (actor?.role === "admin" || (actor?.role === "reviewer" && reviewerPath(pathname))) return response;
 
     const denied = isAdminApi
-      ? NextResponse.json({ error: actor ? "Forbidden" : "Unauthorized" }, { status: actor ? 403 : 401 })
+      ? NextResponse.json({ error: actor ? "Forbidden" : "Unauthorized", ...(actor ? {} : { loginUrl: "/admin/login" }) }, { status: actor ? 403 : 401 })
       : NextResponse.redirect(new URL(actor ? staffDestination(actor.role) : "/admin/login", request.url));
     for (const cookie of response.cookies.getAll()) denied.cookies.set(cookie);
     return denied;

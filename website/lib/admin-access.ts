@@ -28,6 +28,6 @@ export function staffDestination(role: StaffRole) {
 
 export function reviewerPath(path: string) {
   return path === "/admin/applications" || path === "/admin/reviews" ||
-    path === "/api/admin/reviews" || path === "/api/admin/logout" ||
+    path === "/api/admin/reviews" || path === "/api/admin/studio-availability" || path === "/api/admin/logout" ||
     /^\/api\/admin\/applications\/[^/]+$/.test(path);
 }

@@ -1,3 +1,4 @@
+import { BUSINESS_EMAIL } from "@/lib/business-contact";
 import { MarketingPage } from "@/components/layout/MarketingPage";
 
 export const metadata = {
@@ -50,7 +51,7 @@ export default function TermsPage() {
         <h2>Contact</h2>
         <p>
           Questions about these terms:{" "}
-          <a href="mailto:hello@editheraphy.com">hello@editheraphy.com</a>.
+          <a href={`mailto:${BUSINESS_EMAIL}`}>{BUSINESS_EMAIL}</a>.
         </p>
       </div>
     </MarketingPage>

@@ -25,9 +25,9 @@ credentials there when testing signup, email, or other integrations.
 
 ## Runtime integrations
 
-Configure an Editheraphy Supabase project, storage, auth, and payment and email settings for each environment before exercising those flows. The standalone schema and worksets migrations are under [database/supabase/migrations](../database/supabase/migrations/). Contact, partner application, and sample requests use the existing app email and database paths without duplicating leads to a shared CRM. Configure Resend and `LEAD_NOTIFY_EMAIL` before accepting submissions.
+Configure an Editheraphy Supabase project, storage, auth, and payment and email settings for each environment before exercising those flows. The standalone schema and worksets migrations are under [database/supabase/migrations](../database/supabase/migrations/). Contact, partner application, and sample requests use the existing app email and database paths without duplicating leads to a shared CRM. Configure Resend before accepting submissions. Replies and notifications default to the business email unless `LEAD_NOTIFY_EMAIL` is set to a different destination.
 
-For optional AI support chat, set `SUPPORT_CHAT_BASE_URL` to an HTTPS OpenAI-compatible API base, plus `SUPPORT_CHAT_API_KEY` and `SUPPORT_CHAT_MODEL`. Without those values, the widget offers a studio callback. Preview uses separate service credentials and test recipients. Existing password-gated admin sessions may require sign-in again after deployment because the session token implementation changed.
+Set server-side `GEMINI_API_KEY` to use Gemini 2.5 Flash for Ask Edit. The existing HTTPS OpenAI-compatible provider settings are an optional fallback. Without either provider, Edit replies from its built-in support answers and links to editors and sample requests. Preview uses separate service credentials and test recipients. Existing password-gated admin sessions may require sign-in again after deployment because the session token implementation changed.
 
 ## Email and password accounts
 
@@ -51,8 +51,9 @@ application emails separately from Auth SMTP.
 Set the Supabase Auth Site URL to `https://editheraphy.thebraincord.com` in
 production. The verification email uses it to link to the code entry page.
 Set these two Supabase Auth email templates to deliver the one-time codes the
-site expects. Keep the existing invite and magic-link templates used by
-other flows. Replace the examples on a shared Auth project only after checking
+site expects. The Confirm signup template offers both the email code and a
+token link that verifies the address on the server. Keep the existing invite
+and magic-link templates used by other flows. Replace the examples on a shared Auth project only after checking
 all apps that use those templates.
 
 | Template | Subject | HTML body |
@@ -99,6 +100,21 @@ Configure server-only `RESEND_API_KEY`, a verified `RESEND_FROM_EMAIL` such as
 `LEAD_NOTIFY_EMAIL`. Studio invitations use the Resend API. Photographer
 confirmation and ordinary password reset use Supabase Auth's SMTP and
 templates. Store deployment secrets in Vercel and SMTP settings in Supabase.
+
+Before releasing the updated approvals and assignment flows, apply the
+[editor onboarding migration](../database/supabase/migrations/20261211233342_editor_onboarding_and_availability.sql).
+Approval publishes the team and produces a one-time setup passcode. The editor
+verifies their application email first, then enters the passcode and sets a
+password. The passcode expires after 24 hours and allows five incorrect
+attempts. A resend replaces the previous passcode. Set a stable,
+server-only `EDITOR_SETUP_SECRET` to keep the hash key independent of
+Supabase credential rotation. When omitted, the server uses the Supabase
+service key.
+
+Editors Admin can mark active studios Available, Busy, or On Leave. In
+**Sample requests → Assigned**, Quick assign prefers the photographer’s
+requested Available studio and otherwise picks an Available studio with the
+fewest open samples. Teams need an activated editor login to receive samples.
 
 ## Public studio portfolios
 

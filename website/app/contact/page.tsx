@@ -91,8 +91,9 @@ export default function ContactPage() {
             <div>
               <p className="font-semibold text-ep-navy">Business hours</p>
               <p className="text-sm text-ep-muted">
-                Mon–Sat · 9:00 AM – 7:00 PM IST
+                Mon–Sat · 9:00 AM – 7:00 PM IST for general inquiries
               </p>
+              <p className="mt-1 text-sm text-ep-muted">Once you choose an editing team, your editors adapt their working schedule to your local time zone.</p>
             </div>
           </div>
         </div>

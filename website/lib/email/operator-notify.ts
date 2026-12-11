@@ -1,3 +1,4 @@
+import { BUSINESS_EMAIL } from "@/lib/business-contact";
 import type { Order } from "@/types";
 import { SERVICE_LABELS, formatCents } from "@/lib/pricing";
 import { sendEmail, FROM_EMAIL } from "@/lib/resend";
@@ -35,7 +36,7 @@ export async function notifyOperatorOrderEvent(
   if (!process.env.RESEND_API_KEY) return;
 
   const notifyEmail =
-    process.env.LEAD_NOTIFY_EMAIL ?? "thebraincordservices@gmail.com";
+    process.env.LEAD_NOTIFY_EMAIL ?? BUSINESS_EMAIL;
   const cc =
     event === "manual_order"
       ? [TBC_DATA_COLLECTION_EMAIL]

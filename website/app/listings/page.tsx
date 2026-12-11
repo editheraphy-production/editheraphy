@@ -3,6 +3,8 @@ import Link from "next/link";
 import { createServiceClient } from "@/lib/supabase-server";
 import { MarketingShell } from "@/components/MarketingShell";
 import { ListingCard } from "@/components/listings/ListingCard";
+import { Check, ArrowUpRight } from "lucide-react";
+import { BUSINESS_EMAIL } from "@/lib/business-contact";
 import type { PropertyListing } from "@/types";
 
 export const metadata: Metadata = {
@@ -53,6 +55,20 @@ export default async function ListingsPage() {
             ))}
           </div>
         )}
+
+        <section aria-labelledby="website-services" className="mt-12 grid gap-7 rounded-3xl border border-ep-border bg-ep-blue-50 p-6 shadow-sm sm:p-9 md:grid-cols-2">
+          <div>
+            <h2 id="website-services" className="text-2xl font-bold tracking-tight text-ep-navy sm:text-3xl">Website Design &amp; Maintenance</h2>
+            <p className="mt-3 text-ep-muted">Launch an affordable website with TheBrainCord. We help real estate agents present their listings and new real estate photographers turn a portfolio into client inquiries.</p>
+            <a href={`mailto:${BUSINESS_EMAIL}?subject=Website%20design%20and%20maintenance%20quote`}
+              className="btn-primary mt-5 inline-flex items-center gap-2">Get a website quote <ArrowUpRight size={17} aria-hidden="true" /></a>
+          </div>
+          <ul className="grid content-center gap-3 text-sm text-ep-navy">
+            {["Mobile-friendly listing and portfolio pages", "Clear inquiry forms for buyers and photography clients", "Search-friendly pages and straightforward updates", "Ongoing maintenance for listing, content, and site changes"].map((benefit) => (
+              <li key={benefit} className="flex items-start gap-2.5"><Check size={18} aria-hidden="true" className="shrink-0 text-ep-teal" />{benefit}</li>
+            ))}
+          </ul>
+        </section>
 
         <div className="mt-16 rounded-2xl bg-navy text-white p-8 text-center">
           <h2 className="text-2xl font-bold mb-2">

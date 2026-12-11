@@ -1,3 +1,4 @@
+import { BUSINESS_EMAIL } from "@/lib/business-contact";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { sendEmail, FROM_EMAIL } from "@/lib/resend";
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
   }
 
   const notifyEmail =
-    process.env.LEAD_NOTIFY_EMAIL ?? "thebraincordservices@gmail.com";
+    process.env.LEAD_NOTIFY_EMAIL ?? BUSINESS_EMAIL;
 
   const html = `
     <p><strong>Listing:</strong> ${listingTitle} (/listings/${listingSlug})</p>

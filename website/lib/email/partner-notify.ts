@@ -1,3 +1,4 @@
+import { BUSINESS_EMAIL } from "@/lib/business-contact";
 import { sendEmail, FROM_EMAIL } from "@/lib/resend";
 import { formatCents } from "@/lib/pricing";
 
@@ -15,7 +16,7 @@ function escapeHtml(s: string): string {
 }
 
 function operatorEmail(): string {
-  return process.env.LEAD_NOTIFY_EMAIL ?? "thebraincordservices@gmail.com";
+  return process.env.LEAD_NOTIFY_EMAIL ?? BUSINESS_EMAIL;
 }
 
 function siteUrl(): string {

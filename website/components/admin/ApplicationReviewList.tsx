@@ -60,8 +60,9 @@ function ApplicationCard({ application }: { application: Application }) {
   const [bio, setBio] = useState(application.edi_partner_teams?.bio ?? "");
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [passcode, setPasscode] = useState("");
 
-  const isPending = application.status === "pending";
+  const isPending = application.status === "pending" && !passcode;
   const portfolioHref = safeHref(application.portfolio_link);
 
   async function review(action: ReviewAction) {
@@ -75,6 +76,7 @@ function ApplicationCard({ application }: { application: Application }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(action === "profile" ? { action, displayName, bio } : { action, note: note.trim() || undefined }),
       });
+      if (res.status === 401) { window.location.assign("/admin/login"); return; }
       const body = await res.json().catch(() => ({}));
       if (!res.ok) {
         setError(body.error ?? "That didn't work. Try again.");
@@ -82,17 +84,18 @@ function ApplicationCard({ application }: { application: Application }) {
       }
 
       setNote("");
+      if (typeof body.setupPasscode === "string") setPasscode(body.setupPasscode);
       if (action === "reply" || action === "invite") {
-        setFeedback(action === "invite" ? "Studio invitation sent." : "Email sent to the applicant.");
+        setFeedback(action === "invite" ? body.invitationSent ? "Studio invitation sent." : "New passcode saved. Invitation email delivery failed." : "Email sent to the applicant.");
       } else if (action === "profile") {
         setFeedback("Studio profile updated.");
         router.refresh();
       } else {
         setFeedback(action === "approve" && !body.invitationSent
-          ? "Approved. Email delivery failed. Retry from the Approved tab."
-          : "Decision saved.");
-        // Keep a failed invitation visible until the reviewer sees the status.
-        if (action !== "approve" || body.invitationSent) router.refresh();
+          ? "Approved and published. Email delivery failed. Resend from the Approved tab."
+          : action === "approve" ? "Approved and published to Editing Teams." : "Decision saved.");
+        // Keep the one-time setup passcode visible after approval.
+        if (action !== "approve") router.refresh();
       }
     } catch {
       setError("Could not complete the action. Try again.");
@@ -112,9 +115,9 @@ function ApplicationCard({ application }: { application: Application }) {
           </p>
         </div>
         <span
-          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[application.status]}`}
+          className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${STATUS_STYLE[passcode ? "approved" : application.status]}`}
         >
-          {application.status}
+          {passcode ? "approved" : application.status}
         </span>
       </div>
 
@@ -204,6 +207,9 @@ function ApplicationCard({ application }: { application: Application }) {
         </p>
         {error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}
         {feedback && <p role="status" className="mt-2 text-sm text-gray-700">{feedback}</p>}
+        {passcode && <p className="mt-3 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-950">
+          One-time studio setup passcode <strong className="ml-2 font-mono text-lg tracking-widest">{passcode}</strong>. Expires in 24 hours.
+        </p>}
 
         <div className="mt-3 flex flex-wrap gap-2">
           <button type="button" onClick={() => review("reply")}

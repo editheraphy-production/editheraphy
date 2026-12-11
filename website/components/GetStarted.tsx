@@ -1,5 +1,6 @@
 "use client";
 
+import { BUSINESS_EMAIL } from "@/lib/business-contact";
 import { useState } from "react";
 import { ArrowRight, Send } from "lucide-react";
 import { ScrollReveal } from "./ScrollReveal";
@@ -29,7 +30,7 @@ export function GetStarted() {
       setSubmitted(true);
     } catch {
       setError(
-        "Something went wrong — please email us directly at thebraincordservices@gmail.com",
+        `Something went wrong. Please email us at ${BUSINESS_EMAIL}.`,
       );
     } finally {
       setLoading(false);

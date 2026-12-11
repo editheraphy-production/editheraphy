@@ -31,5 +31,6 @@ Run the admin role and audit regression check on a disposable development
 database after applying the migrations.
 
 ```sh
-psql "$EDITHERAPHY_TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/admin_access.sql
+psql "$EDITHERAPHY_TEST_DATABASE_URL" -v ON_ERROR_STOP=1 \
+  -f database/tests/admin_access.sql -f database/tests/editor_onboarding.sql
 ```

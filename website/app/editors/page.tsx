@@ -4,6 +4,8 @@ import { ArrowDown, ArrowRight, Images, Send, UserCheck } from "lucide-react";
 import { MarketingShell } from "@/components/MarketingShell";
 import { StudioPortfolios } from "@/components/portfolio/StudioPortfolios";
 import { BeforeAfterSlider } from "@/components/ui/BeforeAfterSlider";
+import { publicStudios } from "@/lib/public-studios";
+import { PublishedStudioCard } from "@/components/partners/PublishedStudioCard";
 import { PARTNER_TEAMS } from "@/lib/partners";
 import { getStudioPortfolio, readPortfolioSettings } from "@/lib/studio-portfolios";
 import { createServiceClient } from "@/lib/supabase-server";
@@ -56,7 +58,8 @@ async function loadStudioPreviews(): Promise<PortfolioItem[]> {
 }
 
 export default async function EditorsPage() {
-  const previews = await loadStudioPreviews();
+  const [previews, approved] = await Promise.all([loadStudioPreviews(), publicStudios()]);
+  const studios = approved.filter(({ slug }) => !PARTNER_TEAMS.some((team) => team.slug === slug));
 
   return (
     <MarketingShell contentClassName="min-h-screen bg-ep-mint pt-16 pb-24 md:pb-12">
@@ -110,6 +113,12 @@ export default async function EditorsPage() {
 
         <div className="mt-12 sm:mt-16">
           <StudioPortfolios items={previews} showSampleAction />
+          {studios.length > 0 && <section className="mt-8" aria-labelledby="approved-studios">
+            <h2 id="approved-studios" className="mb-4 text-xl font-bold text-ep-navy">More editing teams</h2>
+            <div className="grid gap-5 md:grid-cols-2">
+              {studios.map((team) => <PublishedStudioCard key={team.id} team={team} />)}
+            </div>
+          </section>}
         </div>
 
         <section aria-labelledby="help-match-title" className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ep-border bg-white px-5 py-5 sm:px-6">

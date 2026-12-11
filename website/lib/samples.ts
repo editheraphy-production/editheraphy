@@ -166,6 +166,7 @@ export const SampleRequestSchema = z.object({
 export type SampleRequestInput = z.input<typeof SampleRequestSchema>;
 
 export const AdminSampleActionSchema = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("quick_assign") }),
   z.object({ action: z.literal("assign"), teamId: z.string().uuid() }),
   z.object({
     action: z.literal("send_to_client"),

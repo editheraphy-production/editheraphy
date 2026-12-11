@@ -1,281 +1,117 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Loader2 } from "lucide-react";
+import { EXPERIENCE_LABELS, PartnerApplySchema, TEAM_SIZE_LABELS } from "@/lib/validations/partner";
 
-const PORTFOLIO_OPTIONS = {
+const portfolioOptions = {
   drive: { label: "Google Drive", placeholder: "https://drive.google.com/…" },
   dropbox: { label: "Dropbox", placeholder: "https://www.dropbox.com/…" },
   website: { label: "Portfolio website", placeholder: "https://…" },
-} as const;
-
-const TEAM_SIZES = [
-  { value: "solo", label: "Solo editor" },
-  { value: "2to5", label: "2–5 editors" },
-  { value: "6to15", label: "6–15 editors" },
-  { value: "gt15", label: "15+ editors" },
-] as const;
-
-const EXPERIENCE = [
-  { value: "lt1", label: "Under 1 year" },
-  { value: "1to3", label: "1–3 years" },
-  { value: "3to5", label: "3–5 years" },
-  { value: "gt5", label: "5+ years" },
-] as const;
+};
+const fields = [
+  { name: "teamName", label: "Editor / studio name", autoComplete: "organization", maxLength: 100 },
+  { name: "contactName", label: "Contact person", autoComplete: "name", maxLength: 100 },
+  { name: "email", label: "Email", type: "email", autoComplete: "email", maxLength: 254 },
+  { name: "phone", label: "Phone / WhatsApp", type: "tel", autoComplete: "tel", maxLength: 30, placeholder: "+91 …" },
+];
+const selection = [
+  { name: "teamSize", label: "Team size", options: TEAM_SIZE_LABELS },
+  { name: "experienceYears", label: "Real-estate editing experience", options: EXPERIENCE_LABELS },
+];
+const input = "w-full rounded-lg border border-ep-border bg-white px-3 py-2 text-sm text-ep-navy focus:border-ep-blue focus:outline-none";
+const label = "mb-1 block text-sm font-semibold text-ep-navy";
 
 export function PartnerJoinForm() {
-  const [teamName, setTeamName] = useState("");
-  const [contactName, setContactName] = useState("");
+  const [source, setSource] = useState<keyof typeof portfolioOptions>("drive");
+  const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
+  const [status, setStatus] = useState<"idle" | "loading" | "sent">("idle");
+  const [failure, setFailure] = useState("");
   const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [portfolioSource, setPortfolioSource] = useState<keyof typeof PORTFOLIO_OPTIONS>("drive");
-  const [portfolioLink, setPortfolioLink] = useState("");
-  const [teamSize, setTeamSize] = useState<string>("solo");
-  const [experienceYears, setExperienceYears] = useState<string>("1to3");
-  const [message, setMessage] = useState("");
-  const [status, setStatus] = useState<"idle" | "loading" | "sent" | "error">(
-    "idle",
-  );
 
-  const [errorMessage, setErrorMessage] = useState("");
-
-  async function handleSubmit(e: FormEvent) {
-    e.preventDefault();
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (status === "loading") return;
+    const form = event.currentTarget;
+    const parsed = PartnerApplySchema.safeParse(Object.fromEntries(new FormData(form)));
+    setFailure("");
+    if (!parsed.success) {
+      const next = parsed.error.flatten().fieldErrors;
+      setErrors(next);
+      const first = Object.keys(next)[0];
+      if (first) document.getElementById(`pj-${first}`)?.focus();
+      return;
+    }
+    setErrors({});
     setStatus("loading");
-    setErrorMessage("");
     try {
-      const res = await fetch("/api/partners/apply", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          teamName,
-          contactName,
-          email,
-          phone: phone || undefined,
-          portfolioLink,
-          teamSize,
-          experienceYears,
-          message: message || undefined,
-        }),
+      const response = await fetch("/api/partners/apply", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(parsed.data),
       });
-      if (!res.ok) {
-        const body = await res.json().catch(() => null);
-        setErrorMessage(body?.error ?? "Could not submit your application. Try again.");
-        setStatus("error");
-        return;
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        setErrors(body?.fields ?? {});
+        throw new Error(body?.error ?? "Could not submit your application. Try again.");
       }
+      setEmail(parsed.data.email);
       setStatus("sent");
-    } catch {
-      setErrorMessage("Could not submit your application. Try again.");
-      setStatus("error");
+    } catch (error) {
+      setFailure(error instanceof Error ? error.message : "Could not submit your application. Try again.");
+      setStatus("idle");
     }
   }
 
+  function validation(name: string) {
+    return { "aria-invalid": Boolean(errors[name]), "aria-describedby": errors[name] ? `pj-${name}-error` : undefined };
+  }
+  function fieldError(name: string) {
+    return errors[name]?.[0] && <p id={`pj-${name}-error`} className="mt-1 text-sm text-red-700" role="alert">{errors[name]?.[0]}</p>;
+  }
+
   if (status === "sent") {
-    return (
-      <div role="status" className="rounded-xl bg-ep-teal/10 p-6 text-center">
-        <p className="font-semibold text-ep-navy">Application received!</p>
-        <p className="mt-2 text-sm text-ep-muted">
-          We&apos;ll review your portfolio and contact you at <strong>{email.trim()}</strong>.
-        </p>
-      </div>
-    );
+    return <div role="status" className="rounded-xl bg-ep-teal/10 p-6 text-center">
+      <p className="font-semibold text-ep-navy">Application received</p>
+      <p className="mt-2 text-sm text-ep-muted">We’ll review your portfolio and contact you at <strong>{email}</strong>.</p>
+    </div>;
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-5">
-      <p className="text-sm text-ep-muted">Fields marked * are required.</p>
+    <form noValidate onSubmit={submit} className="space-y-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="pj-team"
-            className="mb-1 block text-sm font-medium text-ep-navy"
-          >
-            Editor / studio name <span className="text-ep-coral">*</span>
-          </label>
-          <input
-            id="pj-team"
-            required
-            minLength={2}
-            maxLength={100}
-            value={teamName}
-            onChange={(e) => setTeamName(e.target.value)}
-            placeholder="e.g. Pixel Estates"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ep-teal"
-          />
-        </div>
-        <div>
-          <label
-            htmlFor="pj-contact"
-            className="mb-1 block text-sm font-medium text-ep-navy"
-          >
-            Contact person <span className="text-ep-coral">*</span>
-          </label>
-          <input
-            id="pj-contact"
-            autoComplete="name"
-            required
-            minLength={2}
-            maxLength={100}
-            value={contactName}
-            onChange={(e) => setContactName(e.target.value)}
-            placeholder="Your name"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ep-teal"
-          />
-        </div>
-        <div>
-          <label
-            htmlFor="pj-email"
-            className="mb-1 block text-sm font-medium text-ep-navy"
-          >
-            Email <span className="text-ep-coral">*</span>
-          </label>
-          <input
-            id="pj-email"
-            required
-            type="email"
-            autoComplete="email"
-            maxLength={254}
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="team@example.com"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ep-teal"
-          />
-        </div>
-        <div>
-          <label
-            htmlFor="pj-phone"
-            className="mb-1 block text-sm font-medium text-ep-navy"
-          >
-            Phone / WhatsApp (optional)
-          </label>
-          <input
-            id="pj-phone"
-            type="tel"
-            autoComplete="tel"
-            maxLength={30}
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="+91…"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ep-teal"
-          />
-        </div>
+        {fields.map(({ name, label: title, ...props }) => <div key={name}>
+          <label className={label} htmlFor={`pj-${name}`}>{title}</label>
+          <input id={`pj-${name}`} name={name} className={input} required {...props} {...validation(name)} />
+          {fieldError(name)}
+        </div>)}
       </div>
-
       <div>
-        <label htmlFor="pj-portfolio-source" className="mb-1 block text-sm font-medium text-ep-navy">
-          Portfolio source
-        </label>
-        <select id="pj-portfolio-source" value={portfolioSource}
-          onChange={(event) => setPortfolioSource(event.target.value as keyof typeof PORTFOLIO_OPTIONS)}
-          className="mb-3 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
-          {Object.entries(PORTFOLIO_OPTIONS).map(([value, option]) => (
-            <option key={value} value={value}>{option.label}</option>
-          ))}
+        <label className={label} htmlFor="pj-source">Portfolio source</label>
+        <select id="pj-source" value={source} onChange={(event) => setSource(event.target.value as keyof typeof portfolioOptions)} className={`${input} mb-3`}>
+          {Object.entries(portfolioOptions).map(([value, option]) => <option key={value} value={value}>{option.label}</option>)}
         </select>
-        <label
-          htmlFor="pj-portfolio"
-          className="mb-1 block text-sm font-medium text-ep-navy"
-        >
-          Portfolio link <span className="text-ep-coral">*</span>
-        </label>
-        <input
-          id="pj-portfolio"
-          required
-          type="url"
-          maxLength={2048}
-          value={portfolioLink}
-          onChange={(e) => setPortfolioLink(e.target.value)}
-          placeholder={PORTFOLIO_OPTIONS[portfolioSource].placeholder}
-          aria-describedby="pj-portfolio-help"
-          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ep-teal"
-        />
-        <p id="pj-portfolio-help" className="mt-1 text-sm text-ep-muted">
-          Share a view-only link with examples you have permission to share.
-        </p>
+        <label className={label} htmlFor="pj-portfolioLink">Portfolio link</label>
+        <input id="pj-portfolioLink" name="portfolioLink" type="url" required maxLength={2048} placeholder={portfolioOptions[source].placeholder}
+          className={input} {...validation("portfolioLink")} />
+        {fieldError("portfolioLink")}
+        <p className="mt-1 text-sm text-ep-muted">Share a view-only link with examples you have permission to share.</p>
       </div>
-
       <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label
-            htmlFor="pj-size"
-            className="mb-1 block text-sm font-medium text-ep-navy"
-          >
-            Team size
-          </label>
-          <select
-            id="pj-size"
-            value={teamSize}
-            onChange={(e) => setTeamSize(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ep-teal"
-          >
-            {TEAM_SIZES.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
+        {selection.map(({ name, label: title, options }) => <div key={name}>
+          <label className={label} htmlFor={`pj-${name}`}>{title}</label>
+          <select id={`pj-${name}`} name={name} required className={input} {...validation(name)}>
+            <option value="">Choose an option</option>
+            {Object.entries(options).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
           </select>
-        </div>
-        <div>
-          <label
-            htmlFor="pj-exp"
-            className="mb-1 block text-sm font-medium text-ep-navy"
-          >
-            Real-estate editing experience
-          </label>
-          <select
-            id="pj-exp"
-            value={experienceYears}
-            onChange={(e) => setExperienceYears(e.target.value)}
-            className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ep-teal"
-          >
-            {EXPERIENCE.map((o) => (
-              <option key={o.value} value={o.value}>
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </div>
+          {fieldError(name)}
+        </div>)}
       </div>
-
       <div>
-        <label
-          htmlFor="pj-message"
-          className="mb-1 block text-sm font-medium text-ep-navy"
-        >
-          Specialties and availability (optional)
-        </label>
-        <textarea
-          id="pj-message"
-          rows={3}
-          maxLength={1500}
-          value={message}
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="e.g. HDR interiors, Lightroom, available weekdays, 200 images per week"
-          className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ep-teal"
-        />
+        <label className={label} htmlFor="pj-message">Specialties and availability</label>
+        <textarea id="pj-message" name="message" required rows={3} minLength={20} maxLength={1500}
+          placeholder="Describe your services and when you’re available." className={input} {...validation("message")} />
+        {fieldError("message")}
       </div>
-
-      {status === "error" && (
-        <p role="alert" className="text-sm text-red-600">
-          {errorMessage}
-        </p>
-      )}
-
-      <button
-        type="submit"
-        disabled={status === "loading"}
-        className="btn-primary flex w-full cursor-pointer items-center justify-center gap-2 sm:w-auto"
-      >
-        {status === "loading" ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            Sending…
-          </>
-        ) : (
-          "Apply to join"
-        )}
-      </button>
+      {failure && <p role="alert" className="text-sm text-red-700">{failure}</p>}
+      <button disabled={status === "loading"} type="submit" className="btn-primary inline-flex">{status === "loading" ? "Sending…" : "Apply to join"}</button>
     </form>
   );
 }

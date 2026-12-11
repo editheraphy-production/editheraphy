@@ -9,7 +9,7 @@ import { SITE_URL, safeNextPath } from "@/lib/site-url";
 // in cookies, exactly like the Google callback next door.
 const ConfirmSchema = z.object({
   token_hash: z.string().min(10).max(512),
-  type: z.enum(["invite", "magiclink"]),
+  type: z.enum(["invite", "magiclink", "email"]),
   next: z.string().max(300).nullable(),
 });
 
@@ -31,10 +31,11 @@ export async function GET(request: Request) {
   });
   if (error || !data.user) {
     // Expired or already used — the sample page offers a fresh link.
-    return NextResponse.redirect(`${SITE_URL}/signin?error=link`);
+    return NextResponse.redirect(`${SITE_URL}${parsed.data.type === "email" ? "/verify-email?error=link" : "/signin?error=link"}`);
   }
 
   const account = await resolveAccountContext(data.user);
-  const next = safeNextPath(parsed.data.next);
+  const next = parsed.data.type === "email" && account.role === "unknown"
+    ? "/join/photographer" : safeNextPath(parsed.data.next);
   return NextResponse.redirect(`${SITE_URL}${next ?? account.redirectTo}`);
 }

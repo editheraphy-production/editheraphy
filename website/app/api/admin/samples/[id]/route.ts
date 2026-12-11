@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase-server";
+import { getAdminActor } from "@/lib/admin-session";
 import { sampleStudios } from "@/lib/sample-studios";
 import { teamEditorEmails } from "@/lib/portal-session";
 import {
@@ -34,6 +35,8 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const actor = await getAdminActor();
+  if (actor?.role !== "admin") return NextResponse.json({ error: "Main admin access required." }, { status: actor ? 403 : 401 });
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) {
     return NextResponse.json({ error: "Invalid id" }, { status: 400 });
@@ -68,6 +71,21 @@ export async function POST(
   }
   const sample = current as SampleRequestRow;
   const now = new Date().toISOString();
+
+  if (action.action === "quick_assign") {
+    const { data: teamId, error } = await db.rpc("edi_quick_assign_sample", { p_sample: id, p_actor: actor.userId });
+    if (error) return NextResponse.json({ error: "Could not assign the sample. Try again." }, { status: 503 });
+    if (!teamId) return NextResponse.json({ error: "No available studio or this sample was already assigned." }, { status: 409 });
+    const [team, teamEmails] = await Promise.all([
+      db.from("edi_partner_teams").select("display_name").eq("id", teamId).maybeSingle(),
+      teamEditorEmails(db, teamId),
+    ]);
+    await notifyTeamSampleAssigned({
+      teamEmails, teamName: team.data?.display_name ?? "your team", clientCode: sample.client_code,
+      services: sample.services, styleNotes: sample.style_notes, fileLink: sample.file_link,
+    });
+    return NextResponse.json({ ok: true, teamName: team.data?.display_name ?? null });
+  }
 
   if (action.action === "assign") {
     if (!ASSIGNABLE.includes(sample.status)) {

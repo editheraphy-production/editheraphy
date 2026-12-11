@@ -1,4 +1,7 @@
 import { getAdminActor } from "@/lib/admin-session";
+import { revalidatePath } from "next/cache";
+import { BUSINESS_EMAIL } from "@/lib/business-contact";
+import { issueEditorSetup } from "@/lib/editor-setup";
 import { createHash } from "node:crypto";
 import { sendEmail, FROM_EMAIL } from "@/lib/resend";
 import { NextResponse } from "next/server";
@@ -30,7 +33,7 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const actor = await getAdminActor();
-  if (!actor) return NextResponse.json({ error: "Staff access required." }, { status: 403 });
+  if (!actor) return NextResponse.json({ error: "Sign in to Editors Admin.", loginUrl: "/admin/login" }, { status: 401 });
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) {
     return NextResponse.json({ error: "Application not found" }, { status: 404 });
@@ -66,9 +69,9 @@ export async function POST(
   if (!application) {
     return NextResponse.json({ error: "Application not found" }, { status: 404 });
   }
-  async function invite(username: string) {
+  async function invite(username: string, code: string) {
     try {
-      await sendEditorInvitation(db, application!.email, username);
+      await sendEditorInvitation(db, application!.email, username, code);
       return true;
     } catch {
       console.error("[applications/invite] delivery failed");
@@ -86,19 +89,16 @@ export async function POST(
       const { error } = await db.from("edi_partner_teams")
         .update({ display_name: displayName, bio: bio || null })
         .eq("id", application.partner_team_id);
-      return error
-        ? NextResponse.json({ error: "Could not update the studio profile." }, { status: 500 })
-        : NextResponse.json({ ok: true });
+      if (error) return NextResponse.json({ error: "Could not update the studio profile." }, { status: 500 });
+      revalidatePath("/editors");
+      revalidatePath("/editors/[slug]", "page");
+      return NextResponse.json({ ok: true });
     }
-    const { data: account } = await db.from("edi_partner_accounts")
-      .select("username")
-      .eq("partner_team_id", application.partner_team_id)
-      .eq("email", application.email.toLowerCase())
-      .maybeSingle();
-    if (!account?.username || !(await invite(account.username))) {
-      return NextResponse.json({ error: "Could not send the studio invitation. Check the sender settings before retrying." }, { status: 502 });
-    }
-    return NextResponse.json({ ok: true });
+    const issued = await issueEditorSetup((hash) => db.rpc("edi_issue_editor_setup", { p_application: id, p_hash: hash }));
+    if (issued.error) return NextResponse.json({ error: "Could not issue a setup passcode." }, { status: 503 });
+    if (!issued.data || !issued.code) return NextResponse.json({ error: "This studio login is already active or unavailable." }, { status: 409 });
+    const invitationSent = await invite(String(issued.data), issued.code);
+    return NextResponse.json({ ok: true, invitationSent, setupPasscode: issued.code }, { headers: { "Cache-Control": "no-store" } });
   }
 
   if (action === "reply") {
@@ -113,7 +113,7 @@ export async function POST(
       await sendEmail({
         from: FROM_EMAIL,
         to: application.email,
-        replyTo: process.env.LEAD_NOTIFY_EMAIL ?? FROM_EMAIL,
+        replyTo: process.env.LEAD_NOTIFY_EMAIL ?? BUSINESS_EMAIL,
         subject: "Your Editheraphy editor application",
         text: note,
       }, { idempotencyKey: `editor-application-${id}-${messageHash}` });
@@ -132,25 +132,25 @@ export async function POST(
   }
 
   const username = `${slugify(application.team_name)}-${id.slice(0, 8)}`;
-  const { data: approval, error } = await db.rpc("edi_staff_review_application", {
-    p_id: id,
-    p_approve: action === "approve",
-    p_team: partnerTeamId ?? null,
-    p_slug: username,
-    p_note: note ?? null,
-    p_actor: actor.userId,
-    p_role: actor.role,
-  }).single<{ team_id: string | null; username: string | null }>();
+  const audit = { p_id: id, p_team: partnerTeamId ?? null, p_slug: username, p_note: note ?? null, p_actor: actor.userId, p_role: actor.role };
+  if (action === "reject") {
+    const { error } = await db.rpc("edi_staff_review_application", { ...audit, p_approve: false });
+    return error ? NextResponse.json({ error: "Could not reject this application. Refresh and try again." }, { status: 409 })
+      : NextResponse.json({ ok: true, status: "rejected" });
+  }
 
-  if (error || !approval) {
-    console.error("[applications/approve] could not approve", error?.code);
-    const conflict = error?.code === "P0001" || error?.code === "23505";
+  const issued = await issueEditorSetup((hash) =>
+    db.rpc("edi_staff_approve_and_publish_editor", { ...audit, p_hash: hash }).single<{ team_id: string; username: string }>());
+  if (issued.error || !issued.data || !issued.code) {
+    const conflict = issued.error?.code === "P0001" || issued.error?.code === "23505";
     return NextResponse.json({
       error: conflict ? "This application is no longer pending or the email already belongs to an editor." : "Could not approve the application.",
     }, { status: conflict ? 409 : 500 });
   }
 
-  if (action === "reject") return NextResponse.json({ ok: true, status: "rejected" });
-  const invitationSent = approval.username ? await invite(approval.username) : false;
-  return NextResponse.json({ ok: true, status: "approved", partnerTeamId: approval.team_id, invitationSent });
+  revalidatePath("/editors");
+  revalidatePath("/editors/[slug]", "page");
+  const invitationSent = await invite(issued.data.username, issued.code);
+  return NextResponse.json({ ok: true, status: "approved", partnerTeamId: issued.data.team_id, invitationSent, setupPasscode: issued.code },
+    { headers: { "Cache-Control": "no-store" } });
 }

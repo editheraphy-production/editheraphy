@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   const { session_id, name, email, phone, conversation_summary, source_path } =
     parsed.data;
 
-  if (!process.env.RESEND_API_KEY || !process.env.LEAD_NOTIFY_EMAIL) {
+  if (!process.env.RESEND_API_KEY) {
     return NextResponse.json({ error: "Callbacks are unavailable. Please use the contact page." }, { status: 503 });
   }
 
