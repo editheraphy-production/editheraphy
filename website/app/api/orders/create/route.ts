@@ -10,7 +10,7 @@ import { resolveOrderStudio } from "@/lib/studio-orders";
 import {
   SERVICE_PRICES_CENTS,
   SERVICE_LABELS,
-  RUSH_MULTIPLIER,
+  calculateOrderTotal,
 } from "@/lib/pricing";
 
 export async function POST(req: Request) {
@@ -48,14 +48,11 @@ export async function POST(req: Request) {
     );
   }
 
-  const subtotalCents = items.reduce(
-    (sum, item) => sum + SERVICE_PRICES_CENTS[item.serviceType] * item.quantity,
-    0,
-  );
-  const rushSurchargeCents = rushDelivery
-    ? Math.round(subtotalCents * (RUSH_MULTIPLIER - 1))
-    : 0;
-  const amountCents = subtotalCents + rushSurchargeCents;
+  const {
+    subtotalCents,
+    rushSurchargeCents,
+    totalCents: amountCents,
+  } = calculateOrderTotal(items, rushDelivery);
 
   if (amountCents > 1_000_000) {
     return NextResponse.json(

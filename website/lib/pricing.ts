@@ -1,13 +1,13 @@
 import type { ServiceType } from "@/types";
 
 export const SERVICE_PRICES_CENTS: Record<ServiceType, number> = {
-  basic_edit: 99,
-  hdr_blend: 250,
-  sky_replacement: 175,
-  twilight_conversion: 500,
-  virtual_staging: 2800,
-  video_walkthrough: 7500,
-  drone_edit: 350,
+  basic_edit: 65,
+  hdr_blend: 90,
+  sky_replacement: 99,
+  twilight_conversion: 450,
+  virtual_staging: 1900,
+  video_walkthrough: 4900,
+  drone_edit: 125,
 };
 
 export const RUSH_MULTIPLIER = 1.5;

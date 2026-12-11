@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Sparkles, Check, ChevronDown } from "lucide-react";
-import { formatCents, SERVICE_PRICES_CENTS } from "@/lib/pricing";
+import { formatCents, SERVICE_PRICES_CENTS, SERVICE_UNITS } from "@/lib/pricing";
 import { ScrollReveal } from "./ScrollReveal";
 
 const services = [
@@ -25,7 +25,7 @@ const services = [
   },
   {
     id: "multiple-exposure",
-    name: "Multiple Exposure",
+    name: "HDR Blend",
     price: formatCents(SERVICE_PRICES_CENTS.hdr_blend),
     description:
       "Manual HDR blending of 3–5 bracketed shots into one balanced, natural image — no halos, no artificial look.",
@@ -43,7 +43,8 @@ const services = [
   {
     id: "object-removal",
     name: "Object Removal",
-    price: formatCents(SERVICE_PRICES_CENTS.basic_edit),
+    price: "By quote",
+    unit: "",
     description:
       "Clean removal of clutter, cords, bins, vehicles — leaving pristine backgrounds that let the property speak.",
     includes: [
@@ -51,7 +52,7 @@ const services = [
       "Clean background fill",
       "Power line & cord removal",
       "Spot & blemish correction",
-      "Complex jobs quoted per object",
+      "Request a quote based on the objects to remove",
     ],
     premium: false,
     beforeFg: "linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%)",
@@ -95,6 +96,7 @@ const services = [
     id: "virtual-staging",
     name: "Virtual Staging",
     price: formatCents(SERVICE_PRICES_CENTS.virtual_staging),
+    unit: SERVICE_UNITS.virtual_staging,
     description:
       "Furnish empty rooms with photorealistic virtual furniture. Sell the lifestyle, not the vacancy.",
     includes: [
@@ -331,7 +333,7 @@ export function Services() {
                 marginBottom: "16px",
               }}
             >
-              Pay per image. No subscriptions.
+              Pay as you go.
             </h2>
             <p
               style={{
@@ -393,7 +395,7 @@ export function Services() {
                   color: "var(--ep-muted)",
                 }}
               >
-                Premium from
+                HDR per image
               </span>
               <span
                 style={{
@@ -404,7 +406,7 @@ export function Services() {
                   letterSpacing: "-0.02em",
                 }}
               >
-                $8.00
+                {formatCents(SERVICE_PRICES_CENTS.hdr_blend)}
               </span>
             </div>
           </div>
@@ -518,7 +520,7 @@ export function Services() {
                           color: "var(--ep-muted)",
                         }}
                       >
-                        per image
+                        {service.unit ?? SERVICE_UNITS.basic_edit}
                       </span>
                     </div>
                   </div>
@@ -635,7 +637,7 @@ export function Services() {
               marginTop: "40px",
             }}
           >
-            Volume discounts for 500+ images/month.{" "}
+            Need object removal or pricing for recurring shoots?{" "}
             <a
               href="#get-started"
               style={{ color: "var(--ep-blue)", textDecoration: "underline" }}
