@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Plus, Minus } from "lucide-react";
 import { ScrollReveal } from "./ScrollReveal";
-import { formatCents, SERVICE_PRICES_CENTS } from "@/lib/pricing";
+import { VIDEO_WALKTHROUGH_LAUNCH_COPY } from "@/lib/pricing";
 
 const faqs = [
   {
@@ -20,7 +20,7 @@ const faqs = [
   },
   {
     q: "Do you handle video editing too?",
-    a: `Yes. Standard walkthrough editing is ${formatCents(SERVICE_PRICES_CENTS.video_walkthrough)} per video and includes colour grading. Contact us for custom projects.`,
+    a: VIDEO_WALKTHROUGH_LAUNCH_COPY,
   },
   {
     q: "How is my data kept private?",

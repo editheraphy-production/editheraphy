@@ -10,6 +10,9 @@ export const SERVICE_PRICES_CENTS: Record<ServiceType, number> = {
   drone_edit: 300,
 };
 
+export const VIDEO_WALKTHROUGH_LAUNCH_COPY =
+  "We’re training a small team of creative video editors. Editheraphy will launch Video Walkthrough once the team can consistently deliver the quality your listings deserve.";
+
 export const RUSH_MULTIPLIER = 1.5;
 
 export const SERVICE_LABELS: Record<ServiceType, string> = {

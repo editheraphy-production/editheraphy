@@ -1,10 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
 export function AdminPasswordForm({ editorOnly = false }: { editorOnly?: boolean }) {
-  const router = useRouter();
   const [username, setUsername] = useState(editorOnly ? "editor" : "admin");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -25,8 +23,11 @@ export function AdminPasswordForm({ editorOnly = false }: { editorOnly?: boolean
         setError("Sign-in failed. Check your credentials.");
         return;
       }
-      router.push(username === "editor" ? "/admin/applications" : "/admin");
-      router.refresh();
+      const { redirectTo } = await res.json();
+      if (redirectTo !== "/admin" && redirectTo !== "/admin/applications") {
+        throw new Error("Unexpected admin sign-in destination");
+      }
+      window.location.assign(redirectTo);
     } catch {
       setError("Could not sign in. Try again.");
     } finally {

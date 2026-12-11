@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Clapperboard, MoveHorizontal } from "lucide-react";
+import { BeforeAfterSlider } from "@/components/ui/BeforeAfterSlider";
 import Link from "next/link";
 import {
   SERVICE_LABELS,
@@ -7,6 +8,7 @@ import {
   SERVICE_PRICES_CENTS,
   SERVICE_UNITS,
   formatCents,
+  VIDEO_WALKTHROUGH_LAUNCH_COPY,
 } from "@/lib/pricing";
 import type { ServiceType } from "@/types";
 import { PageHero } from "@/components/layout/PageHero";
@@ -36,18 +38,13 @@ const SERVICE_EXAMPLES: Partial<Record<ServiceType, string>> = {
   virtual_staging: "virtual-staging",
 };
 
-const EXAMPLE_VIEWS = [
-  { key: "before", label: "Before" },
-  { key: "after", label: "After" },
-] as const;
-
 export default function ServicesPage() {
   return (
     <>
       <PageHero
         eyebrow="Services"
         title="MLS-ready editing, every listing"
-        description="Every service delivers within 24 hours. Rush delivery available at checkout (+50%)."
+        description="Explore our editing services and drag the sliders to compare the original photos with the finished edits."
       >
         <OrderTrustBadges />
       </PageHero>
@@ -56,45 +53,50 @@ export default function ServicesPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
           {ALL_SERVICES.map((type) => {
             const example = SERVICE_EXAMPLES[type];
+            const comingSoon = type === "video_walkthrough";
             return (
               <article
                 key={type}
-                className="ep-proof-card flex min-w-0 flex-col overflow-hidden transition-shadow duration-200 hover:shadow-md"
+                className="ep-proof-card flex min-w-0 flex-col overflow-hidden transition-shadow duration-200 hover:shadow-lg"
               >
                 <div className="flex-1 p-4 sm:p-6">
                   <div className="mb-2 flex items-start justify-between gap-3">
                     <h2 className="min-w-0 text-base font-bold sm:text-lg text-ep-navy">
                       {SERVICE_LABELS[type]}
                     </h2>
-                    <div className="shrink-0 text-right">
-                      <p className="whitespace-nowrap font-bold tabular-nums text-ep-blue">
-                        {formatCents(SERVICE_PRICES_CENTS[type])}
-                      </p>
-                      <p className="text-xs text-ep-muted">
-                        {SERVICE_UNITS[type]}
-                      </p>
-                    </div>
+                    {comingSoon ? (
+                      <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">Coming soon</span>
+                    ) : (
+                      <div className="shrink-0 text-right">
+                        <p className="whitespace-nowrap font-bold tabular-nums text-ep-blue">{formatCents(SERVICE_PRICES_CENTS[type])}</p>
+                        <p className="text-xs text-ep-muted">{SERVICE_UNITS[type]}</p>
+                      </div>
+                    )}
                   </div>
                   <p className="text-sm leading-relaxed text-ep-muted">
-                    {SERVICE_DESCRIPTIONS[type]}
+                    {comingSoon
+                      ? VIDEO_WALKTHROUGH_LAUNCH_COPY
+                      : SERVICE_DESCRIPTIONS[type]}
                   </p>
                 </div>
                 {example && (
-                  <div className="grid grid-cols-2 gap-px border-t border-ep-border bg-ep-border">
-                    {EXAMPLE_VIEWS.map(({ key, label }) => (
-                      <figure key={key} className="relative aspect-[4/3] overflow-hidden bg-ep-surface">
-                        <Image
-                          src={`/images/before-after/${example}-${key}.jpg`}
-                          alt={`${SERVICE_LABELS[type]} example ${key} editing`}
-                          fill
-                          sizes="(min-width: 1024px) 238px, (min-width: 640px) 25vw, calc(50vw - 16px)"
-                          className="object-cover"
-                        />
-                        <figcaption className="absolute bottom-2 left-2 rounded bg-ep-navy px-2 py-1 text-xs font-medium text-white">
-                          {label}
-                        </figcaption>
-                      </figure>
-                    ))}
+                  <figure className="mx-4 mb-4 sm:mx-6 sm:mb-6">
+                    <BeforeAfterSlider
+                      beforeSrc={`/images/before-after/${example}-before.jpg`}
+                      afterSrc={`/images/before-after/${example}-after.jpg`}
+                      beforeAlt={`${SERVICE_LABELS[type]} before editing`}
+                      afterAlt={`${SERVICE_LABELS[type]} after editing`}
+                      label={`Compare ${SERVICE_LABELS[type]} before and after`}
+                      className="aspect-[16/10]"
+                    />
+                    <figcaption className="mt-2 flex items-center justify-center gap-2 text-xs text-ep-muted">
+                      <MoveHorizontal size={14} aria-hidden="true" /> Drag to compare
+                    </figcaption>
+                  </figure>
+                )}
+                {comingSoon && (
+                  <div aria-hidden="true" className="mx-4 mb-4 grid min-h-24 place-items-center rounded-xl bg-gradient-to-br from-ep-mint to-ep-blue-50 text-ep-teal sm:mx-6 sm:mb-6">
+                    <Clapperboard size={28} />
                   </div>
                 )}
               </article>

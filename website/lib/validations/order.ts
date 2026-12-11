@@ -12,6 +12,7 @@ export const SERVICE_TYPES = [
 
 // Realistic ceiling — prevents accidental or malicious oversized Stripe charges.
 export const MAX_QUANTITY_PER_ITEM = 500;
+export const ORDERABLE_SERVICE_TYPES = SERVICE_TYPES.filter((type) => type !== "video_walkthrough");
 
 const ALLOWED_FILE_HOSTS = [
   "drive.google.com",
@@ -20,7 +21,7 @@ const ALLOWED_FILE_HOSTS = [
 ];
 
 export const OrderItemSchema = z.object({
-  serviceType: z.enum(SERVICE_TYPES),
+  serviceType: z.enum(ORDERABLE_SERVICE_TYPES),
   quantity: z.number().int().min(1).max(MAX_QUANTITY_PER_ITEM),
 });
 
