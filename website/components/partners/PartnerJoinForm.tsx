@@ -3,6 +3,12 @@
 import { useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 
+const PORTFOLIO_OPTIONS = {
+  drive: { label: "Google Drive", placeholder: "https://drive.google.com/…" },
+  dropbox: { label: "Dropbox", placeholder: "https://www.dropbox.com/…" },
+  website: { label: "Portfolio website", placeholder: "https://…" },
+} as const;
+
 const TEAM_SIZES = [
   { value: "solo", label: "Solo editor" },
   { value: "2to5", label: "2–5 editors" },
@@ -22,17 +28,21 @@ export function PartnerJoinForm() {
   const [contactName, setContactName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [portfolioSource, setPortfolioSource] = useState<keyof typeof PORTFOLIO_OPTIONS>("drive");
   const [portfolioLink, setPortfolioLink] = useState("");
-  const [teamSize, setTeamSize] = useState<string>("2to5");
+  const [teamSize, setTeamSize] = useState<string>("solo");
   const [experienceYears, setExperienceYears] = useState<string>("1to3");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "sent" | "error">(
     "idle",
   );
 
+  const [errorMessage, setErrorMessage] = useState("");
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setStatus("loading");
+    setErrorMessage("");
     try {
       const res = await fetch("/api/partners/apply", {
         method: "POST",
@@ -48,39 +58,45 @@ export function PartnerJoinForm() {
           message: message || undefined,
         }),
       });
-      if (!res.ok) throw new Error("failed");
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setErrorMessage(body?.error ?? "Could not submit your application. Try again.");
+        setStatus("error");
+        return;
+      }
       setStatus("sent");
     } catch {
+      setErrorMessage("Could not submit your application. Try again.");
       setStatus("error");
     }
   }
 
   if (status === "sent") {
     return (
-      <div className="rounded-xl bg-ep-teal/10 p-6 text-center">
+      <div role="status" className="rounded-xl bg-ep-teal/10 p-6 text-center">
         <p className="font-semibold text-ep-navy">Application received!</p>
         <p className="mt-2 text-sm text-ep-muted">
-          We&apos;ll review your portfolio and reply within 3 business days. The
-          next step is our standard 10-image test set — every team edits the
-          same files so the comparison is fair.
+          We&apos;ll review your portfolio and contact you at <strong>{email.trim()}</strong>.
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <p className="text-sm text-ep-muted">Fields marked * are required.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label
             htmlFor="pj-team"
             className="mb-1 block text-sm font-medium text-ep-navy"
           >
-            Team / studio name <span className="text-ep-coral">*</span>
+            Editor / studio name <span className="text-ep-coral">*</span>
           </label>
           <input
             id="pj-team"
             required
+            minLength={2}
             maxLength={100}
             value={teamName}
             onChange={(e) => setTeamName(e.target.value)}
@@ -97,7 +113,9 @@ export function PartnerJoinForm() {
           </label>
           <input
             id="pj-contact"
+            autoComplete="name"
             required
+            minLength={2}
             maxLength={100}
             value={contactName}
             onChange={(e) => setContactName(e.target.value)}
@@ -116,6 +134,8 @@ export function PartnerJoinForm() {
             id="pj-email"
             required
             type="email"
+            autoComplete="email"
+            maxLength={254}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="team@example.com"
@@ -132,6 +152,7 @@ export function PartnerJoinForm() {
           <input
             id="pj-phone"
             type="tel"
+            autoComplete="tel"
             maxLength={30}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -142,6 +163,16 @@ export function PartnerJoinForm() {
       </div>
 
       <div>
+        <label htmlFor="pj-portfolio-source" className="mb-1 block text-sm font-medium text-ep-navy">
+          Portfolio source
+        </label>
+        <select id="pj-portfolio-source" value={portfolioSource}
+          onChange={(event) => setPortfolioSource(event.target.value as keyof typeof PORTFOLIO_OPTIONS)}
+          className="mb-3 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
+          {Object.entries(PORTFOLIO_OPTIONS).map(([value, option]) => (
+            <option key={value} value={value}>{option.label}</option>
+          ))}
+        </select>
         <label
           htmlFor="pj-portfolio"
           className="mb-1 block text-sm font-medium text-ep-navy"
@@ -152,11 +183,16 @@ export function PartnerJoinForm() {
           id="pj-portfolio"
           required
           type="url"
+          maxLength={2048}
           value={portfolioLink}
           onChange={(e) => setPortfolioLink(e.target.value)}
-          placeholder="https://drive.google.com/… or your website"
+          placeholder={PORTFOLIO_OPTIONS[portfolioSource].placeholder}
+          aria-describedby="pj-portfolio-help"
           className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ep-teal"
         />
+        <p id="pj-portfolio-help" className="mt-1 text-sm text-ep-muted">
+          Share a view-only link with examples you have permission to share.
+        </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -207,7 +243,7 @@ export function PartnerJoinForm() {
           htmlFor="pj-message"
           className="mb-1 block text-sm font-medium text-ep-navy"
         >
-          Anything else? (optional)
+          Specialties and availability (optional)
         </label>
         <textarea
           id="pj-message"
@@ -215,14 +251,14 @@ export function PartnerJoinForm() {
           maxLength={1500}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Tools you use, monthly capacity, styles you're strongest at…"
+          placeholder="e.g. HDR interiors, Lightroom, available weekdays, 200 images per week"
           className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ep-teal"
         />
       </div>
 
       {status === "error" && (
-        <p className="text-sm text-red-500">
-          Something went wrong — please try again.
+        <p role="alert" className="text-sm text-red-600">
+          {errorMessage}
         </p>
       )}
 

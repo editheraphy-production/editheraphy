@@ -52,33 +52,42 @@ export function ApplicationReviewList({
 function ApplicationCard({ application }: { application: Application }) {
   const router = useRouter();
   const [note, setNote] = useState("");
-  const [busy, setBusy] = useState<"approve" | "reject" | null>(null);
+  const [busy, setBusy] = useState<"approve" | "reject" | "reply" | null>(null);
   const [error, setError] = useState("");
+  const [feedback, setFeedback] = useState("");
 
   const isPending = application.status === "pending";
   const portfolioHref = safeHref(application.portfolio_link);
 
-  async function review(action: "approve" | "reject") {
+  async function review(action: "approve" | "reject" | "reply") {
     setBusy(action);
     setError("");
 
-    const res = await fetch(`/api/admin/applications/${application.id}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action, note: note.trim() || undefined }),
-    });
+    setFeedback("");
+    try {
+      const res = await fetch(`/api/admin/applications/${application.id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action, note: note.trim() || undefined }),
+      });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        setError(body.error ?? "That didn't work. Try again.");
+        return;
+      }
 
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      setError(body.error ?? "That didn't work. Try again.");
+      setNote("");
+      if (action === "reply") {
+        setFeedback("Email sent to the applicant.");
+      } else {
+        setFeedback("Decision saved.");
+        router.refresh();
+      }
+    } catch {
+      setError("Could not complete the action. Try again.");
+    } finally {
       setBusy(null);
-      return;
     }
-
-    // Server component holds the list — refresh rather than mutating locally,
-    // so what's on screen is what's in the database.
-    router.refresh();
-    setBusy(null);
   }
 
   return (
@@ -162,45 +171,57 @@ function ApplicationCard({ application }: { application: Application }) {
         </p>
       )}
 
-      {isPending && (
-        <div className="mt-5 border-t border-gray-100 pt-4">
-          <label
-            htmlFor={`note-${application.id}`}
-            className="mb-1 block text-xs font-semibold text-gray-600"
-          >
-            Note (optional — shown to the applicant)
-          </label>
-          <input
-            id={`note-${application.id}`}
-            type="text"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-            placeholder="Why, in one line"
-            className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
-          />
+      <div className="mt-5 border-t border-gray-100 pt-4">
+        <label
+          htmlFor={`note-${application.id}`}
+          className="mb-1 block text-xs font-semibold text-gray-600"
+        >
+          Feedback or decision note
+        </label>
+        <textarea
+          id={`note-${application.id}`}
+          rows={3}
+          maxLength={1000}
+          value={note}
+          onChange={(e) => setNote(e.target.value)}
+          placeholder="Share feedback or ask for specific portfolio examples."
+          className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+        />
 
-          {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
+        <p className="mt-1 text-xs text-gray-500">
+          Send feedback emails the applicant. Approve and Reject save the text as a decision note.
+        </p>
+        {error && <p role="alert" className="mt-2 text-sm text-red-600">{error}</p>}
+        {feedback && <p role="status" className="mt-2 text-sm text-gray-700">{feedback}</p>}
 
-          <div className="mt-3 flex gap-2">
-            <button
-              type="button"
-              onClick={() => review("approve")}
-              disabled={busy !== null}
-              className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
-            >
-              {busy === "approve" ? "Approving…" : "Approve"}
-            </button>
-            <button
-              type="button"
-              onClick={() => review("reject")}
-              disabled={busy !== null}
-              className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
-            >
-              {busy === "reject" ? "Rejecting…" : "Reject"}
-            </button>
-          </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" onClick={() => review("reply")}
+            disabled={busy !== null || !note.trim()}
+            className="rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">
+            {busy === "reply" ? "Sending…" : "Send feedback"}
+          </button>
+          {isPending && (
+            <>
+              <button
+                type="button"
+                onClick={() => review("approve")}
+                disabled={busy !== null}
+                className="rounded-lg bg-emerald-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
+              >
+                {busy === "approve" ? "Approving…" : "Approve"}
+              </button>
+              <button
+                type="button"
+                onClick={() => review("reject")}
+                disabled={busy !== null}
+                className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:opacity-50"
+              >
+                {busy === "reject" ? "Rejecting…" : "Reject"}
+              </button>
+            </>
+          )}
         </div>
-      )}
+      </div>
     </article>
   );
 }

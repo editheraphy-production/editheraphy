@@ -9,19 +9,26 @@ export default function AdminLoginPage({
 }: {
   searchParams: Promise<{ error?: string }>;
 }) {
+  const google = isGoogleAuthMode();
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-gray-50 px-6">
       <div className="w-full max-w-sm rounded-2xl border border-gray-200 bg-white p-8 shadow-sm">
         <h1 className="mb-1 text-xl font-bold text-navy">Admin</h1>
         <p className="mb-6 text-sm text-gray-500">
-          {isGoogleAuthMode()
+          {google
             ? "Sign in with the Editheraphy operator account."
-            : "Enter the operator password."}
+            : "Choose your admin account and sign in."}
         </p>
 
         <AdminLoginError searchParams={searchParams} />
 
-        {isGoogleAuthMode() ? <GoogleSignInButton /> : <AdminPasswordForm />}
+        {google && (
+          <div className="mb-6 border-b border-gray-200 pb-6">
+            <GoogleSignInButton />
+          </div>
+        )}
+        <AdminPasswordForm editorOnly={google} />
       </div>
     </main>
   );
