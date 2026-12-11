@@ -109,7 +109,7 @@ export function EmailAccountForm({ mode, staff = false, studioVerification }: {
         }
         setPassword("");
         setEnteringCode(true);
-        setMessage("Check your inbox. Enter the verification code here or click the confirmation link in the email.");
+        setMessage("Check your inbox for the Editheraphy verification email.");
         return;
       }
 

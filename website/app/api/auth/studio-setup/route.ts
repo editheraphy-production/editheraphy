@@ -1,3 +1,4 @@
+import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createServerSupabaseClient, createServiceClient } from "@/lib/supabase-server";
 import { editorSetupHash } from "@/lib/editor-setup";
@@ -17,6 +18,8 @@ export async function POST(request: Request) {
     });
     if (error) throw error;
     if (!data) return Response.json({ error: "That setup passcode was rejected. Check it or ask your reviewer to issue a new one." }, { status: 403 });
+    revalidatePath("/editors");
+    revalidatePath("/editors/[slug]", "page");
     const updated = await supabase.auth.updateUser({ password: input.data.password });
     if (updated.error) {
       return Response.json({ error: "Your studio is active. Use Reset an existing password to finish setting your password." }, { status: 409 });

@@ -13,6 +13,13 @@ const ConfirmSchema = z.object({
   next: z.string().max(300).nullable(),
 });
 
+function confirmationRedirect(path: string) {
+  const response = NextResponse.redirect(new URL(path, SITE_URL));
+  response.headers.set("Cache-Control", "private, no-store");
+  response.headers.set("Referrer-Policy", "no-referrer");
+  return response;
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const parsed = ConfirmSchema.safeParse({
@@ -21,7 +28,7 @@ export async function GET(request: Request) {
     next: searchParams.get("next"),
   });
   if (!parsed.success) {
-    return NextResponse.redirect(`${SITE_URL}/signin?error=link`);
+    return confirmationRedirect("/signin?error=link");
   }
 
   const supabase = await createServerSupabaseClient();
@@ -31,11 +38,11 @@ export async function GET(request: Request) {
   });
   if (error || !data.user) {
     // Expired or already used — the sample page offers a fresh link.
-    return NextResponse.redirect(`${SITE_URL}${parsed.data.type === "email" ? "/verify-email?error=link" : "/signin?error=link"}`);
+    return confirmationRedirect(parsed.data.type === "email" ? "/verify-email?error=link" : "/signin?error=link");
   }
 
   const account = await resolveAccountContext(data.user);
   const next = parsed.data.type === "email" && account.role === "unknown"
     ? "/join/photographer" : safeNextPath(parsed.data.next);
-  return NextResponse.redirect(`${SITE_URL}${next ?? account.redirectTo}`);
+  return confirmationRedirect(next ?? account.redirectTo);
 }
