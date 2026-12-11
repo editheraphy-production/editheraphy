@@ -23,6 +23,6 @@ This repository organizes the Editheraphy Production website and the versioned m
 2. For a change spanning areas, identify which area owns each definition and link to it from the other areas. Update affected instructions and tests together.
 3. Open a pull request describing what changed, how you checked it, and any unresolved decisions.
 
-For development and testing, use the commands documented by the component you change. The repository currently contains documentation and placeholders. Runtime, build, database, and test commands will be documented when the corresponding components arrive.
+For website development, use Node.js 24 and run the commands in the [website README](website/README.md). The website has its own npm lockfile. Pull requests targeting `main` run the website checks, and releases use the separate manual deployment workflow.
 
 For sales and operations, use this repository for reusable playbooks and templates. Keep customer records, contact lists, contracts, editing footage, and production data in their approved systems. Use synthetic examples in Git.

@@ -2,6 +2,19 @@
 
 The Editheraphy Next.js application lives here. See the [migration plan](MIGRATION.md) for standalone dependency and integration requirements.
 
+## Local development
+
+Use Node.js 24 and run these commands from `website/`.
+
+```sh
+npm ci
+npm run dev
+```
+
+Use `.env.example` as the starting point for an untracked `.env.local` when exercising integrations. Use test service credentials for local development.
+
+Run `npm run lint` and `npm run build` before opening a pull request. The website check workflow runs both commands after a clean install for pull requests targeting `main`.
+
 ## Manual Vercel deployment
 
 1. Create a dedicated Vercel project in the intended Editheraphy team. Use Next.js, Root Directory `website`, and Production Branch `main` if linking the GitHub repository. Keep Git-triggered deploys disabled for the project so Actions is the manual release path. The imported [Vercel config](vercel.json) also disables Git-triggered deployments.
