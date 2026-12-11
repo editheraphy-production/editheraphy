@@ -1,191 +1,146 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { ArrowRight, Menu, Sparkles, X } from "lucide-react";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { AccountMenu } from "@/components/account/AccountMenu";
+import { cn } from "@/lib/utils";
 
-const navLinks = [
-  { label: "Try AI Editor", href: "/#try-the-editor" },
-  { label: "Services", href: "/#services" },
-  { label: "Editing Teams", href: "/editors" },
-  { label: "For Editors", href: "/join/editor" },
-  { label: "Pricing", href: "/pricing" },
+const customerLinks = [
+  { label: "Editing Services", href: "/services" },
+  { label: "Find Editing Teams", href: "/editors" },
   { label: "Portfolio", href: "/portfolio" },
+  { label: "Pricing", href: "/pricing" },
 ];
 
+const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ep-blue focus-visible:ring-offset-2";
+
 export function Navbar() {
+  const pathname = usePathname();
+  const menuButton = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const handler = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handler, { passive: true });
-    return () => window.removeEventListener("scroll", handler);
+    const updateScroll = () => setScrolled(window.scrollY > 20);
+    updateScroll();
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    return () => window.removeEventListener("scroll", updateScroll);
   }, []);
 
-  return (
-    <>
-      <style>{`
-        .nav-desktop-links { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); }
-        .nav-desktop-cta   { display: inline-flex; }
-        .nav-mobile-btn    { display: none; }
-        .nav-mobile-menu   { display: none; }
-        @media (max-width: 1023px) {
-          .nav-desktop-links { display: none !important; }
-          .nav-desktop-cta   { display: none !important; }
-          .nav-mobile-btn    { display: flex !important; }
-          .nav-mobile-menu   { display: flex !important; }
-        }
-      `}</style>
+  function closeMenu() {
+    setOpen(false);
+  }
 
-      <header
-        style={{
-          position: "fixed",
-          top: 0,
-          left: 0,
-          right: 0,
-          zIndex: 100,
-          background: "#fff",
-          borderBottom: "1px solid var(--ep-border)",
-          boxShadow: scrolled ? "0 1px 12px rgba(0,0,0,0.08)" : "none",
-          transition: "box-shadow 0.2s ease",
-        }}
-      >
-        <nav
-          style={{
-            maxWidth: "1200px",
-            margin: "0 auto",
-            padding: "0 24px",
-            height: "64px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-          }}
+  function navigationLinks(mobile = false) {
+    return (
+      <>
+        <Link
+          href="/#try-the-editor"
+          onClick={closeMenu}
+          className={cn(
+            "inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-xl border border-ep-blue/20 bg-gradient-to-r from-ep-blue-50 to-ep-mint px-3 font-semibold text-ep-blue transition hover:border-ep-blue/50 hover:shadow-sm",
+            mobile ? "justify-between px-4 py-3 text-sm" : "text-sm",
+            focusRing,
+          )}
         >
-          <Link
-            href="/"
-            style={{
-              fontFamily: "var(--font-body), DM Sans, sans-serif",
-              fontSize: "18px",
-              fontWeight: 700,
-              color: "var(--ep-navy)",
-              letterSpacing: "-0.02em",
-              display: "inline-flex",
-              alignItems: "center",
-              gap: "10px",
-            }}
-            aria-label="Editheraphy — Home"
-          >
-            <LogoMark size={28} priority />
-            <span>
-              Edit<span style={{ color: "var(--ep-blue)" }}>heraphy</span>
-            </span>
-          </Link>
+          <span className="inline-flex items-center gap-2">
+            <Sparkles size={16} aria-hidden="true" /> Try AI Editor
+          </span>
+          {mobile && <ArrowRight size={16} aria-hidden="true" />}
+        </Link>
 
-          <div className="nav-desktop-links">
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                style={{
-                  fontFamily: "var(--font-body), DM Sans, sans-serif",
-                  fontSize: "14px",
-                  fontWeight: 500,
-                  color: "var(--ep-muted)",
-                  transition: "color 0.2s ease",
-                }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.color = "var(--ep-navy)")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.color = "var(--ep-muted)")
-                }
-              >
-                {link.label}
-              </Link>
-            ))}
-            <AccountMenu />
-          </div>
-
-          <Link
-            href="/order"
-            className="btn-primary nav-desktop-cta"
-            style={{
-              fontSize: "14px",
-              padding: "10px 20px",
-              minHeight: "40px",
-            }}
-          >
-            Order Now
-          </Link>
-
-          <button
-            onClick={() => setOpen(!open)}
-            aria-label="Toggle menu"
-            className="nav-mobile-btn"
-            style={{
-              background: "none",
-              border: "none",
-              cursor: "pointer",
-              color: "var(--ep-navy)",
-              padding: "4px",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            {open ? <X size={22} /> : <Menu size={22} />}
-          </button>
-        </nav>
-
-        {open && (
-          <div
-            className="nav-mobile-menu"
-            style={{
-              background: "#fff",
-              borderTop: "1px solid var(--ep-border)",
-              padding: "20px 24px 28px",
-              flexDirection: "column",
-              gap: "20px",
-            }}
-          >
-            {navLinks.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                onClick={() => setOpen(false)}
-                style={{
-                  fontFamily: "var(--font-body), DM Sans, sans-serif",
-                  fontSize: "16px",
-                  fontWeight: 500,
-                  color: "var(--ep-navy)",
-                }}
-              >
-                {link.label}
-              </Link>
-            ))}
-
-            <div
-              style={{
-                borderTop: "1px solid var(--ep-border)",
-                paddingTop: "16px",
-              }}
-            >
-              <AccountMenu variant="mobile" onNavigate={() => setOpen(false)} />
-            </div>
-
+        {customerLinks.map(({ href, label }) => {
+          const current = pathname === href || pathname.startsWith(`${href}/`);
+          return (
             <Link
-              href="/order"
-              className="btn-primary"
-              onClick={() => setOpen(false)}
-              style={{ alignSelf: "flex-start", marginTop: "8px" }}
+              key={href}
+              href={href}
+              aria-current={current ? "page" : undefined}
+              onClick={closeMenu}
+              className={cn(
+                "inline-flex min-h-10 items-center whitespace-nowrap rounded-lg font-medium transition-colors",
+                current ? "bg-ep-blue-50 text-ep-blue" : "text-ep-navy hover:bg-ep-surface hover:text-ep-blue",
+                mobile ? "justify-between px-4 py-3 text-sm" : "px-2 text-[13px] xl:px-3 xl:text-sm",
+                focusRing,
+              )}
             >
-              Order Now
+              {label}
+              {mobile && <ArrowRight size={15} aria-hidden="true" className="text-ep-muted" />}
             </Link>
-          </div>
+          );
+        })}
+      </>
+    );
+  }
+
+  function editorApplicationLink(mobile = false) {
+    return (
+      <Link
+        href="/join/editor"
+        aria-current={pathname === "/join/editor" ? "page" : undefined}
+        onClick={closeMenu}
+        className={cn(
+          "inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-lg border border-ep-border bg-white px-3 text-sm font-semibold text-ep-navy transition hover:border-ep-blue/40 hover:bg-ep-blue-50 hover:text-ep-blue",
+          mobile && "justify-between px-4 py-3",
+          focusRing,
         )}
-      </header>
-    </>
+      >
+        Apply as an editor
+        {mobile && <ArrowRight size={15} aria-hidden="true" />}
+      </Link>
+    );
+  }
+
+  return (
+    <header className={cn("fixed inset-x-0 top-0 z-[100] border-b border-ep-border bg-white transition-shadow", scrolled && "shadow-md")}>
+      <nav
+        aria-label="Main navigation"
+        onKeyDown={(event) => {
+          if (open && event.key === "Escape") {
+            closeMenu();
+            menuButton.current?.focus();
+          }
+        }}
+        className="relative mx-auto max-w-7xl px-4 sm:px-6"
+      >
+        <div className="flex h-16 items-center justify-between gap-2 xl:gap-4">
+          <Link href="/" onClick={closeMenu} aria-label="Editheraphy home"
+            className={cn("inline-flex shrink-0 items-center gap-2 rounded-lg text-base font-bold tracking-tight text-ep-navy sm:text-lg", focusRing)}>
+            <LogoMark size={28} priority />
+            <span>Edit<span className="text-ep-blue">heraphy</span></span>
+          </Link>
+
+          <div className="hidden items-center gap-1 lg:flex xl:gap-2">{navigationLinks()}</div>
+
+          <div className="flex shrink-0 items-center gap-2 xl:gap-3">
+            <div className="hidden lg:block">{editorApplicationLink()}</div>
+            <AccountMenu onNavigate={closeMenu} />
+            <button
+              ref={menuButton}
+              type="button"
+              aria-label={open ? "Close menu" : "Open menu"}
+              aria-expanded={open}
+              aria-controls="mobile-navigation"
+              onClick={() => setOpen(!open)}
+              className={cn("inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ep-navy hover:bg-ep-surface lg:hidden", focusRing)}
+            >
+              {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
+            </button>
+          </div>
+        </div>
+
+        <div
+          id="mobile-navigation"
+          hidden={!open}
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-y border-ep-border bg-white p-4 shadow-lg sm:px-6 lg:hidden"
+        >
+          <div className="grid gap-1">{navigationLinks(true)}</div>
+          <div className="mt-3 grid border-t border-ep-border pt-3">{editorApplicationLink(true)}</div>
+        </div>
+      </nav>
+    </header>
   );
 }
