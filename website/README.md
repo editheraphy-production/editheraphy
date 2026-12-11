@@ -30,3 +30,19 @@ and optional internal note. Use Send feedback to contact the applicant about
 a decision or ask for more information. Configure Resend and a monitored
 `LEAD_NOTIFY_EMAIL` for replies. Editing-team members sign in through
 `/signin` after approval using their approved Google email.
+
+## Public studio portfolios
+
+Set the server-side `EDITOR_PUBLIC_PORTFOLIOS` environment variable to a JSON
+object keyed by the studio slugs in `lib/partners.ts`. Each entry can have a
+`folderUrl` for a public Google Drive or Dropbox folder and a `previewItemId`
+for an approved, published row in `edi_portfolio_items`.
+
+```json
+{"creative-estates":{"folderUrl":"https://drive.google.com/drive/folders/APPROVED_FOLDER_ID","previewItemId":"PUBLISHED_PORTFOLIO_ITEM_ID"}}
+```
+
+Only use folders and images the studio has approved for public display. Keep
+the portfolio links submitted with editor applications private. If no folder
+is configured, the card links to the team's studio profile. If no published
+preview is configured, it displays the studio logo and specialties.
