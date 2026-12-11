@@ -1,12 +1,26 @@
+import { redirect } from "next/navigation";
 import { PartnerDashboardShell } from "@/components/partners/dashboard/PartnerDashboardShell";
+import { resolveAccountContext } from "@/lib/account-context";
+import { getSessionUser } from "@/lib/supabase-server";
 
-// Guards the entire /partners/dashboard subtree (client-side session + role
-// check inside the shell). /partners/login stays public because it lives
-// outside this layout.
-export default function PartnerDashboardLayout({
+export default async function PartnerDashboardLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <PartnerDashboardShell>{children}</PartnerDashboardShell>;
+  const user = await getSessionUser();
+  if (!user) redirect("/signin?next=/partners/dashboard");
+
+  const account = await resolveAccountContext(user);
+  if (account.role !== "editor" || !account.partnerTeamId) redirect(account.redirectTo);
+
+  return (
+    <PartnerDashboardShell session={{
+      userId: user.id,
+      teamId: account.partnerTeamId,
+      email: user.email ?? "",
+    }}>
+      {children}
+    </PartnerDashboardShell>
+  );
 }

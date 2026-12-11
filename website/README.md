@@ -12,7 +12,7 @@ The Editheraphy Next.js application lives here. See the [migration plan](MIGRATI
 
 ## Runtime integrations
 
-Configure an Editheraphy Supabase project, storage, auth, and payment and email settings for each environment before exercising those flows. The source export did not contain the database migration history. Contact, partner application, and sample requests use the existing app email and database paths without duplicating leads to a shared CRM. Configure Resend and `LEAD_NOTIFY_EMAIL` before accepting submissions.
+Configure an Editheraphy Supabase project, storage, auth, and payment and email settings for each environment before exercising those flows. The standalone schema and worksets migrations are under [database/supabase/migrations](../database/supabase/migrations/). Contact, partner application, and sample requests use the existing app email and database paths without duplicating leads to a shared CRM. Configure Resend and `LEAD_NOTIFY_EMAIL` before accepting submissions.
 
 For optional AI support chat, set `SUPPORT_CHAT_BASE_URL` to an HTTPS OpenAI-compatible API base, plus `SUPPORT_CHAT_API_KEY` and `SUPPORT_CHAT_MODEL`. Without those values, the widget offers a studio callback. Preview uses separate service credentials and test recipients. Existing password-gated admin sessions may require sign-in again after deployment because the session token implementation changed.
 
@@ -21,13 +21,10 @@ For optional AI support chat, set `SUPPORT_CHAT_BASE_URL` to an HTTPS OpenAI-com
 Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (a Supabase
 publishable key also works here), `SUPABASE_SERVICE_ROLE_KEY` and
 `NEXT_PUBLIC_SITE_URL` for the intended environment. Keep the service key
-server-side. Restore the reviewed baseline schema, including the partner
-accounts, applications, clients, and retail clients tables, with their original
-grants and row-level security. The worksets migration assumes this baseline
-already exists. Photographer onboarding uses a unique constraint or unique index on `edi_partner_clients.auth_user_id` and expects
-`partner_team_id` to accept NULL for unmatched accounts. If the original schema
-has no uniqueness guarantee on that column, resolve any duplicate user bindings
-before adding one.
+server-side. For an empty project, apply the [database migrations](../database/README.md)
+in filename order. The baseline creates the account, order, studio, and sample
+tables. Photographer onboarding uses a unique auth-user binding and permits
+a NULL studio until the photographer is matched.
 
 In Supabase Auth, enable email signup and email confirmation. Set the password
 minimum to at least eight characters. Configure
@@ -55,7 +52,7 @@ signup, resend, verification, studio setup, portal access, sign-out and password
 reset. Confirm that an expired or reused code fails, a signed-out visitor is
 redirected from the portal, and another account cannot read the first user's
 data. Test sample matching and the assigned studio's messaging and submission
-flows with the restored schema.
+flows with the baseline schema.
 
 ## Editor application review
 
@@ -90,7 +87,7 @@ preview is configured, it displays the studio logo and specialties.
 
 ## Preview-first workset pilot
 
-Apply the additive [worksets migration](../database/supabase/migrations/20261211090000_preview_first_worksets.sql)
+Apply the additive [worksets migration](../database/supabase/migrations/20261211121924_preview_first_worksets.sql)
 in staging first. Set `WORKSETS_ENABLED=true` for that environment and use
 Stripe test credentials and a webhook signing secret. The Stripe webhook used
 by the site must subscribe to `checkout.session.completed`. The workset path
