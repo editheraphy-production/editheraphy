@@ -31,10 +31,12 @@ minimum to at least eight characters. Configure
 [custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) with a
 [verified Resend sending domain](https://resend.com/docs/dashboard/domains/introduction),
 `smtp.resend.com`, port `587`, username `resend`, and a domain-scoped sending
-API key as the password. Enter the sender name and an address on the verified
-domain in Supabase. The app's `RESEND_API_KEY` and `RESEND_FROM_EMAIL` handle
+API key as the password. Set the SMTP sender name to `Editheraphy` and the sender address to
+`accounts@mail.editheraphy.thebraincord.com` in the production Supabase project. The app's `RESEND_API_KEY` and `RESEND_FROM_EMAIL` handle
 application emails separately from Auth SMTP.
 
+Set the Supabase Auth Site URL to `https://editheraphy.thebraincord.com` in
+production. The verification email uses it to link to the code entry page.
 Set these two Supabase Auth email templates to deliver the one-time codes the
 site expects. Keep the existing invite and magic-link templates used by
 other flows. Replace the examples on a shared Auth project only after checking
@@ -42,7 +44,7 @@ all apps that use those templates.
 
 | Template | Subject | HTML body |
 | --- | --- | --- |
-| Confirm signup | Verify your email for Editheraphy | `<p>Enter this code on Editheraphy to verify your email:</p><p style="font:bold 28px monospace">{{ .Token }}</p><p>If you did not create an account, you can ignore this email.</p>` |
+| Confirm signup | Verify your Editheraphy email | [Copy the branded HTML](../database/supabase/templates/confirm-signup.html) |
 | Reset password | Reset your Editheraphy password | `<p>Enter this code on Editheraphy to reset your password:</p><p style="font:bold 28px monospace">{{ .Token }}</p><p>If you did not request a reset, you can ignore this email.</p>` |
 
 For Google sign-in, configure the provider and allow
