@@ -4,6 +4,7 @@ import { PARTNER_TEAMS } from "@/lib/partners";
 const studioPortfolioSchema = z.object({
   folderUrl: z.url().optional(),
   previewItemId: z.string().min(1).optional(),
+  itemIds: z.array(z.string().min(1)).optional(),
 });
 
 export function readPortfolioSettings(): Record<string, unknown> {
@@ -39,5 +40,6 @@ export function getStudioPortfolio(
   return {
     folder: approvedFolder(config?.folderUrl) ?? approvedFolder(team?.publicPortfolioUrl),
     previewItemId: config?.previewItemId,
+    itemIds: config?.itemIds ?? [],
   };
 }

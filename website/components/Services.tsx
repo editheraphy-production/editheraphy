@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Sparkles, Check, ChevronDown } from "lucide-react";
 import { formatCents, SERVICE_PRICES_CENTS, SERVICE_UNITS } from "@/lib/pricing";
+import { VideoEditingNotice } from "@/components/VideoEditingNotice";
 import { ScrollReveal } from "./ScrollReveal";
 
 const services = [
@@ -627,6 +628,7 @@ export function Services() {
           })}
         </div>
 
+        <div className="mt-6"><VideoEditingNotice /></div>
         <ScrollReveal>
           <p
             style={{

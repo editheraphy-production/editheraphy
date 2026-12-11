@@ -105,7 +105,9 @@ templates. Store deployment secrets in Vercel and SMTP settings in Supabase.
 Set the server-side `EDITOR_PUBLIC_PORTFOLIOS` environment variable to a JSON
 object keyed by the studio slugs in `lib/partners.ts`. Each entry can have a
 `folderUrl` for a public Google Drive or Dropbox folder and a `previewItemId`
-for an approved, published row in `edi_portfolio_items`.
+for an approved, published row in `edi_portfolio_items`. Add an optional
+`itemIds` array to credit the team on additional published images in the home
+and Portfolio galleries. Bundled examples display without a team attribution.
 
 ```json
 {"creative-estates":{"folderUrl":"https://drive.google.com/drive/folders/APPROVED_FOLDER_ID","previewItemId":"PUBLISHED_PORTFOLIO_ITEM_ID"}}
@@ -115,6 +117,14 @@ Only use folders and images the studio has approved for public display. Keep
 the portfolio links submitted with editor applications private. If no folder
 is configured, the card links to the team's studio profile. If no published
 preview is configured, it displays the studio logo and specialties.
+
+## AI Editor early access
+
+Apply the [AI Editor waitlist migration](../database/supabase/migrations/20261211230703_ai_editor_waitlist.sql)
+to the target Supabase database before releasing the form. The form stores
+one entry per email in `edi_ai_editor_waitlist`, using the existing
+server-side Supabase credentials. The table is available in Supabase Table
+Editor for the project owner. Launch messages are managed separately.
 
 ## Preview-first workset pilot
 

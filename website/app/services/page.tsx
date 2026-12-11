@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Clapperboard, MoveHorizontal } from "lucide-react";
+import { MoveHorizontal } from "lucide-react";
 import { BeforeAfterSlider } from "@/components/ui/BeforeAfterSlider";
 import Link from "next/link";
 import {
@@ -8,9 +8,9 @@ import {
   SERVICE_PRICES_CENTS,
   SERVICE_UNITS,
   formatCents,
-  VIDEO_WALKTHROUGH_LAUNCH_COPY,
 } from "@/lib/pricing";
 import type { ServiceType } from "@/types";
+import { VideoEditingNotice } from "@/components/VideoEditingNotice";
 import { PageHero } from "@/components/layout/PageHero";
 import { OrderTrustBadges } from "@/components/order/OrderTrust";
 
@@ -26,7 +26,6 @@ const ALL_SERVICES: ServiceType[] = [
   "sky_replacement",
   "twilight_conversion",
   "virtual_staging",
-  "video_walkthrough",
   "drone_edit",
 ];
 
@@ -53,7 +52,6 @@ export default function ServicesPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6">
           {ALL_SERVICES.map((type) => {
             const example = SERVICE_EXAMPLES[type];
-            const comingSoon = type === "video_walkthrough";
             return (
               <article
                 key={type}
@@ -64,19 +62,13 @@ export default function ServicesPage() {
                     <h2 className="min-w-0 text-base font-bold sm:text-lg text-ep-navy">
                       {SERVICE_LABELS[type]}
                     </h2>
-                    {comingSoon ? (
-                      <span className="shrink-0 rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">Coming soon</span>
-                    ) : (
-                      <div className="shrink-0 text-right">
-                        <p className="whitespace-nowrap font-bold tabular-nums text-ep-blue">{formatCents(SERVICE_PRICES_CENTS[type])}</p>
-                        <p className="text-xs text-ep-muted">{SERVICE_UNITS[type]}</p>
-                      </div>
-                    )}
+                    <div className="shrink-0 text-right">
+                      <p className="whitespace-nowrap font-bold tabular-nums text-ep-blue">{formatCents(SERVICE_PRICES_CENTS[type])}</p>
+                      <p className="text-xs text-ep-muted">{SERVICE_UNITS[type]}</p>
+                    </div>
                   </div>
                   <p className="text-sm leading-relaxed text-ep-muted">
-                    {comingSoon
-                      ? VIDEO_WALKTHROUGH_LAUNCH_COPY
-                      : SERVICE_DESCRIPTIONS[type]}
+                    {SERVICE_DESCRIPTIONS[type]}
                   </p>
                 </div>
                 {example && (
@@ -94,15 +86,12 @@ export default function ServicesPage() {
                     </figcaption>
                   </figure>
                 )}
-                {comingSoon && (
-                  <div aria-hidden="true" className="mx-4 mb-4 grid min-h-24 place-items-center rounded-xl bg-gradient-to-br from-ep-mint to-ep-blue-50 text-ep-teal sm:mx-6 sm:mb-6">
-                    <Clapperboard size={28} />
-                  </div>
-                )}
               </article>
             );
           })}
         </div>
+
+        <div className="mt-6"><VideoEditingNotice /></div>
 
         <div className="ep-proof-card mt-12 p-6">
           <h3 className="font-semibold text-ep-navy">Rush delivery</h3>

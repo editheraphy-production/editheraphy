@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { StudioPortfolioLink } from "@/components/portfolio/StudioPortfolioLink";
+import { ArrowRight, Images } from "lucide-react";
+import { StudioPortfolioLink, portfolioLinkStyle } from "@/components/portfolio/StudioPortfolioLink";
 import { getStudioPortfolio, readPortfolioSettings } from "@/lib/studio-portfolios";
 import { BeforeAfterSlider } from "@/components/ui/BeforeAfterSlider";
 import { PARTNER_TEAMS } from "@/lib/partners";
@@ -74,8 +74,10 @@ export function StudioPortfolios({
                     </Link>
                   )}
                   {!showSampleAction && folder && <StudioPortfolioLink folder={folder} teamName={team.name} />}
-                  <Link href={`/editors/${team.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-ep-blue">
-                    {showSampleAction && (folder || preview) ? "View portfolio" : "View studio"} <ArrowRight size={16} aria-hidden="true" />
+                  <Link href={`/editors/${team.slug}`} className={portfolioLinkStyle}>
+                    {showSampleAction && (folder || preview) && <Images size={17} aria-hidden="true" />}
+                    {showSampleAction && (folder || preview) ? "View portfolio" : "View studio"}
+                    <ArrowRight size={16} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />
                   </Link>
                 </div>
               </div>

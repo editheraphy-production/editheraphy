@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Loader2, RotateCcw, ShieldCheck } from "lucide-react";
 import { ScrollReveal } from "./ScrollReveal";
+import { AiEditorLaunch } from "./AiEditorLaunch";
 import { DemoUploadDropzone } from "./DemoUploadDropzone";
 import { DemoResultSlider } from "./DemoResultSlider";
 import { AI_EDIT_TYPES } from "@/lib/validations/ai-edit";
@@ -167,16 +168,18 @@ export function TryTheEditor() {
   return (
     <section
       id="try-the-editor"
-      style={{ padding: "100px 24px", background: "var(--ep-surface)" }}
+      aria-labelledby="ai-editor-title"
+      className="scroll-mt-20 bg-ep-surface px-4 py-16 sm:px-6 sm:py-24"
     >
-      <div style={{ maxWidth: "720px", margin: "0 auto" }}>
+      <AiEditorLaunch />
+      <div className="mx-auto mt-14 max-w-[720px]">
         <ScrollReveal>
           <div style={{ textAlign: "center", marginBottom: "48px" }}>
             <p
               className="ep-label"
               style={{ justifyContent: "center", marginBottom: "16px" }}
             >
-              See It In Action
+              Live demo
             </p>
             <h2
               style={{
@@ -189,7 +192,7 @@ export function TryTheEditor() {
                 marginBottom: "16px",
               }}
             >
-              Try our AI editor on your own photo{" "}
+              Try the current photo demo{" "}
               <span
                 style={{
                   display: "inline-block",

@@ -11,7 +11,7 @@ export const SERVICE_PRICES_CENTS: Record<ServiceType, number> = {
 };
 
 export const VIDEO_WALKTHROUGH_LAUNCH_COPY =
-  "We’re training a small team of creative video editors. Editheraphy will launch Video Walkthrough once the team can consistently deliver the quality your listings deserve.";
+  "We are currently training our dedicated video editing pods to meet our strict quality benchmarks. We will only launch this service once our team can guarantee top-tier cinematic quality.";
 
 export const RUSH_MULTIPLIER = 1.5;
 

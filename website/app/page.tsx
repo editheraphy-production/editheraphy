@@ -13,6 +13,8 @@ import { TryTheEditor } from "@/components/TryTheEditor";
 import { GetStarted } from "@/components/GetStarted";
 import { Footer } from "@/components/Footer";
 
+export const revalidate = 3600;
+
 export default function HomePage() {
   return (
     <>

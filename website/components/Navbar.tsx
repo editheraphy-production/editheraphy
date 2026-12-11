@@ -48,6 +48,7 @@ export function Navbar() {
         >
           <span className="inline-flex items-center gap-2">
             <Sparkles size={16} aria-hidden="true" /> Try AI Editor
+            <span className="rounded-full bg-blue-700 px-2 py-1 text-[9px] font-extrabold leading-none tracking-wider text-white shadow-[0_0_12px_#60a5fa]">BETA</span>
           </span>
           {mobile && <ArrowRight size={16} aria-hidden="true" />}
         </Link>
