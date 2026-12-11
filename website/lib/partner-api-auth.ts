@@ -1,6 +1,6 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase-server";
-import { PARTNER_EDITOR_ROLE } from "@/lib/partners-portal";
+import { resolveAccountContext } from "@/lib/account-context";
 
 export async function requirePartnerEditor(request: Request) {
   const value = request.headers.get("authorization");
@@ -8,16 +8,10 @@ export async function requirePartnerEditor(request: Request) {
   const db = createServiceClient();
   const { data, error } = await db.auth.getUser(value.slice(7));
   const user = data.user;
-  const teamId = user?.app_metadata?.partner_team_id;
-  if (
-    error ||
-    !user ||
-    user.app_metadata?.role !== PARTNER_EDITOR_ROLE ||
-    typeof teamId !== "string"
-  ) {
-    throw new Error("FORBIDDEN");
-  }
-  return { db, userId: user.id, teamId };
+  if (error || !user) throw new Error("UNAUTHENTICATED");
+  const account = await resolveAccountContext(user);
+  if (account.role !== "editor" || !account.partnerTeamId) throw new Error("FORBIDDEN");
+  return { db, userId: user.id, teamId: account.partnerTeamId };
 }
 
 export function authErrorResponse(error: unknown): Response | null {

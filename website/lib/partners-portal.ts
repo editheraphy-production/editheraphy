@@ -1,9 +1,7 @@
 // Shared types + constants for the partner portal (editor login + dashboard) and
-// its admin provisioning UI. DB rows mirror the edi_partner_* tables from
-// infra/supabase/tbc-platform/09-editheraphy-partners.sql. No secrets here.
+// its admin provisioning UI. DB rows mirror the standalone Supabase schema.
 
-// app_metadata.role stamped on the Supabase Auth user at provision time. Drives
-// UI routing/gating only — data isolation is enforced by RLS on auth.uid().
+// Compatibility values for operator provisioning and existing partner accounts.
 export const PARTNER_EDITOR_ROLE = "partner_editor" as const;
 export const PARTNER_CLIENT_ROLE = "partner_client" as const;
 export type PartnerAuthRole =
@@ -86,7 +84,6 @@ export interface InvoiceRequestRow {
   created_at: string;
 }
 
-// Must match the edi_partner_ai_edit_type enum in the migration.
 export const AI_EDIT_TYPES = [
   { value: "object_removal_interior", label: "Object removal — interior" },
   { value: "object_removal_exterior", label: "Object removal — exterior" },

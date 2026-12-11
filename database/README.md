@@ -1,3 +1,23 @@
 # Database
 
-Keep versioned schema definitions, migrations, and synthetic fixtures here. Document local startup, migration, and verification commands once an engine is selected. Keep database credentials, backups, and production exports outside Git.
+The standalone Supabase project uses the SQL in [supabase/migrations](supabase/migrations/).
+Apply the migrations in filename order when provisioning an empty project.
+Use separate project credentials for local or preview tests.
+
+- The baseline defines the tables, foreign keys, functions, storage buckets and
+  access policies that the website uses. It was reconstructed from the
+  standalone app and contains no legacy customer or studio data.
+- The worksets migration adds preview-first ordering and private asset
+  storage. Its hosted migration version is `20261211121924`. Environments
+  that already applied the identical SQL under the previous
+  `20261211090000` version should reconcile migration history before pushing.
+- Browser roles can access only the portal rows and columns used by their
+  account. Orders, applications, messages and payment processing go through
+  the website's server routes. Workset and working-asset buckets are private.
+  The existing final AI delivery links reference public objects with
+  unguessable paths.
+
+Project-level settings such as Auth email templates and custom SMTP, OAuth,
+application secrets and payment webhooks are configured outside the database
+migrations. See the [website setup](../website/README.md#email-and-password-accounts).
+Keep credentials, backups and production data outside Git.
