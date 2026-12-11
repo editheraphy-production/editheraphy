@@ -15,6 +15,7 @@ import type { PartnerTeam } from "@/lib/partners";
 interface PartnerTeamCardProps {
   team: PartnerTeam;
   variant?: "default" | "spotlight";
+  linkToProfile?: boolean;
 }
 
 function LogoTile({ team, size }: { team: PartnerTeam; size: "sm" | "lg" }) {
@@ -146,7 +147,11 @@ const PRIVACY_NOTE = (
 export function PartnerTeamCard({
   team,
   variant = "default",
+  linkToProfile = false,
 }: PartnerTeamCardProps) {
+  const name = linkToProfile ? (
+    <Link href={`/editors/${team.slug}`} className="hover:underline">{team.name}</Link>
+  ) : team.name;
   if (variant === "spotlight") {
     return (
       <article id={team.slug} className="ep-proof-card scroll-mt-24 relative overflow-hidden p-6 sm:p-10">
@@ -161,7 +166,7 @@ export function PartnerTeamCard({
             <div className="flex items-center gap-4">
               <LogoTile team={team} size="lg" />
               <div>
-                <h3 className="text-2xl font-bold text-ep-navy">{team.name}</h3>
+                <h3 className="text-2xl font-bold text-ep-navy">{name}</h3>
                 <p className="mt-1 text-sm font-medium text-ep-teal">
                   Partner studio · {team.yearsActive}{" "}
                   {team.yearsActive === 1 ? "year" : "years"} with Editheraphy
@@ -210,7 +215,7 @@ export function PartnerTeamCard({
         <div className="flex items-center gap-3">
           <LogoTile team={team} size="sm" />
           <div>
-            <h3 className="text-xl font-bold text-ep-navy">{team.name}</h3>
+            <h3 className="text-xl font-bold text-ep-navy">{name}</h3>
             <p className="mt-1 text-sm font-medium text-ep-teal">
               Partner studio · {team.yearsActive}{" "}
               {team.yearsActive === 1 ? "year" : "years"} with Editheraphy
