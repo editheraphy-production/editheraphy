@@ -16,41 +16,43 @@ export const metadata: Metadata = { title: "Join as a photographer" };
 export default async function PhotographerJoinPage() {
   const user = await getSessionUser();
 
-  if (user) {
+  const verified = user?.email_confirmed_at ? user : null;
+
+  if (verified) {
     // Already known to us? Don't ask them to register twice.
-    const account = await resolveAccountContext(user);
-    if (account.role !== "unknown") redirect(account.redirectTo);
+    const account = await resolveAccountContext(verified);
+    if (account.role !== "unknown" && account.role !== "customer") redirect(account.redirectTo);
   }
 
   return (
     <MarketingShell contentClassName="min-h-screen bg-ep-mint pt-20 pb-24 md:pb-12">
       <PageHero
         eyebrow="Photographers"
-        title={user ? "One last thing" : "Create your account"}
+        title={verified ? "One last thing" : "Create your account"}
         description={
-          user
+          verified
             ? "Tell us what to call your studio and your portal is ready."
             : "Create an account and verify your email to open your portal."
         }
       />
 
       <div className="mx-auto max-w-md px-4 pb-16 sm:px-6">
-        {user ? (
+        {verified ? (
           <div className="rounded-2xl border border-ep-border bg-white p-6">
             <p className="mb-5 text-sm text-ep-muted">
-              Signed in as <span className="font-semibold text-ep-navy">{user.email}</span>
+              Signed in as <span className="font-semibold text-ep-navy">{verified.email}</span>
             </p>
             <PhotographerJoinForm
               defaultName={
-                typeof user.user_metadata?.full_name === "string"
-                  ? user.user_metadata.full_name
+                typeof verified.user_metadata?.full_name === "string"
+                  ? verified.user_metadata.full_name
                   : ""
               }
             />
           </div>
         ) : (
           <div className="flex flex-col items-center gap-4">
-            <EmailAccountForm mode="signup" />
+            <EmailAccountForm mode={user ? "verify" : "signup"} />
             {process.env.NEXT_PUBLIC_AUTH_GOOGLE_ENABLED === "true" && (
               <div className="w-full max-w-sm">
                 <GoogleButton next="/join/photographer" />

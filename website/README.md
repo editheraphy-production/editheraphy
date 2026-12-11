@@ -69,6 +69,14 @@ redirected from the portal, and another account cannot read the first user's
 data. Test sample matching and the assigned studio's messaging and submission
 flows with the baseline schema.
 
+## Sample requests
+
+The public sample form lists active studios once an editor has activated their
+login and signed in. **Match me** accepts a request for the main admin's queue
+when no named studio is available. A chosen studio is a preference until the
+main admin assigns the request in `/admin/samples`. The assigned studio can
+then find the request in its dashboard under an anonymous client code.
+
 ## Photographer and editor admin
 
 Use the full admin account at `/admin/login` and open

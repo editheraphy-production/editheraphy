@@ -173,7 +173,7 @@ export async function sendSampleReceivedToPhotographer(
       `<p>Hi ${escapeHtml(sample.photographer_name.split(" ")[0] ?? "there")},</p>`,
       `<p>Thanks for sending your photos. ${
         requestedTeamName
-          ? `We've asked <strong>${escapeHtml(requestedTeamName)}</strong> to edit your sample.`
+          ? `We've recorded <strong>${escapeHtml(requestedTeamName)}</strong> as your preferred studio and will confirm availability.`
           : "We're choosing the partner studio whose style best fits your work."
       } Most samples are back within 24 hours.</p>`,
       `<p>Your identity stays private — the studio works from an anonymous client code, and you approve their work before any match is made.</p>`,

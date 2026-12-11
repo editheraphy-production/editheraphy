@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase-server";
+import { sampleStudios } from "@/lib/sample-studios";
 import { teamEditorEmails } from "@/lib/portal-session";
 import {
   AdminSampleActionSchema,
@@ -75,16 +76,13 @@ export async function POST(
         { status: 409 },
       );
     }
-    const { data: team } = await db
-      .from("edi_partner_teams")
-      .select("id, display_name, status")
-      .eq("id", action.teamId)
-      .maybeSingle();
+    const { data: team, error: teamError } = await sampleStudios(db).eq("id", action.teamId).maybeSingle();
+    if (teamError) return NextResponse.json({ error: "Could not check studio availability." }, { status: 503 });
     if (!team) {
-      return NextResponse.json({ error: "Studio not found" }, { status: 404 });
+      return NextResponse.json({ error: "Choose an active studio with an enabled editor login." }, { status: 409 });
     }
 
-    const { error } = await db
+    const { data: assigned, error } = await db
       .from("edi_sample_requests")
       .update({
         assigned_team_id: team.id,
@@ -95,10 +93,14 @@ export async function POST(
         team_notes: null,
         team_delivered_at: null,
       })
-      .eq("id", id);
+      .eq("id", id)
+      .eq("updated_at", sample.updated_at)
+      .select("id")
+      .maybeSingle();
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 500 });
     }
+    if (!assigned) return NextResponse.json({ error: "This sample changed. Refresh and try again." }, { status: 409 });
 
     await notifyTeamSampleAssigned({
       teamEmails: await teamEditorEmails(db, team.id),

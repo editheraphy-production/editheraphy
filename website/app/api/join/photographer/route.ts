@@ -41,7 +41,7 @@ export async function POST(req: Request) {
 
   try {
     const account = await resolveAccountContext(user);
-    if (account.role !== "unknown") {
+    if (account.role !== "unknown" && account.role !== "customer") {
       return NextResponse.json({ ok: true, redirectTo: account.redirectTo });
     }
 

@@ -11,6 +11,11 @@ Use separate project credentials for local or preview tests.
   storage. Its hosted migration version is `20261211121924`. Environments
   that already applied the identical SQL under the previous
   `20261211090000` version should reconcile migration history before pushing.
+- The editor application and staff audit migrations are recorded in the
+  production project as `20261211214333` and `20261211214348`. If a
+  development or Preview database applied the same SQL under the original
+  versions `20261211160638` and `20261211200549`, reconcile its migration
+  history before applying migrations again.
 - Browser roles can access only the portal rows and columns used by their
   account. Orders, applications, messages and payment processing go through
   the website's server routes. Workset and working-asset buckets are private.

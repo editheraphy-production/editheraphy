@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase-server";
+import { sampleStudios } from "@/lib/sample-studios";
 import { safeHref } from "@/lib/safe-url";
 import { SampleAdminActions } from "@/components/admin/SampleAdminActions";
 import {
@@ -40,12 +41,13 @@ export default async function AdminSampleDetailPage({
   if (!z.string().uuid().safeParse(id).success) notFound();
 
   const db = createServiceClient();
-  const [{ data }, { data: teamRows }] = await Promise.all([
+  const [{ data }, { data: teamRows }, { data: availableTeams }] = await Promise.all([
     db.from("edi_sample_requests").select("*").eq("id", id).maybeSingle(),
     db
       .from("edi_partner_teams")
       .select("id, display_name, status")
       .order("display_name", { ascending: true }),
+    sampleStudios(db),
   ]);
   if (!data) notFound();
   const s = data as SampleRequestRow;
@@ -54,6 +56,7 @@ export default async function AdminSampleDetailPage({
     display_name: string;
     status: string;
   }[];
+  const availableIds = new Set(availableTeams?.map((team) => team.id));
   const teamName = (tid: string | null) =>
     tid ? (teams.find((t) => t.id === tid)?.display_name ?? "—") : null;
 
@@ -130,7 +133,7 @@ export default async function AdminSampleDetailPage({
         teams={teams.map((t) => ({
           id: t.id,
           name: t.display_name,
-          active: t.status === "active",
+          active: availableIds.has(t.id),
         }))}
       />
     </div>

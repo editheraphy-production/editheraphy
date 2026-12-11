@@ -29,8 +29,10 @@ const inputClass =
 
 export function SampleAdminActions(props: SampleAdminActionsProps) {
   const router = useRouter();
+  const activeTeams = props.teams.filter((team) => team.active);
   const [teamId, setTeamId] = useState(
-    props.assignedTeamId ?? props.requestedTeamId ?? props.teams[0]?.id ?? "",
+    [props.assignedTeamId, props.requestedTeamId].find((id) => activeTeams.some((team) => team.id === id)) ??
+      activeTeams[0]?.id ?? "",
   );
   const [deliveredLink, setDeliveredLink] = useState(
     props.teamDeliveryLink ?? "",
@@ -86,17 +88,17 @@ export function SampleAdminActions(props: SampleAdminActionsProps) {
           disabled={!canAssign}
           className={`${inputClass} mt-3`}
         >
-          {props.teams.map((t) => (
+          {activeTeams.length === 0 && <option value="">No studios available</option>}
+          {activeTeams.map((t) => (
             <option key={t.id} value={t.id}>
               {t.name}
               {t.id === props.requestedTeamId ? " (requested)" : ""}
-              {!t.active ? " — paused" : ""}
             </option>
           ))}
         </select>
         <button
           type="button"
-          disabled={!canAssign || !teamId || busy !== null}
+          disabled={!canAssign || !activeTeams.some((team) => team.id === teamId) || busy !== null}
           onClick={() => run("assign", { teamId })}
           className="mt-3 inline-flex items-center gap-2 rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
         >
