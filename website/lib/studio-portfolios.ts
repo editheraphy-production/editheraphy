@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PARTNER_TEAMS } from "@/lib/partners";
 
 const studioPortfolioSchema = z.object({
   folderUrl: z.url().optional(),
@@ -34,8 +35,9 @@ export function getStudioPortfolio(
   settings = readPortfolioSettings(),
 ) {
   const config = studioPortfolioSchema.safeParse(settings[slug]).data;
+  const team = PARTNER_TEAMS.find((studio) => studio.slug === slug);
   return {
-    folder: approvedFolder(config?.folderUrl),
+    folder: approvedFolder(config?.folderUrl) ?? approvedFolder(team?.publicPortfolioUrl),
     previewItemId: config?.previewItemId,
   };
 }
