@@ -9,6 +9,7 @@ import { StatusBadge } from "@/components/ui/Badge";
 import { createServiceClient } from "@/lib/supabase-server";
 import { SERVICE_LABELS, formatCents } from "@/lib/pricing";
 import { formatDate } from "@/lib/utils";
+import { BUSINESS_WHATSAPP_URL } from "@/lib/business-contact";
 import type { Order } from "@/types";
 
 export const metadata: Metadata = { title: "Order Status" };
@@ -185,7 +186,7 @@ export default async function OrderStatusPage({
         <p className="mt-8 text-center text-sm text-ep-muted">
           Questions?{" "}
           <a
-            href="https://wa.me/919686289456"
+            href={BUSINESS_WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="font-medium text-ep-teal hover:underline"
