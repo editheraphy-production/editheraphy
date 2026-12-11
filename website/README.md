@@ -16,6 +16,47 @@ Configure an Editheraphy Supabase project, storage, auth, and payment and email 
 
 For optional AI support chat, set `SUPPORT_CHAT_BASE_URL` to an HTTPS OpenAI-compatible API base, plus `SUPPORT_CHAT_API_KEY` and `SUPPORT_CHAT_MODEL`. Without those values, the widget offers a studio callback. Preview uses separate service credentials and test recipients. Existing password-gated admin sessions may require sign-in again after deployment because the session token implementation changed.
 
+## Email and password accounts
+
+Set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (a Supabase
+publishable key also works here), `SUPABASE_SERVICE_ROLE_KEY` and
+`NEXT_PUBLIC_SITE_URL` for the intended environment. Keep the service key
+server-side. Restore the reviewed baseline schema, including the partner
+accounts, applications, clients, and retail clients tables, with their original
+grants and row-level security. The worksets migration assumes this baseline
+already exists. Photographer onboarding uses a unique constraint or unique index on `edi_partner_clients.auth_user_id` and expects
+`partner_team_id` to accept NULL for unmatched accounts. If the original schema
+has no uniqueness guarantee on that column, resolve any duplicate user bindings
+before adding one.
+
+In Supabase Auth, enable email signup and email confirmation. Set the password
+minimum to at least eight characters. Configure
+[custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp) with a
+[verified Resend sending domain](https://resend.com/docs/dashboard/domains/introduction),
+`smtp.resend.com`, port `587`, username `resend`, and a domain-scoped sending
+API key as the password. Enter the sender name and an address on the verified
+domain in Supabase. The app's `RESEND_API_KEY` and `RESEND_FROM_EMAIL` handle
+application emails separately from Auth SMTP.
+
+Set these two Supabase Auth email templates to deliver the one-time codes the
+site expects. Keep the existing invite and magic-link templates used by
+other flows. Replace the examples on a shared Auth project only after checking
+all apps that use those templates.
+
+| Template | Subject | HTML body |
+| --- | --- | --- |
+| Confirm signup | Verify your email for Editheraphy | `<p>Enter this code on Editheraphy to verify your email:</p><p style="font:bold 28px monospace">{{ .Token }}</p><p>If you did not create an account, you can ignore this email.</p>` |
+| Reset password | Reset your Editheraphy password | `<p>Enter this code on Editheraphy to reset your password:</p><p style="font:bold 28px monospace">{{ .Token }}</p><p>If you did not request a reset, you can ignore this email.</p>` |
+
+For Google sign-in, configure the provider and allow
+`<site-origin>/auth/callback` in Supabase before enabling
+`NEXT_PUBLIC_AUTH_GOOGLE_ENABLED`. In staging, use a test inbox to exercise
+signup, resend, verification, studio setup, portal access, sign-out and password
+reset. Confirm that an expired or reused code fails, a signed-out visitor is
+redirected from the portal, and another account cannot read the first user's
+data. Test sample matching and the assigned studio's messaging and submission
+flows with the restored schema.
+
 ## Editor application review
 
 Applicants can apply from `/join/editor`, linked as For Editors in the site navigation. Set a unique, randomly generated

@@ -18,22 +18,24 @@ export function PhotographerJoinForm({
     setStatus("loading");
     setError("");
 
-    const res = await fetch("/api/join/photographer", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ businessName: businessName.trim() }),
-    });
-
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({}));
-      setError(body.error ?? "That didn't work. Try again.");
+    try {
+      const res = await fetch("/api/join/photographer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ businessName: businessName.trim() }),
+      });
+      const body = await res.json();
+      if (!res.ok) {
+        setError(body.error ?? "That didn't work. Try again.");
+        return;
+      }
+      router.replace(body.redirectTo ?? "/client-portal");
+      router.refresh();
+    } catch {
+      setError("Couldn't finish setting up your account. Please try again.");
+    } finally {
       setStatus("idle");
-      return;
     }
-
-    const { redirectTo } = await res.json();
-    router.replace(redirectTo ?? "/client-portal");
-    router.refresh();
   }
 
   return (
