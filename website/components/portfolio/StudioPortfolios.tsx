@@ -7,7 +7,13 @@ import { BeforeAfterSlider } from "@/components/ui/BeforeAfterSlider";
 import { PARTNER_TEAMS } from "@/lib/partners";
 import type { PortfolioItem } from "@/types";
 
-export function StudioPortfolios({ items }: { items: PortfolioItem[] }) {
+export function StudioPortfolios({
+  items,
+  showSampleAction = false,
+}: {
+  items: PortfolioItem[];
+  showSampleAction?: boolean;
+}) {
   const settings = readPortfolioSettings();
 
   return (
@@ -60,9 +66,16 @@ export function StudioPortfolios({ items }: { items: PortfolioItem[] }) {
                   ))}
                 </ul>
                 <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-3">
-                  {folder && <StudioPortfolioLink folder={folder} teamName={team.name} />}
+                  {showSampleAction && team.capacity === "taking_clients" && (
+                    <Link href={`/samples/request?team=${team.slug}#request`}
+                      aria-label={`Request a free sample from ${team.name}`}
+                      className="btn-primary inline-flex">
+                      Request a free sample
+                    </Link>
+                  )}
+                  {!showSampleAction && folder && <StudioPortfolioLink folder={folder} teamName={team.name} />}
                   <Link href={`/editors/${team.slug}`} className="inline-flex items-center gap-2 text-sm font-semibold text-ep-blue">
-                    View studio <ArrowRight size={16} aria-hidden="true" />
+                    {showSampleAction && (folder || preview) ? "View portfolio" : "View studio"} <ArrowRight size={16} aria-hidden="true" />
                   </Link>
                 </div>
               </div>
