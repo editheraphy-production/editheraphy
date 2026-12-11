@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getAdminActor } from "@/lib/admin-session";
+import { worksetsEnabled } from "@/lib/worksets/server";
 import { createServiceClient } from "@/lib/supabase-server";
 import { ProvisionPartnerForm } from "@/components/admin/ProvisionPartnerForm";
 import { ProvisionClientLoginForm } from "@/components/admin/ProvisionClientLoginForm";
@@ -12,7 +15,11 @@ import type {
 export const metadata: Metadata = { title: "Admin — Partner logins" };
 export const revalidate = 0;
 
-export default async function AdminPartnersPage() {
+export default async function AdminPartnersPage({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
+  if ((await getAdminActor())?.role !== "admin") notFound();
+  const params = await searchParams;
+  const q = typeof params.q === "string" ? params.q.trim().slice(0, 100) : "";
+  const status = params.status === "active" || params.status === "paused" ? params.status : "";
   let teams: Pick<PartnerTeamRow, "id" | "slug" | "display_name" | "status">[] =
     [];
   let accounts: Pick<
@@ -67,6 +74,9 @@ export default async function AdminPartnersPage() {
     // DB / migration not yet applied — render empty state.
   }
 
+  const search = q.toLowerCase();
+  const visibleTeams = teams.filter((team) => (!status || status === team.status) &&
+    (team.display_name.toLowerCase().includes(search) || team.slug.toLowerCase().includes(search)));
   const accountsByTeam = new Map<string, typeof accounts>();
   for (const a of accounts) {
     const list = accountsByTeam.get(a.partner_team_id) ?? [];
@@ -76,7 +86,7 @@ export default async function AdminPartnersPage() {
 
   return (
     <div>
-      <h1 className="mb-2 text-2xl font-bold text-gray-900">Partner logins</h1>
+      <h1 className="mb-2 text-2xl font-bold text-gray-900">Studios</h1>
       <p className="mb-8 max-w-2xl text-sm text-gray-500">
         Provision editor logins for partner studios. Each login is a Supabase
         Auth user tagged as a partner editor and scoped to one team. Give the
@@ -152,14 +162,18 @@ export default async function AdminPartnersPage() {
         <h2 className="mb-4 font-bold text-gray-900">
           Teams &amp; provisioned editors
         </h2>
-        {teams.length === 0 ? (
-          <p className="py-8 text-center text-sm text-gray-400">
-            No partner teams found. Apply the partner-network migration and add
-            rows to <code>edi_partner_teams</code>.
-          </p>
+        <form className="mb-4 flex flex-wrap items-end gap-3 text-sm">
+          <label>Studio name<input name="q" defaultValue={q} maxLength={100} className="block rounded border p-2" /></label>
+          <label>Status<select name="status" defaultValue={status} className="block rounded border p-2">
+            <option value="">All statuses</option><option value="active">Active</option><option value="paused">Paused</option>
+          </select></label>
+          <button className="rounded border px-3 py-2 font-semibold">Filter</button>
+        </form>
+        {visibleTeams.length === 0 ? (
+          <p className="py-8 text-center text-sm text-gray-600">No studios match these filters.</p>
         ) : (
           <div className="space-y-4">
-            {teams.map((t) => {
+            {visibleTeams.map((t) => {
               const teamAccounts = accountsByTeam.get(t.id) ?? [];
               return (
                 <div
@@ -186,6 +200,7 @@ export default async function AdminPartnersPage() {
                       {t.status}
                     </span>
                   </div>
+                  {worksetsEnabled() && <Link href={`/admin/worksets?team=${t.id}`} className="text-sm font-semibold text-blue-700">View assigned worksets</Link>}
                   {teamAccounts.length > 0 ? (
                     <ul className="mt-3 space-y-1">
                       {teamAccounts.map((a) => (

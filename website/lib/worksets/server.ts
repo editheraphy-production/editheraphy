@@ -54,7 +54,7 @@ export async function worksetCaller(): Promise<Caller> {
     throw new WorksetError(401, "Sign in with a verified email to continue.");
   }
   const ctx = await resolveAccountContext(user);
-  if (ctx.role === "admin" || ctx.role === "editor_pending") {
+  if (ctx.role === "admin" || ctx.role === "reviewer" || ctx.role === "editor_pending") {
     throw new WorksetError(403, "This account cannot access the workset portal.");
   }
   return {
@@ -66,7 +66,7 @@ export async function worksetCaller(): Promise<Caller> {
 }
 
 // The /api/admin/worksets entry point is protected by the existing operator proxy.
-export const adminWorksetCaller: Caller = { kind: "admin", userId: "", teamId: null, email: null };
+
 
 export function worksetErrorResponse(error: unknown) {
   if (error instanceof WorksetError) return Response.json({ error: error.message }, { status: error.status });

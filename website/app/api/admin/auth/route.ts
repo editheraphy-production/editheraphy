@@ -4,10 +4,13 @@ import {
   createEditorSession, deriveSessionToken, editorAdminPassword,
   EDITOR_SESSION_COOKIE, EDITOR_SESSION_SECONDS, safeEqual,
 } from "@/lib/adminAuth";
+import { namedStaff, staffDestination } from "@/lib/admin-access";
+import { createServerSupabaseClient } from "@/lib/supabase-server";
 import { isGoogleAuthMode } from "@/lib/admin-auth";
 
 const AuthSchema = z.object({
-  username: z.enum(["admin", "editor"]).default("admin"),
+  username: z.enum(["admin", "editor", "staff"]).default("admin"),
+  email: z.email().max(254).optional(),
   password: z.string().min(1).max(1024),
 });
 
@@ -18,6 +21,23 @@ export async function POST(req: Request) {
   }
 
   const { username, password } = parsed.data;
+  if (username === "staff") {
+    if (!parsed.data.email) return NextResponse.json({ error: "Enter your staff email." }, { status: 400 });
+    const db = await createServerSupabaseClient();
+    const { data, error } = await db.auth.signInWithPassword({ email: parsed.data.email, password });
+    if (error || !data.user) {
+      return NextResponse.json({ error: "Incorrect credentials" }, { status: error?.status === 429 ? 429 : 401 });
+    }
+    const actor = await namedStaff(db, data.user);
+    if (!actor) {
+      await db.auth.signOut({ scope: "local" });
+      return NextResponse.json({ error: "Staff access required" }, { status: 403 });
+    }
+    const response = NextResponse.json({ redirectTo: staffDestination(actor.role) });
+    response.cookies.delete("admin_session");
+    response.cookies.delete(EDITOR_SESSION_COOKIE);
+    return response;
+  }
   const isEditor = username === "editor";
   const configured = isEditor
     ? editorAdminPassword()

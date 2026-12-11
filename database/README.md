@@ -21,3 +21,10 @@ Project-level settings such as Auth email templates and custom SMTP, OAuth,
 application secrets and payment webhooks are configured outside the database
 migrations. See the [website setup](../website/README.md#email-and-password-accounts).
 Keep credentials, backups and production data outside Git.
+
+Run the admin role and audit regression check on a disposable development
+database after applying the migrations.
+
+```sh
+psql "$EDITHERAPHY_TEST_DATABASE_URL" -v ON_ERROR_STOP=1 -f database/tests/admin_access.sql
+```

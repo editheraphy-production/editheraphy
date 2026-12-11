@@ -10,6 +10,7 @@ import {
 import {
   canDownloadWorkset, getWorkset, notifyWorkset, requireWorksetsEnabled, updateWorkset, worksetActivity, WorksetError, type Caller, type Workset,
 } from "./server";
+import { decideWorkset } from "./review";
 import { originalPath, prepareWorksetImage } from "./images";
 import { closeWorksetCheckout, reconcileWorksetPayment, startWorksetCheckout } from "./payments";
 
@@ -92,6 +93,18 @@ async function readWorksets(request: Request, db: Db, caller: Caller) {
 
   let query = db.from("edi_worksets").select("*").order("created_at", { ascending: false }).order("id", { ascending: false })
     .range((page - 1) * ROW_LIMIT, page * ROW_LIMIT);
+  if (caller.kind === "admin") {
+    const { data: filters } = z.object({
+      status: z.enum(["received", "editing", "quality_check", "preview_ready", "cancelled"]).optional(),
+      owner: z.uuid().optional(),
+      team: z.union([z.uuid(), z.literal("unassigned")]).optional(),
+    }).safeParse(Object.fromEntries(url.searchParams));
+    if (!filters) throw new WorksetError(400, "Invalid workset filters.");
+    if (filters.status) query = query.eq("status", filters.status);
+    if (filters.owner) query = query.eq("owner_id", filters.owner);
+    if (filters.team === "unassigned") query = query.is("team_id", null);
+    else if (filters.team) query = query.eq("team_id", filters.team);
+  }
   if (caller.kind === "photographer") query = query.eq("owner_id", caller.userId);
   if (caller.kind === "editor") {
     if (!caller.teamId) throw new WorksetError(403, "No studio is assigned to this account.");
@@ -187,30 +200,23 @@ async function handleBilling(db: Db, caller: Caller, body: unknown) {
   const parsed = WorksetBillingAction.safeParse(body);
   if (!parsed.success) throw new WorksetError(400, "Enter valid invoice details.");
   const action = parsed.data;
-  if (action.action === "enable_invoice") {
-    const { data, error } = await db.from("edi_partner_clients").select("partner_team_id")
-      .eq("auth_user_id", action.ownerId).maybeSingle();
-    if (error) throw error;
-    assertAllowed(data?.partner_team_id, "Only a matched photographer can be approved for invoices.");
-    const result = await db.from("edi_workset_billing").upsert({ owner_id: action.ownerId, mode: "invoice", terms_days: action.termsDays });
-    if (result.error) throw result.error;
-    return Response.json({ ok: true });
-  }
-
+  const { data, error } = await db.rpc("edi_staff_billing", {
+    p_action: action.action,
+    p_actor: caller.userId || null,
+    p_owner: "ownerId" in action ? action.ownerId : null,
+    p_terms: action.action === "enable_invoice" ? action.termsDays : null,
+    p_worksets: action.action === "issue_invoice" ? action.ids : null,
+    p_invoice: action.action === "settle_invoice" ? action.invoiceId : null,
+  });
+  if (error?.code === "P0001") throw new WorksetError(409, error.message);
+  if (error) throw error;
   if (action.action === "issue_invoice") {
-    const { data, error } = await db.rpc("edi_issue_workset_invoice", { p_owner: action.ownerId, p_ids: action.ids });
-    if (error) {
-      if (error.code === "P0001") throw new WorksetError(409, "Only ready, unbilled worksets from the same approved photographer can be invoiced.");
-      throw error;
-    }
-    if (typeof data === "string") await notifyInvoice(db, data, "Your Editheraphy workset invoice is ready", "invoice");
+    await notifyInvoice(db, data, "Your Editheraphy workset invoice is ready", "invoice");
     return Response.json({ invoiceId: data });
   }
-
-  const { data, error } = await db.rpc("edi_settle_workset_invoice", { p_invoice: action.invoiceId });
-  if (error) throw error;
-  assertAllowed(data, "Invoice is missing or already settled.");
-  await notifyInvoice(db, action.invoiceId, "Editheraphy recorded your invoice payment", "invoice-paid");
+  if (action.action === "settle_invoice") {
+    await notifyInvoice(db, data, "Editheraphy recorded your invoice payment", "invoice-paid");
+  }
   return Response.json({ ok: true });
 }
 
@@ -272,19 +278,11 @@ async function actOnWorkset(db: Db, caller: Caller, id: string, body: unknown) {
       await notifyWorkset(db, changed, "operator", "Workset ready for quality check", "qc");
       return Response.json(publicWorkset(changed, caller));
     }
-    case "publish": {
-      assertAllowed(admin && row.status === "quality_check" && row.assets.length, "Publish after quality check.");
-      const changed = await commit({ status: "preview_ready" }, row.billing_mode === "invoice" ? "Ready to download" : "Preview ready");
-      await notifyWorkset(db, changed, "photographer", row.billing_mode === "invoice" ? "Your finished edits are ready" : "Your Editheraphy preview is ready", "preview");
-      return Response.json(publicWorkset(changed, caller));
-    }
+    case "publish":
     case "return_qc": {
-      assertAllowed(admin && row.status === "quality_check", "Only the operator can return a workset from quality check.");
-      const changed = await commit({
-        status: "editing", assets: [], revision: row.revision + 1,
-        asset_versions: [...row.asset_versions, { revision: row.revision, published: false, assets: row.assets }],
-      }, "Returned from quality check", redactContactDetails(action.text).text);
-      await notifyWorkset(db, changed, "studio", "Editheraphy quality check requested changes", "qc-return");
+      if (!admin) throw new WorksetError(403, "Operator access required.");
+      const changed = await decideWorkset(db, { role: "admin", userId: caller.userId || null },
+        row.id, row.version, action.action === "return_qc" ? action.text : null);
       return Response.json(publicWorkset(changed, caller));
     }
     case "revise": {

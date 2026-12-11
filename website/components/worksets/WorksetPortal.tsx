@@ -427,8 +427,8 @@ function InvoicePanel({ queue, endpoint, admin, onChange }: { queue: Queue; endp
 }
 
 export function WorksetPortal({
-  role, id, paymentReturn, newWorkset,
-}: { role: WorksetActor; id?: string; paymentReturn?: boolean; newWorkset?: boolean }) {
+  role, id, paymentReturn, newWorkset, filterQuery = "",
+}: { role: WorksetActor; id?: string; paymentReturn?: boolean; newWorkset?: boolean; filterQuery?: string }) {
   const router = useRouter();
   const admin = role === "admin";
   const endpoint = admin ? "/api/admin/worksets" : "/api/worksets";
@@ -448,7 +448,7 @@ export function WorksetPortal({
     async function load() {
       setError("");
       setDetailError("");
-      const data = await readResponse(await fetch(`${endpoint}?page=${page}`, options));
+      const data = await readResponse(await fetch(`${endpoint}?page=${page}&${filterQuery}`, options));
       if (controller.signal.aborted) return;
       setQueue(data);
       if (!id) {
@@ -464,7 +464,7 @@ export function WorksetPortal({
     }
     load().catch((err) => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : "Could not load worksets."); });
     return () => controller.abort();
-  }, [endpoint, id, page, refresh, paymentReturn]);
+  }, [endpoint, id, page, refresh, paymentReturn, filterQuery]);
 
   return (
     <div className="mx-auto max-w-5xl space-y-5">
@@ -496,7 +496,7 @@ export function WorksetPortal({
                 const latestMessage = workset.activity.findLast((entry) => entry.event === "Message");
                 return (
                   <li key={workset.id}>
-                    <Link href={`${href}?id=${workset.id}`} className="flex flex-wrap items-start justify-between gap-2 rounded-lg px-2 py-3 text-sm hover:bg-ep-surface">
+                    <Link href={`${href}?id=${workset.id}&${filterQuery}`} className="flex flex-wrap items-start justify-between gap-2 rounded-lg px-2 py-3 text-sm hover:bg-ep-surface">
                       <span className="min-w-0">
                         <strong className="break-words text-ep-navy">{workset.title}</strong>
                         {workset.ownerEmail && <span className="ml-2 text-ep-muted">{workset.ownerEmail}</span>}

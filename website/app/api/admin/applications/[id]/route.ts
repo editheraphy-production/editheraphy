@@ -1,3 +1,4 @@
+import { getAdminActor } from "@/lib/admin-session";
 import { createHash } from "node:crypto";
 import { sendEmail, FROM_EMAIL } from "@/lib/resend";
 import { NextResponse } from "next/server";
@@ -28,6 +29,8 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const actor = await getAdminActor();
+  if (!actor) return NextResponse.json({ error: "Staff access required." }, { status: 403 });
   const { id } = await params;
   if (!z.string().uuid().safeParse(id).success) {
     return NextResponse.json({ error: "Application not found" }, { status: 404 });
@@ -128,33 +131,16 @@ export async function POST(
     );
   }
 
-  if (action === "reject") {
-    const { data, error } = await db
-      .from("edi_partner_applications")
-      .update({
-        status: "rejected",
-        reviewed_at: new Date().toISOString(),
-        review_note: note ?? null,
-      })
-      .eq("id", id)
-      .eq("status", "pending")
-      .select("id")
-      .maybeSingle();
-
-    if (!data && !error) return NextResponse.json({ error: "Application is no longer pending." }, { status: 409 });
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
-    }
-    return NextResponse.json({ ok: true, status: "rejected" });
-  }
-
   const username = `${slugify(application.team_name)}-${id.slice(0, 8)}`;
-  const { data: approval, error } = await db.rpc("edi_approve_editor_application", {
-    p_application_id: id,
-    p_team_id: partnerTeamId ?? null,
+  const { data: approval, error } = await db.rpc("edi_staff_review_application", {
+    p_id: id,
+    p_approve: action === "approve",
+    p_team: partnerTeamId ?? null,
     p_slug: username,
     p_note: note ?? null,
-  }).single<{ team_id: string; username: string }>();
+    p_actor: actor.userId,
+    p_role: actor.role,
+  }).single<{ team_id: string | null; username: string | null }>();
 
   if (error || !approval) {
     console.error("[applications/approve] could not approve", error?.code);
@@ -164,6 +150,7 @@ export async function POST(
     }, { status: conflict ? 409 : 500 });
   }
 
-  const invitationSent = await invite(approval.username);
+  if (action === "reject") return NextResponse.json({ ok: true, status: "rejected" });
+  const invitationSent = approval.username ? await invite(approval.username) : false;
   return NextResponse.json({ ok: true, status: "approved", partnerTeamId: approval.team_id, invitationSent });
 }
