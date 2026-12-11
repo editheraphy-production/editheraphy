@@ -117,11 +117,7 @@ export default async function AdminApplicationsPage({
           <p className="mb-3 text-sm text-gray-600">
             {count} {count === 1 ? "application" : "applications"}
           </p>
-          {rows.length ? <ApplicationReviewList applications={decorated} /> : (
-            <p className="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-600">
-              {status.value === "pending" && page === 1 ? "No applications awaiting review." : "No applications on this page."}
-            </p>
-          )}
+          <ApplicationReviewList applications={decorated} />
           {(page > 1 || start + pageSize < count) && (
             <nav aria-label="Application pages" className="mt-5 flex gap-4 text-sm font-semibold text-blue-700">
               {page > 1 && <Link href={queueHref(status.value, page - 1)}>Previous page</Link>}
