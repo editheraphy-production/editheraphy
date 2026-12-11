@@ -21,12 +21,12 @@ const headings: Record<Mode, string> = {
   invite: "Set up your studio password",
 };
 
-export function EmailAccountForm({ mode }: { mode: Mode }) {
+export function EmailAccountForm({ mode, staff = false }: { mode: Mode; staff?: boolean }) {
   const emailInput = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
-  const [enteringCode, setEnteringCode] = useState(mode === "invite");
+  const [enteringCode, setEnteringCode] = useState(staff || mode === "invite");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -119,7 +119,7 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
       });
       if (error) {
         setError(mode === "invite"
-          ? "That setup code is invalid or expired. Ask your reviewer to resend your invitation."
+          ? "That setup code is invalid or expired. Ask the person who invited you to send a new code."
           : "That code is invalid or expired. Check it or request a new one.");
         return;
       }
@@ -140,11 +140,11 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
       }
       if (updateError) {
         setError(mode === "invite"
-          ? "Your password was not changed. Ask your reviewer to resend your invitation."
+          ? "Your password was not changed. Ask the person who invited you to send a new code."
           : "Your password was not changed. Request a new code and choose a different password.");
         return;
       }
-      window.location.replace("/signin?reset=success");
+      window.location.replace(staff ? "/admin/login" : "/signin?reset=success");
     });
   }
 
@@ -159,7 +159,7 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
   return (
     <div className="w-full max-w-sm rounded-2xl border border-ep-border bg-white p-8 shadow-sm">
       <h2 className="text-2xl font-bold text-ep-navy">
-        {mode === "signup" && enteringCode ? headings.verify : headings[mode]}
+        {staff ? "Set up your staff password" : mode === "signup" && enteringCode ? headings.verify : headings[mode]}
       </h2>
       <form className="mt-5 space-y-4" onSubmit={submit}>
         <div>
@@ -177,7 +177,7 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
         {enteringCode && (
           <div>
             <label htmlFor="account-code" className={labelClass}>
-              {recovery ? "Reset code" : "Verification code"}
+              {staff || mode === "invite" ? "Setup code" : recovery ? "Reset code" : "Verification code"}
             </label>
             <input id="account-code" className={inputClass} inputMode="numeric"
               autoComplete="one-time-code" required pattern="[0-9]{6,10}"
@@ -210,7 +210,7 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
             : mode === "signup" ? "Create account" : "Send code"}
         </button>
 
-        {mode !== "invite" && (enteringCode ? (
+        {!staff && mode !== "invite" && (enteringCode ? (
           <div className="flex flex-wrap justify-between gap-2 text-sm">
             <button type="button" className={linkClass} disabled={busy} onClick={() => {
               if (emailInput.current?.reportValidity()) void run(sendCode);
@@ -229,7 +229,7 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
       </form>
 
       <p className="mt-6 text-center text-sm">
-        <Link href={recovery ? "/signin" : "/signin?next=/join/photographer"} className={linkClass}>
+        <Link href={staff ? "/admin/login" : recovery ? "/signin" : "/signin?next=/join/photographer"} className={linkClass}>
           {!recovery && enteringCode ? "Already verified? Sign in" : "Back to sign in"}
         </Link>
       </p>

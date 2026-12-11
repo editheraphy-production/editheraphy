@@ -38,3 +38,22 @@ and tests for both cross-studio and cross-photographer access.
 
 Use synthetic records in Preview to exercise login, review, rework, and
 settlement before a manual production release.
+
+## Release checklist
+
+- Apply the staff and audit migration before enabling the updated admin pages
+  in an environment. Use a separate Supabase project with synthetic users for
+  functional Preview tests.
+- Bootstrap the first named main admin from the existing admin sign-in. In
+  **Staff access**, invite a new email or grant a role to an existing verified
+  Supabase Auth user ID. After activating the emailed setup code, choose
+  **Individual staff account** at `/admin/login`.
+- Reviewers share the quality queue for studio-assigned worksets. Use
+  **Applications** to manage studio applicants and **Editing review** to
+  check submitted previews and record a decision.
+- Configure `RESEND_API_KEY` and `RESEND_FROM_EMAIL` for invitation delivery.
+  Shared sign-in remains available while its existing environment variables
+  are configured. Audit entries from those sessions show the role and
+  “Shared login.” Named staff decisions record the staff account ID.
+- Check both staff logins, a review returned and resubmitted by a studio, a
+  photographer’s preview and invoice, and a settlement before releasing.

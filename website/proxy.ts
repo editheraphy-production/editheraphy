@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { deriveSessionToken, EDITOR_SESSION_COOKIE, hasEditorSession, safeEqual } from "@/lib/adminAuth";
-import { isAdminGoogleUser, isGoogleAuthMode } from "@/lib/admin-auth";
+import { legacyStaff, namedStaff, reviewerPath, staffDestination } from "@/lib/admin-access";
 
 // Routes that must stay reachable while signed out, or the admin gate would
 // lock out the very endpoints that let someone in.
@@ -45,7 +44,7 @@ async function refreshSession(request: NextRequest) {
   const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
   // Missing env must not throw inside middleware — that would 500 every
   // guarded request instead of showing a login page. Fail closed: no user.
-  if (!url || !anonKey) return { response, user: null };
+  if (!url || !anonKey) return { response, user: null, supabase: null };
 
   const supabase = createServerClient(url, anonKey, {
     cookies: {
@@ -65,29 +64,13 @@ async function refreshSession(request: NextRequest) {
   });
 
   const { data } = await supabase.auth.getUser();
-  return { response, user: data.user };
+  return { response, user: data.user, supabase };
 }
 
 function redirectToSignIn(request: NextRequest, pathname: string) {
   const signIn = new URL("/signin", request.url);
   signIn.searchParams.set("next", pathname);
   return NextResponse.redirect(signIn);
-}
-
-/** Legacy shared-password admin gate. Removed once Google is verified live. */
-function passwordGate(request: NextRequest, isApi: boolean) {
-  const cookie = request.cookies.get("admin_session")?.value;
-  const password = process.env.ADMIN_PASSWORD;
-
-  const valid =
-    password &&
-    cookie !== undefined &&
-    safeEqual(cookie, deriveSessionToken(password));
-
-  if (valid) return null;
-  return isApi
-    ? NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-    : NextResponse.redirect(new URL("/admin/login", request.url));
 }
 
 export async function proxy(request: NextRequest) {
@@ -109,33 +92,21 @@ export async function proxy(request: NextRequest) {
     !LEGACY_LOGIN_PATHS.has(pathname) &&
     SESSION_REQUIRED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 
-  if ((isAdminUi || isAdminApi) &&
-      hasEditorSession(request.cookies.get(EDITOR_SESSION_COOKIE)?.value)) {
-    const canReview = pathname === "/admin/applications" ||
-      /^\/api\/admin\/applications\/[^/]+$/.test(pathname);
-    if (canReview || pathname === "/api/admin/logout") {
-      return NextResponse.next({ request });
-    }
-    return isAdminApi
-      ? NextResponse.json({ error: "Forbidden" }, { status: 403 })
-      : NextResponse.redirect(new URL("/admin/applications", request.url));
-  }
-
-  // Legacy admin: no Supabase session involved at all.
-  if ((isAdminUi || isAdminApi) && !isGoogleAuthMode()) {
-    return passwordGate(request, isAdminApi) ?? NextResponse.next({ request });
-  }
-
-  // Everything left here is cookie-session territory.
-  const { response, user } = await refreshSession(request);
-
   if (isAdminUi || isAdminApi) {
-    if (isAdminGoogleUser(user)) return response;
-    return isAdminApi
-      ? NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-      : NextResponse.redirect(new URL("/admin/login", request.url));
+    const legacy = legacyStaff((name) => request.cookies.get(name)?.value);
+    const session = legacy ? null : await refreshSession(request);
+    const response = session?.response ?? NextResponse.next({ request });
+    const actor = legacy ?? (session?.supabase ? await namedStaff(session.supabase, session.user) : null);
+    if (actor?.role === "admin" || (actor?.role === "reviewer" && reviewerPath(pathname))) return response;
+
+    const denied = isAdminApi
+      ? NextResponse.json({ error: actor ? "Forbidden" : "Unauthorized" }, { status: actor ? 403 : 401 })
+      : NextResponse.redirect(new URL(actor ? staffDestination(actor.role) : "/admin/login", request.url));
+    for (const cookie of response.cookies.getAll()) denied.cookies.set(cookie);
+    return denied;
   }
 
+  const { response, user } = await refreshSession(request);
   if (needsSession && !user) return redirectToSignIn(request, pathname);
 
   return response;

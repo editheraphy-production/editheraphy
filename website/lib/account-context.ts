@@ -1,9 +1,10 @@
 import type { User } from "@supabase/supabase-js";
 import { createServiceClient } from "@/lib/supabase-server";
-import { isAdminGoogleUser } from "@/lib/admin-auth";
+import { isAdminGoogleUser, isGoogleAuthMode } from "@/lib/admin-auth";
 
 export type AccountRole =
   | "admin"
+  | "reviewer"
   | "editor"
   | "editor_pending"
   | "photographer"
@@ -20,6 +21,7 @@ export type AccountContext = {
 
 const LANDING: Record<AccountRole, string> = {
   admin: "/admin",
+  reviewer: "/admin/applications",
   editor: "/partners/dashboard",
   editor_pending: "/join/pending",
   photographer: "/client-portal",
@@ -56,7 +58,7 @@ export async function resolveAccountContext(
 
   // 1 — the operator. Requires a verified Google identity, never just an
   // email string; see isAdminGoogleUser.
-  if (isAdminGoogleUser(user)) return context("admin");
+  if (isGoogleAuthMode() && isAdminGoogleUser(user)) return context("admin");
 
   // A misconfigured deploy should read as "we don't know you", not a 500.
   let db;
@@ -64,6 +66,11 @@ export async function resolveAccountContext(
     db = createServiceClient();
   } catch {
     return context("unknown");
+  }
+
+  if (user.email_confirmed_at) {
+    const { data: staff } = await db.from("edi_staff_accounts").select("role").eq("user_id", user.id).maybeSingle();
+    if (staff?.role === "admin" || staff?.role === "reviewer") return context(staff.role);
   }
 
   // 2 — a provisioned editor on a partner team.
