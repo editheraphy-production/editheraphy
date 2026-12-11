@@ -1,3 +1,4 @@
+import { BUSINESS_EMAIL } from "@/lib/business-contact";
 import { MarketingPage } from "@/components/layout/MarketingPage";
 
 export const metadata = {
@@ -45,13 +46,13 @@ export default function PrivacyPage() {
         <p>
           You may request access to or deletion of your personal data by
           contacting us. For India DPDP and GDPR-related inquiries, email{" "}
-          <a href="mailto:hello@editheraphy.com">hello@editheraphy.com</a>.
+          <a href={`mailto:${BUSINESS_EMAIL}`}>{BUSINESS_EMAIL}</a>.
         </p>
 
         <h2>Contact</h2>
         <p>
           TheBrainCord operates Editheraphy. Questions about this policy:{" "}
-          <a href="mailto:hello@editheraphy.com">hello@editheraphy.com</a>.
+          <a href={`mailto:${BUSINESS_EMAIL}`}>{BUSINESS_EMAIL}</a>.
         </p>
       </div>
     </MarketingPage>

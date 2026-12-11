@@ -4,6 +4,8 @@ import { MarketingPage } from "@/components/layout/MarketingPage";
 import { PartnerTeamCard } from "@/components/partners/PartnerTeamCard";
 import { StudioPortfolioLink } from "@/components/portfolio/StudioPortfolioLink";
 import { BeforeAfterSlider } from "@/components/ui/BeforeAfterSlider";
+import { publicStudios } from "@/lib/public-studios";
+import { PublishedStudioCard } from "@/components/partners/PublishedStudioCard";
 import { PARTNER_TEAMS } from "@/lib/partners";
 import { getStudioPortfolio } from "@/lib/studio-portfolios";
 import { createServiceClient } from "@/lib/supabase-server";
@@ -11,7 +13,6 @@ import { createServiceClient } from "@/lib/supabase-server";
 type PageProps = { params: Promise<{ slug: string }> };
 
 export const revalidate = 3600;
-export const dynamicParams = false;
 
 export function generateStaticParams() {
   return PARTNER_TEAMS.map(({ slug }) => ({ slug }));
@@ -20,10 +21,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const team = PARTNER_TEAMS.find((studio) => studio.slug === slug);
-  if (!team) notFound();
+  const name = team?.name ?? (await publicStudios(slug))[0]?.display_name;
+  if (!name) notFound();
   return {
-    title: `${team.name} | Editing Teams`,
-    description: `Explore ${team.name}’s real estate editing specialties and request a sample.`,
+    title: `${name} | Editing Teams`,
+    description: `Explore ${name}’s real estate editing specialties and request a sample.`,
   };
 }
 
@@ -47,7 +49,13 @@ async function loadPreview(id: string | undefined) {
 export default async function StudioPage({ params }: PageProps) {
   const { slug } = await params;
   const team = PARTNER_TEAMS.find((studio) => studio.slug === slug);
-  if (!team) notFound();
+  if (!team) {
+    const published = (await publicStudios(slug))[0];
+    if (!published) notFound();
+    return <MarketingPage title={published.display_name} backHref="/editors" backLabel="All editing teams">
+      <PublishedStudioCard team={published} detail />
+    </MarketingPage>;
+  }
 
   const { folder, previewItemId } = getStudioPortfolio(team.slug);
   const preview = await loadPreview(previewItemId);

@@ -99,7 +99,7 @@ export async function POST(req: Request) {
 
   let requestedTeam: { id: string; display_name: string } | null = null;
   if (input.team !== "match") {
-    const { data, error } = await sampleStudios(db).eq("slug", input.team).maybeSingle();
+    const { data, error } = await sampleStudios(db, true).eq("slug", input.team).maybeSingle();
     if (error) {
       console.error("[samples/request] studio lookup failed:", error.code);
       return NextResponse.json({ error: "Could not check studio availability. Please try again." }, { status: 503 });

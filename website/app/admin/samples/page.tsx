@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { getAdminActor } from "@/lib/admin-session";
+import { QuickAssignSample } from "@/components/admin/QuickAssignSample";
 import { createServiceClient } from "@/lib/supabase-server";
 import {
   SAMPLE_STATUS_LABELS,
@@ -33,19 +36,19 @@ const STATUS_TONE: Record<SampleStatus, string> = {
   cancelled: "bg-gray-100 text-gray-600",
 };
 
-export default async function AdminSamplesPage() {
+export default async function AdminSamplesPage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
+  if ((await getAdminActor())?.role !== "admin") notFound();
+  const assigned = (await searchParams).tab === "assigned";
   let rows: SampleRequestRow[] = [];
   let teams = new Map<string, string>();
   let loadError: string | null = null;
 
   try {
     const db = createServiceClient();
+    let query = db.from("edi_sample_requests").select("*");
+    if (assigned) query = query.in("status", ["requested", "assigned"]);
     const [samplesRes, teamsRes] = await Promise.all([
-      db
-        .from("edi_sample_requests")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(200),
+      query.order("created_at", { ascending: false }).limit(200),
       db.from("edi_partner_teams").select("id, display_name"),
     ]);
     if (samplesRes.error) throw new Error(samplesRes.error.message);
@@ -77,6 +80,12 @@ export default async function AdminSamplesPage() {
           ? `${needsAction} need your action (assign or QC).`
           : "Nothing waiting on you."}
       </p>
+
+      <nav aria-label="Sample requests" className="mt-5 flex gap-4 text-sm font-semibold text-blue-700">
+        <Link href="/admin/samples" aria-current={!assigned ? "page" : undefined}>All samples</Link>
+        <Link href="/admin/samples?tab=assigned" aria-current={assigned ? "page" : undefined}>Assigned</Link>
+      </nav>
+      {assigned && <p className="mt-2 text-sm text-gray-600">Quick assign sends a waiting sample to an Available studio. It prefers the requested studio when possible.</p>}
 
       {loadError ? (
         <p className="mt-8 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
@@ -134,6 +143,7 @@ export default async function AdminSamplesPage() {
                     {r.assigned_team_id
                       ? (teams.get(r.assigned_team_id) ?? "—")
                       : "—"}
+                    {assigned && r.status === "requested" && !r.assigned_team_id && <QuickAssignSample id={r.id} />}
                   </td>
                   <td className="px-4 py-3">
                     <span

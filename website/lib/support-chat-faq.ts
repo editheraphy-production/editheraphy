@@ -1,6 +1,6 @@
 export const EDITHERAPHY_SUPPORT_FAQ = `# Editheraphy Productions — Support FAQ
 
-**App purpose:** Editheraphy is a **managed real estate photo and video editing** studio for US photographers and brokerages. Edit helps you understand how listing images should be edited, how our service saves time and money, and why teams trust us for continuous, repeat shoots.
+**App purpose:** Editheraphy is a **managed real estate photo editing** studio for US photographers and brokerages. Edit helps you understand how listing images should be edited, how our service saves time and money, and why teams trust us for continuous, repeat shoots.
 
 ## How listing images should be edited
 
@@ -8,7 +8,10 @@ export const EDITHERAPHY_SUPPORT_FAQ = `# Editheraphy Productions — Support FA
 A: Aim for **bright, true-to-life interiors**, straight vertical lines, balanced windows (HDR or bracket blending), clean skies, and clutter-free rooms. Avoid over-saturation or fake-looking twilight. We deliver MLS-ready sizes per your workflow — you remain responsible for local disclosure rules.
 
 **Q: What services do you offer?**
-A: HDR blending, sky replacement, lawn greening, twilight conversion, virtual staging, object removal, floor plans, and video editing — all tuned for **listing marketing**, not artistic portfolios.
+A: HDR blending, sky replacement, lawn greening, twilight conversion, virtual staging, object removal, and floor plans — all tuned for **listing marketing**, not artistic portfolios.
+
+**Q: Do you edit real estate video?**
+A: The video editing team is in training. The service is not yet available.
 
 **Q: When should I use sky replacement vs HDR only?**
 A: **HDR/blending** when the sky is usable. **Sky replacement** for blown-out or grey skies that hurt curb appeal. Our editors match lighting direction so replacements look natural.

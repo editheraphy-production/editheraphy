@@ -1,3 +1,4 @@
+import { BUSINESS_EMAIL } from "@/lib/business-contact";
 import "server-only";
 import { sendEmail, FROM_EMAIL } from "@/lib/resend";
 import { SITE_URL } from "@/lib/site-url";
@@ -20,7 +21,7 @@ import {
 const TBC_DATA_COLLECTION_EMAIL = "ranaik@thebraincord.in";
 
 function operatorEmail(): string {
-  return process.env.LEAD_NOTIFY_EMAIL ?? "thebraincordservices@gmail.com";
+  return process.env.LEAD_NOTIFY_EMAIL ?? BUSINESS_EMAIL;
 }
 
 function enabled(): boolean {

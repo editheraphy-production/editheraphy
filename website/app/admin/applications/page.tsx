@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getAdminActor } from "@/lib/admin-session";
 import { createServiceClient } from "@/lib/supabase-server";
+import { StudioAvailability } from "@/components/admin/StudioAvailability";
+import type { StudioAvailability as Availability } from "@/lib/studio-availability";
 import { ApplicationReviewList } from "@/components/admin/ApplicationReviewList";
 import { TEAM_SIZE_LABELS, EXPERIENCE_LABELS } from "@/lib/validations/partner";
 
@@ -41,6 +45,7 @@ export default async function AdminApplicationsPage({
 }: {
   searchParams: Promise<{ status?: string; page?: string }>;
 }) {
+  if (!(await getAdminActor())) redirect("/admin/login");
   const params = await searchParams;
   const status = statuses.find(({ value }) => value === params.status) ?? statuses[0];
   const requestedPage = Number(params.page);
@@ -49,6 +54,7 @@ export default async function AdminApplicationsPage({
     ? requestedPage : 1;
   const start = (page - 1) * pageSize;
   let rows: ApplicationRow[] = [];
+  let studios: { id: string; display_name: string; availability: Availability }[] = [];
   let count = 0;
   let loadError = false;
 
@@ -58,11 +64,12 @@ export default async function AdminApplicationsPage({
       .from("edi_partner_applications")
       .select("id, created_at, team_name, contact_name, email, phone, portfolio_link, team_size, experience_years, message, status, reviewed_at, review_note, edi_partner_teams(display_name, bio)", { count: "exact" });
     if (status.value !== "all") query = query.eq("status", status.value);
-    const result = await query
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false })
-      .range(start, start + pageSize - 1)
-      .overrideTypes<ApplicationRow[], { merge: false }>();
+    const [result, teamResult] = await Promise.all([
+      query.order("created_at", { ascending: false }).order("id", { ascending: false })
+        .range(start, start + pageSize - 1).overrideTypes<ApplicationRow[], { merge: false }>(),
+      db.from("edi_partner_teams").select("id, display_name, availability").eq("status", "active").order("display_name"),
+    ]);
+    studios = teamResult.data ?? [];
     if (result.error) throw result.error;
     rows = result.data;
     count = result.count ?? 0;
@@ -83,6 +90,8 @@ export default async function AdminApplicationsPage({
       <p className="mt-1 text-sm text-gray-600">
         Review submissions from solo editors and studios, open their portfolios, and email feedback.
       </p>
+
+      <StudioAvailability studios={studios} />
 
       <nav aria-label="Filter applications" className="mt-6 flex flex-wrap gap-2">
         {statuses.map((tab) => (
@@ -108,11 +117,7 @@ export default async function AdminApplicationsPage({
           <p className="mb-3 text-sm text-gray-600">
             {count} {count === 1 ? "application" : "applications"}
           </p>
-          {rows.length ? <ApplicationReviewList applications={decorated} /> : (
-            <p className="rounded-xl border border-gray-200 bg-white p-6 text-sm text-gray-600">
-              {status.value === "pending" && page === 1 ? "No applications awaiting review." : "No applications on this page."}
-            </p>
-          )}
+          <ApplicationReviewList applications={decorated} />
           {(page > 1 || start + pageSize < count) && (
             <nav aria-label="Application pages" className="mt-5 flex gap-4 text-sm font-semibold text-blue-700">
               {page > 1 && <Link href={queueHref(status.value, page - 1)}>Previous page</Link>}

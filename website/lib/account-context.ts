@@ -87,11 +87,16 @@ export async function resolveAccountContext(
   // confirmed address on the application.
   const email = user.email?.trim().toLowerCase();
   if (email && user.email_confirmed_at) {
+    const { data: pendingSetup } = await db.from("edi_partner_accounts").select("id")
+      .eq("email", email).is("auth_user_id", null).not("setup_passcode_hash", "is", null).maybeSingle();
+    if (pendingSetup) return context("editor_pending", { redirectTo: "/activate-studio" });
+
     const { data: approved } = await db
       .from("edi_partner_accounts")
       .update({ auth_user_id: user.id })
       .eq("email", email)
       .is("auth_user_id", null)
+      .is("setup_passcode_hash", null)
       .select("partner_team_id")
       .maybeSingle();
     if (approved) return context("editor", { partnerTeamId: approved.partner_team_id });
