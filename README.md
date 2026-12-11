@@ -6,7 +6,7 @@ This repository organizes the Editheraphy Production website and the versioned m
 
 | Area | What belongs here |
 | --- | --- |
-| [Website](website/) | Website source, assets, and app-specific tests. The source export is pending. |
+| [Website](website/) | Website source, assets, and app-specific tests. The export has been reviewed. See the [migration plan](website/MIGRATION.md). |
 | [Editing teams](operations/editing-teams/) | Assignment, editing, review, and delivery procedures and templates. |
 | [Customers](operations/customers/) | Intake, handoff, revision, and support procedures and templates. |
 | [Sales](operations/sales/) | Lead qualification, proposal, and follow-up playbooks and templates. |
