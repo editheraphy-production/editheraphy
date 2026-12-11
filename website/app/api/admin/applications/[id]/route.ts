@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { sendEmail, FROM_EMAIL } from "@/lib/resend";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { createServiceClient } from "@/lib/supabase-server";
@@ -14,7 +16,7 @@ import { createServiceClient } from "@/lib/supabase-server";
 // from the applicant in the moment.
 
 const ReviewSchema = z.object({
-  action: z.enum(["approve", "reject"]),
+  action: z.enum(["approve", "reject", "reply"]),
   note: z.string().trim().max(1000).optional(),
   // Attach to an existing team instead of creating one.
   partnerTeamId: z.string().uuid().optional(),
@@ -35,6 +37,9 @@ export async function POST(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+  if (!z.string().uuid().safeParse(id).success) {
+    return NextResponse.json({ error: "Application not found" }, { status: 404 });
+  }
 
   let body: unknown;
   try {
@@ -66,6 +71,29 @@ export async function POST(
   if (!application) {
     return NextResponse.json({ error: "Application not found" }, { status: 404 });
   }
+  if (action === "reply") {
+    if (!note) {
+      return NextResponse.json({ error: "Enter a message before sending." }, { status: 400 });
+    }
+    if (!process.env.RESEND_API_KEY) {
+      return NextResponse.json({ error: "Applicant email is unavailable." }, { status: 503 });
+    }
+    const messageHash = createHash("sha256").update(note).digest("hex");
+    try {
+      await sendEmail({
+        from: FROM_EMAIL,
+        to: application.email,
+        replyTo: process.env.LEAD_NOTIFY_EMAIL ?? FROM_EMAIL,
+        subject: "Your Editheraphy editor application",
+        text: note,
+      }, { idempotencyKey: `editor-application-${id}-${messageHash}` });
+    } catch (error) {
+      console.error("[applications/reply] send failed", error);
+      return NextResponse.json({ error: "Could not send the email. Try again." }, { status: 502 });
+    }
+    return NextResponse.json({ ok: true });
+  }
+
   if (application.status !== "pending") {
     return NextResponse.json(
       { error: `This application is already ${application.status}.` },

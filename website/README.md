@@ -15,3 +15,18 @@ The Editheraphy Next.js application lives here. See the [migration plan](MIGRATI
 Configure an Editheraphy Supabase project, storage, auth, and payment and email settings for each environment before exercising those flows. The source export did not contain the database migration history. Contact, partner application, and sample requests use the existing app email and database paths without duplicating leads to a shared CRM. Configure Resend and `LEAD_NOTIFY_EMAIL` before accepting submissions.
 
 For optional AI support chat, set `SUPPORT_CHAT_BASE_URL` to an HTTPS OpenAI-compatible API base, plus `SUPPORT_CHAT_API_KEY` and `SUPPORT_CHAT_MODEL`. Without those values, the widget offers a studio callback. Preview uses separate service credentials and test recipients. Existing password-gated admin sessions may require sign-in again after deployment because the session token implementation changed.
+
+## Editor application review
+
+Applicants can apply from `/editors#join`. Set a unique, randomly generated
+`EDITOR_ADMIN_PASSWORD` of at least 16 characters in the server environment.
+The `editor` username opens `/admin/applications` and only grants application
+review access. The `admin` username uses `ADMIN_PASSWORD` in password mode.
+Google operator sign-in remains available in Google mode.
+
+The review queue can approve an editor account, reject an application, or email
+feedback to the registered applicant. Approve and Reject record a decision
+and optional internal note. Use Send feedback to contact the applicant about
+a decision or ask for more information. Configure Resend and a monitored
+`LEAD_NOTIFY_EMAIL` for replies. Editing-team members sign in through
+`/signin` after approval using their approved Google email.

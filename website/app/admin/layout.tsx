@@ -1,33 +1,44 @@
 import Link from "next/link";
+import { cookies } from "next/headers";
+import { EDITOR_SESSION_COOKIE, hasEditorSession } from "@/lib/adminAuth";
 import { LayoutDashboard, LogOut } from "lucide-react";
 
-export default function AdminLayout({
+export default async function AdminLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const editor = hasEditorSession((await cookies()).get(EDITOR_SESSION_COOKIE)?.value);
+
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-navy text-white px-6 h-14 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <LayoutDashboard className="w-5 h-5 text-teal" />
-          <Link href="/admin" className="font-bold text-sm">
-            Editheraphy Admin
+          <Link href={editor ? "/admin/applications" : "/admin"} className="font-bold text-sm">
+            {editor ? "Editor Team Admin" : "Editheraphy Admin"}
           </Link>
         </div>
         <div className="flex items-center gap-4 text-sm">
-          <Link href="/admin" className="text-gray-400 hover:text-white">
-            Orders
+          <Link href="/admin/applications" className="text-gray-400 hover:text-white">
+            Applications
           </Link>
-          <Link href="/admin/samples" className="text-gray-400 hover:text-white">
-            Samples
-          </Link>
-          <Link
-            href="/admin/partners"
-            className="text-gray-400 hover:text-white"
-          >
-            Partner logins
-          </Link>
+          {!editor && (
+            <>
+              <Link href="/admin" className="text-gray-400 hover:text-white">
+                Orders
+              </Link>
+              <Link href="/admin/samples" className="text-gray-400 hover:text-white">
+                Samples
+              </Link>
+              <Link
+                href="/admin/partners"
+                className="text-gray-400 hover:text-white"
+              >
+                Partner logins
+              </Link>
+            </>
+          )}
           <Link href="/" className="text-gray-400 hover:text-white">
             ← Site
           </Link>

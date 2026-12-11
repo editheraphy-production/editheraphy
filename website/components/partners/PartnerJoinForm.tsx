@@ -3,6 +3,12 @@
 import { useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 
+const PORTFOLIO_OPTIONS = {
+  drive: { label: "Google Drive", placeholder: "https://drive.google.com/…" },
+  dropbox: { label: "Dropbox", placeholder: "https://www.dropbox.com/…" },
+  website: { label: "Portfolio website", placeholder: "https://…" },
+} as const;
+
 const TEAM_SIZES = [
   { value: "solo", label: "Solo editor" },
   { value: "2to5", label: "2–5 editors" },
@@ -22,8 +28,9 @@ export function PartnerJoinForm() {
   const [contactName, setContactName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
+  const [portfolioSource, setPortfolioSource] = useState<keyof typeof PORTFOLIO_OPTIONS>("drive");
   const [portfolioLink, setPortfolioLink] = useState("");
-  const [teamSize, setTeamSize] = useState<string>("2to5");
+  const [teamSize, setTeamSize] = useState<string>("solo");
   const [experienceYears, setExperienceYears] = useState<string>("1to3");
   const [message, setMessage] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "sent" | "error">(
@@ -60,9 +67,7 @@ export function PartnerJoinForm() {
       <div className="rounded-xl bg-ep-teal/10 p-6 text-center">
         <p className="font-semibold text-ep-navy">Application received!</p>
         <p className="mt-2 text-sm text-ep-muted">
-          We&apos;ll review your portfolio and reply within 3 business days. The
-          next step is our standard 10-image test set — every team edits the
-          same files so the comparison is fair.
+          We&apos;ll review your portfolio and email you about our decision or any additional work we&apos;d like to see.
         </p>
       </div>
     );
@@ -76,7 +81,7 @@ export function PartnerJoinForm() {
             htmlFor="pj-team"
             className="mb-1 block text-sm font-medium text-ep-navy"
           >
-            Team / studio name <span className="text-ep-coral">*</span>
+            Editor / studio name <span className="text-ep-coral">*</span>
           </label>
           <input
             id="pj-team"
@@ -142,6 +147,16 @@ export function PartnerJoinForm() {
       </div>
 
       <div>
+        <label htmlFor="pj-portfolio-source" className="mb-1 block text-sm font-medium text-ep-navy">
+          Portfolio source
+        </label>
+        <select id="pj-portfolio-source" value={portfolioSource}
+          onChange={(event) => setPortfolioSource(event.target.value as keyof typeof PORTFOLIO_OPTIONS)}
+          className="mb-3 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm">
+          {Object.entries(PORTFOLIO_OPTIONS).map(([value, option]) => (
+            <option key={value} value={value}>{option.label}</option>
+          ))}
+        </select>
         <label
           htmlFor="pj-portfolio"
           className="mb-1 block text-sm font-medium text-ep-navy"
@@ -154,9 +169,13 @@ export function PartnerJoinForm() {
           type="url"
           value={portfolioLink}
           onChange={(e) => setPortfolioLink(e.target.value)}
-          placeholder="https://drive.google.com/… or your website"
+          placeholder={PORTFOLIO_OPTIONS[portfolioSource].placeholder}
+          aria-describedby="pj-portfolio-help"
           className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ep-teal"
         />
+        <p id="pj-portfolio-help" className="mt-1 text-sm text-ep-muted">
+          Share a view-only link with examples you have permission to share.
+        </p>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">

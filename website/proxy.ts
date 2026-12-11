@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
-import { deriveSessionToken, safeEqual } from "@/lib/adminAuth";
+import { deriveSessionToken, EDITOR_SESSION_COOKIE, hasEditorSession, safeEqual } from "@/lib/adminAuth";
 import { isAdminGoogleUser, isGoogleAuthMode } from "@/lib/admin-auth";
 
 // Routes that must stay reachable while signed out, or the admin gate would
@@ -80,7 +80,7 @@ function passwordGate(request: NextRequest, isApi: boolean) {
   const password = process.env.ADMIN_PASSWORD;
 
   const valid =
-    password !== undefined &&
+    password &&
     cookie !== undefined &&
     safeEqual(cookie, deriveSessionToken(password));
 
@@ -108,6 +108,18 @@ export async function proxy(request: NextRequest) {
   const needsSession =
     !LEGACY_LOGIN_PATHS.has(pathname) &&
     SESSION_REQUIRED_PREFIXES.some((prefix) => pathname.startsWith(prefix));
+
+  if ((isAdminUi || isAdminApi) &&
+      hasEditorSession(request.cookies.get(EDITOR_SESSION_COOKIE)?.value)) {
+    const canReview = pathname === "/admin/applications" ||
+      /^\/api\/admin\/applications\/[^/]+$/.test(pathname);
+    if (canReview || pathname === "/api/admin/logout") {
+      return NextResponse.next({ request });
+    }
+    return isAdminApi
+      ? NextResponse.json({ error: "Forbidden" }, { status: 403 })
+      : NextResponse.redirect(new URL("/admin/applications", request.url));
+  }
 
   // Legacy admin: no Supabase session involved at all.
   if ((isAdminUi || isAdminApi) && !isGoogleAuthMode()) {

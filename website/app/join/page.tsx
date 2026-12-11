@@ -22,7 +22,7 @@ const PATHS = [
   {
     key: "editor",
     icon: Palette,
-    title: "I run an editing team",
+    title: "I edit real estate photos",
     blurb:
       "Partner studios pick up assigned jobs, deliver files and raise invoices. We review every team before any client work reaches them.",
     cta: "Apply to join",

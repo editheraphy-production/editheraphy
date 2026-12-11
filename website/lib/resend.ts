@@ -15,8 +15,11 @@ export const FROM_EMAIL =
 // Resend v4 resolves with { data: null, error } on API failures (unverified
 // domain, bad key, rate limit) instead of throwing — surface those as thrown
 // errors so every call site's .catch() logging actually fires.
-export async function sendEmail(options: CreateEmailOptions) {
-  const result = await getResend().emails.send(options);
+export async function sendEmail(
+  options: CreateEmailOptions,
+  requestOptions?: Parameters<Resend["emails"]["send"]>[1],
+) {
+  const result = await getResend().emails.send(options, requestOptions);
   if (result.error) {
     throw new Error(
       `Resend send failed (${result.error.name}): ${result.error.message}`,
