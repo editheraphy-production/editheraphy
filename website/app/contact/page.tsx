@@ -1,11 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { MessageCircle, Mail, Clock } from "lucide-react";
+import { ArrowUpRight, Clock, Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
+import {
+  BUSINESS_ADDRESS,
+  BUSINESS_EMAIL,
+  BUSINESS_PHONE,
+  BUSINESS_WHATSAPP_URL,
+  PARENT_COMPANY_URL,
+} from "@/lib/business-contact";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Get in touch with the Editheraphy team via WhatsApp or email.",
+  description: "Contact Editheraphy in Kumta, Karnataka by phone, WhatsApp or email.",
 };
 
 export default function ContactPage() {
@@ -20,7 +27,7 @@ export default function ContactPage() {
       <div className="mx-auto max-w-2xl px-4 py-10 sm:px-6 sm:py-14">
         <div className="space-y-4">
           <a
-            href="https://wa.me/919686289456?text=Hi%2C%20I%27m%20interested%20in%20Editheraphy"
+            href={`${BUSINESS_WHATSAPP_URL}?text=${encodeURIComponent("Hi, I’m interested in Editheraphy")}`}
             target="_blank"
             rel="noopener noreferrer"
             className="ep-proof-card flex cursor-pointer items-center gap-4 p-5 transition-all duration-200 hover:border-ep-teal/40 hover:shadow-md"
@@ -34,13 +41,13 @@ export default function ContactPage() {
             <div>
               <p className="font-semibold text-ep-navy">WhatsApp</p>
               <p className="text-sm text-ep-muted">
-                Fastest response — ideal for quick questions
+                Message the Editheraphy team
               </p>
             </div>
           </a>
 
           <a
-            href="mailto:thebraincordservices@gmail.com"
+            href={`mailto:${BUSINESS_EMAIL}`}
             className="ep-proof-card flex cursor-pointer items-center gap-4 p-5 transition-all duration-200 hover:border-ep-teal/40 hover:shadow-md"
           >
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ep-blue-50">
@@ -49,10 +56,33 @@ export default function ContactPage() {
             <div>
               <p className="font-semibold text-ep-navy">Email</p>
               <p className="text-sm text-ep-muted">
-                thebraincordservices@gmail.com
+                {BUSINESS_EMAIL}
               </p>
             </div>
           </a>
+
+          <a
+            href={`tel:${BUSINESS_PHONE}`}
+            className="ep-proof-card flex items-center gap-4 p-5 transition-all duration-200 hover:border-ep-teal/40 hover:shadow-md"
+          >
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ep-blue-50">
+              <Phone className="h-6 w-6 text-ep-blue" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="font-semibold text-ep-navy">Call us</p>
+              <p className="text-sm text-ep-muted">{BUSINESS_PHONE}</p>
+            </div>
+          </a>
+
+          <div className="ep-proof-card flex items-center gap-4 p-5">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ep-blue-50">
+              <MapPin className="h-6 w-6 text-ep-blue" aria-hidden="true" />
+            </div>
+            <div>
+              <p className="font-semibold text-ep-navy">Business address</p>
+              <address className="text-sm not-italic text-ep-muted">{BUSINESS_ADDRESS}</address>
+            </div>
+          </div>
 
           <div className="ep-proof-card flex items-center gap-4 p-5">
             <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ep-teal/10">
@@ -66,6 +96,21 @@ export default function ContactPage() {
             </div>
           </div>
         </div>
+
+        <section className="ep-proof-card mt-8 border-ep-blue/20 bg-ep-blue-50 p-6 sm:p-8">
+          <h2 className="text-xl font-bold text-ep-navy">Need a website or help with digital marketing?</h2>
+          <p className="mt-2 text-sm leading-relaxed text-ep-muted">
+            Editheraphy is a product of TheBrainCord. Its team builds websites and
+            provides digital marketing support for real estate agents, brokerages,
+            and other businesses.
+          </p>
+          <a
+            href={PARENT_COMPANY_URL}
+            className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-ep-blue underline underline-offset-4"
+          >
+            Explore TheBrainCord’s services <ArrowUpRight size={16} aria-hidden="true" />
+          </a>
+        </section>
 
         <div className="mt-10 text-center">
           <Link

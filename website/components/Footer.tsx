@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { LogoMark } from "@/components/brand/LogoMark";
+import { BUSINESS_ADDRESS, BUSINESS_EMAIL, BUSINESS_PHONE, PARENT_COMPANY_URL } from "@/lib/business-contact";
 
 const serviceLinks = [
   { label: "Try AI Editor", href: "/#try-the-editor" },
@@ -71,7 +72,7 @@ export function Footer() {
               America.
             </p>
             <a
-              href="mailto:thebraincordservices@gmail.com"
+              href={`mailto:${BUSINESS_EMAIL}`}
               style={{
                 fontFamily: "var(--font-body), DM Sans, sans-serif",
                 fontSize: "14px",
@@ -83,8 +84,12 @@ export function Footer() {
               onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.7")}
               onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
             >
-              thebraincordservices@gmail.com
+              {BUSINESS_EMAIL}
             </a>
+            <address className="mt-2 space-y-1 text-sm not-italic text-white/70">
+              <a href={`tel:${BUSINESS_PHONE}`} className="block hover:text-white hover:underline">{BUSINESS_PHONE}</a>
+              <p>{BUSINESS_ADDRESS}</p>
+            </address>
           </div>
 
           <div>
@@ -180,12 +185,10 @@ export function Footer() {
               color: "rgba(255,255,255,0.3)",
             }}
           >
-            © {year} Editheraphy Productions. Built by{" "}
+            © {year} Editheraphy Productions. A product of{" "}
             <a
-              href="https://thebraincord.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ color: "rgba(255,255,255,0.4)" }}
+              href={PARENT_COMPANY_URL}
+              className="text-white/75 underline underline-offset-4 hover:text-white"
             >
               TheBrainCord
             </a>
