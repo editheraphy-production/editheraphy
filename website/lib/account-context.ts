@@ -76,16 +76,10 @@ export async function resolveAccountContext(
     return context("editor", { partnerTeamId: editor.partner_team_id });
   }
 
-  // An approved applicant has an unbound editor row until they sign in
-  // with the verified Google address that the operator approved.
+  // An unbound approved membership can only be claimed with the
+  // confirmed address on the application.
   const email = user.email?.trim().toLowerCase();
-  const verifiedGoogle = user.identities?.some((identity) =>
-    identity.provider === "google" &&
-    identity.identity_data?.email_verified === true &&
-    typeof identity.identity_data.email === "string" &&
-    identity.identity_data.email.toLowerCase() === email,
-  );
-  if (email && user.email_confirmed_at && verifiedGoogle) {
+  if (email && user.email_confirmed_at) {
     const { data: approved } = await db
       .from("edi_partner_accounts")
       .update({ auth_user_id: user.id })

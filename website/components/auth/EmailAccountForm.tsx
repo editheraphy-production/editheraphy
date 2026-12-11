@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { useRef, useState, type FormEvent } from "react";
 import { supabase } from "@/lib/supabase";
+import { SITE_URL } from "@/lib/site-url";
 
-type Mode = "signup" | "verify" | "recovery";
+type Mode = "signup" | "verify" | "recovery" | "invite";
 
 const MIN_PASSWORD_LENGTH = 8;
+const authConfigured = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY);
+const confirmationUrl = () => new URL("/auth/callback?next=/join/photographer", SITE_URL).href;
 const inputClass = "w-full rounded-lg border border-ep-border px-3 py-2.5 text-sm text-ep-navy focus:border-ep-blue focus:outline-none";
 const labelClass = "mb-1 block text-xs font-semibold text-ep-navy";
 const linkClass = "font-semibold text-ep-blue hover:underline";
@@ -15,6 +18,7 @@ const headings: Record<Mode, string> = {
   signup: "Create an account with email",
   verify: "Verify your email",
   recovery: "Reset your password",
+  invite: "Set up your studio password",
 };
 
 export function EmailAccountForm({ mode }: { mode: Mode }) {
@@ -22,19 +26,25 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
-  const [enteringCode, setEnteringCode] = useState(false);
+  const [enteringCode, setEnteringCode] = useState(mode === "invite");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
-  const recovery = mode === "recovery";
+  const recovery = mode === "recovery" || mode === "invite";
 
   async function requestCode() {
     const address = email.trim();
     if (recovery) return supabase.auth.resetPasswordForEmail(address);
-    return supabase.auth.resend({ type: "signup", email: address });
+    return supabase.auth.resend({
+      type: "signup", email: address, options: { emailRedirectTo: confirmationUrl() },
+    });
   }
 
   async function run(action: () => Promise<void>) {
+    if (!authConfigured) {
+      setError("Account services are unavailable in this environment.");
+      return;
+    }
     setBusy(true);
     setError("");
     setMessage("");
@@ -67,13 +77,23 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
     event.preventDefault();
     void run(async () => {
       if (!enteringCode && mode === "signup") {
-        const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
+        const { data, error } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: { emailRedirectTo: confirmationUrl() },
+        });
         if (error) {
-          setError(error.code === "weak_password"
-            ? "Choose a stronger password."
-            : error.status === 429
-              ? "Please wait a minute before trying again."
-              : "We couldn't create this account. If you already registered, sign in or verify your email.");
+          if (error.code === "weak_password") {
+            setError("Choose a stronger password.");
+          } else if (error.status === 429) {
+            setError("Too many signup attempts or verification emails. Wait before trying again.");
+          } else if (error.code === "email_address_invalid") {
+            setError("Enter a valid email address.");
+          } else if (error.code === "email_address_not_authorized" || (error.status ?? 0) >= 500) {
+            setError("We couldn't send your verification email. Try again later or contact Editheraphy support.");
+          } else {
+            setError("We couldn't create your account. Try again, or sign in if you've already registered.");
+          }
           return;
         }
         if (data.session) {
@@ -82,7 +102,7 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
         }
         setPassword("");
         setEnteringCode(true);
-        setMessage("If this address needs verification, check your inbox for a code. Already verified? Sign in instead.");
+        setMessage("If this address needs verification, check your inbox for a code or confirmation link. Already verified? Sign in instead.");
         return;
       }
 
@@ -94,10 +114,12 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
       const { error } = await supabase.auth.verifyOtp({
         email: email.trim(),
         token: code.trim(),
-        type: recovery ? "recovery" : "email",
+        type: mode === "invite" ? "invite" : recovery ? "recovery" : "email",
       });
       if (error) {
-        setError("That code is invalid or expired. Check it or request a new one.");
+        setError(mode === "invite"
+          ? "That setup code is invalid or expired. Ask your reviewer to resend your invitation."
+          : "That code is invalid or expired. Check it or request a new one.");
         return;
       }
       if (!recovery) {
@@ -116,7 +138,9 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
         return;
       }
       if (updateError) {
-        setError("Your password was not changed. Request a new code and choose a different password.");
+        setError(mode === "invite"
+          ? "Your password was not changed. Ask your reviewer to resend your invitation."
+          : "Your password was not changed. Request a new code and choose a different password.");
         return;
       }
       window.location.replace("/signin?reset=success");
@@ -183,7 +207,7 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
             : mode === "signup" ? "Create account" : "Send code"}
         </button>
 
-        {enteringCode ? (
+        {mode !== "invite" && (enteringCode ? (
           <div className="flex flex-wrap justify-between gap-2 text-sm">
             <button type="button" className={linkClass} disabled={busy} onClick={() => {
               if (emailInput.current?.reportValidity()) void run(sendCode);
@@ -198,7 +222,7 @@ export function EmailAccountForm({ mode }: { mode: Mode }) {
           <button type="button" className={linkClass} disabled={busy} onClick={() => setEnteringCode(true)}>
             I already have a code
           </button>
-        )}
+        ))}
       </form>
 
       <p className="mt-6 text-center text-sm">

@@ -35,6 +35,21 @@ export function SignInCard({ googleEnabled, next, initialError, passwordReset }:
     setError("");
 
     try {
+      if (!email.includes("@")) {
+        const response = await fetch("/api/auth/studio-login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username: email, password }),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          setError(result.error);
+          return;
+        }
+        window.location.assign(result.redirectTo);
+        return;
+      }
+
       const { error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
@@ -101,13 +116,13 @@ export function SignInCard({ googleEnabled, next, initialError, passwordReset }:
               htmlFor="email"
               className="mb-1 block text-xs font-semibold text-ep-navy"
             >
-              Email
+              Email or studio username
             </label>
             <input
               id="email"
-              type="email"
+              type="text"
               required
-              autoComplete="email"
+              autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-lg border border-ep-border px-3 py-2.5 text-sm text-ep-navy focus:border-ep-blue focus:outline-none"

@@ -26,6 +26,7 @@ export default async function AdminLayout({
           </Link>
           {!editor && (
             <>
+              <Link href="/admin/photographers" className="text-gray-400 hover:text-white">Photographers</Link>
               <Link href="/admin" className="text-gray-400 hover:text-white">
                 Orders
               </Link>

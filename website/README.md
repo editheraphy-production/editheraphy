@@ -62,27 +62,35 @@ all apps that use those templates.
 
 For Google sign-in, configure the provider and allow
 `<site-origin>/auth/callback` in Supabase before enabling
-`NEXT_PUBLIC_AUTH_GOOGLE_ENABLED`. In staging, use a test inbox to exercise
+`NEXT_PUBLIC_AUTH_GOOGLE_ENABLED`. Allow the signup confirmation callback `<site-origin>/auth/callback?next=/join/photographer` if using a link-based confirmation template. In staging, use a test inbox to exercise
 signup, resend, verification, studio setup, portal access, sign-out and password
 reset. Confirm that an expired or reused code fails, a signed-out visitor is
 redirected from the portal, and another account cannot read the first user's
 data. Test sample matching and the assigned studio's messaging and submission
 flows with the baseline schema.
 
-## Editor application review
+## Photographer and editor admin
 
-Applicants can apply from `/join/editor`, linked as For Editors in the site navigation. Set a unique, randomly generated
-`EDITOR_ADMIN_PASSWORD` of at least 16 characters in the server environment.
-The `editor` username opens `/admin/applications` and only grants application
-review access. The `admin` username uses `ADMIN_PASSWORD` in password mode.
-Google operator sign-in remains available in Google mode.
+Use the full admin account at `/admin/login` and open
+`/admin/photographers` to see completed photographer profiles and studio matches.
+Password mode uses the server-only `ADMIN_PASSWORD`. Google operator mode uses
+`ADMIN_AUTH_MODE=google` and `ADMIN_GOOGLE_EMAIL`, plus a configured Google provider.
 
-The review queue can approve an editor account, reject an application, or email
-feedback to the registered applicant. Approve and Reject record a decision
-and optional internal note. Use Send feedback to contact the applicant about
-a decision or ask for more information. Configure Resend and a monitored
-`LEAD_NOTIFY_EMAIL` for replies. Editing-team members sign in through
-`/signin` after approval using their approved Google email.
+Applicants use `/join/editor`. Set a unique, randomly generated server-only
+`EDITOR_ADMIN_PASSWORD` of at least 16 characters. Select Editor Team Admin
+at `/admin/login` to review applications. Apply the editor application review
+migration before deploying this code. Approval saves the studio and a
+team-derived username atomically, then emails a one-time setup code. The
+applicant chooses a password and can sign in at `/signin` with their studio
+username or email. An approved applicant with an existing account gets a
+password reset code instead. Use the Approved tab to edit the studio name and
+bio or resend its invitation.
+
+Configure server-only `RESEND_API_KEY`, a verified `RESEND_FROM_EMAIL` such as
+`Editheraphy <accounts@mail.editheraphy.thebraincord.com>`, and a monitored
+`LEAD_NOTIFY_EMAIL`. Studio invitations use the Resend API. Photographer
+confirmation and ordinary password reset use Supabase Auth's SMTP and
+templates. Store deployment secrets in Vercel and SMTP settings in Supabase.
 
 ## Public studio portfolios
 
