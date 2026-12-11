@@ -62,7 +62,7 @@ all apps that use those templates.
 
 For Google sign-in, configure the provider and allow
 `<site-origin>/auth/callback` in Supabase before enabling
-`NEXT_PUBLIC_AUTH_GOOGLE_ENABLED`. Allow the signup confirmation callback `<site-origin>/auth/callback?next=/join/photographer` if using a link-based confirmation template. In staging, use a test inbox to exercise
+`NEXT_PUBLIC_AUTH_GOOGLE_ENABLED`. Deploy the Confirm signup HTML in Supabase first so new signup and resend messages contain a numeric code. Supabase email OTPs have a minimum length of six digits. Keep `<site-origin>/auth/callback` allowed for existing confirmation links. In staging, use a test inbox to exercise
 signup, resend, verification, studio setup, portal access, sign-out and password
 reset. Confirm that an expired or reused code fails, a signed-out visitor is
 redirected from the portal, and another account cannot read the first user's

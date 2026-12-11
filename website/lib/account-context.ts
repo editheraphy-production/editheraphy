@@ -145,6 +145,10 @@ export async function resolveAccountContext(
     .maybeSingle();
   if (customer) return context("customer");
 
-  // 6 — authenticated but unknown to every table: finish signing up.
+  // Email/password accounts without a role were created by photographer signup.
+  // The setup route still checks the session before a profile can be created.
+  if (user.email_confirmed_at && user.app_metadata.provider === "email") {
+    return context("unknown", { redirectTo: "/join/photographer" });
+  }
   return context("unknown");
 }
