@@ -45,7 +45,7 @@ export function PartnerSpotlight() {
                 )}
                 <div className="min-w-0">
                   <h3 className="text-lg font-bold text-ep-navy">
-                    {team.name}
+                    <Link href={`/editors/${team.slug}`} className="hover:underline">{team.name}</Link>
                   </h3>
                   <p className="mt-0.5 text-xs font-medium text-ep-teal">
                     {team.yearsActive}{" "}
@@ -59,7 +59,7 @@ export function PartnerSpotlight() {
                     </p>
                   )}
                   <Link
-                    href="/editors"
+                    href={`/editors/${team.slug}`}
                     className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ep-blue transition-colors hover:text-ep-blue-hover"
                   >
                     See their work

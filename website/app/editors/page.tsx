@@ -94,12 +94,13 @@ export default function EditorsPage() {
                 key={team.slug}
                 team={team}
                 variant="spotlight"
+                linkToProfile
               />
             ))}
             {rest.length > 0 && (
               <div className="grid gap-6 md:grid-cols-2">
                 {rest.map((team) => (
-                  <PartnerTeamCard key={team.slug} team={team} />
+                  <PartnerTeamCard key={team.slug} team={team} linkToProfile />
                 ))}
               </div>
             )}
