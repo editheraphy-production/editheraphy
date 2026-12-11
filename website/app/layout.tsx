@@ -1,15 +1,8 @@
 import type { Metadata } from "next";
-import { DM_Sans } from "next/font/google";
+import "@fontsource-variable/dm-sans";
 import { Analytics } from "@vercel/analytics/react";
 import { SupportChatWidget } from "@/components/SupportChatWidget";
 import "./globals.css";
-
-const dmSans = DM_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
-  variable: "--font-dm-sans",
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: {
@@ -68,7 +61,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={dmSans.variable}>
+    <html lang="en">
       <body>
         {children}
         <SupportChatWidget />

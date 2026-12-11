@@ -1,3 +1,4 @@
+import { resolveClientIp } from "@/lib/request-quota";
 import { NextResponse } from "next/server";
 import { randomUUID } from "crypto";
 import { DemoEditCreateSchema } from "@/lib/validations/demo-edit";
@@ -38,17 +39,6 @@ function extensionForMimeType(mimeType: string): string {
     default:
       return "jpg";
   }
-}
-
-function resolveClientIp(req: Request): string | null {
-  const forwardedFor = req.headers.get("x-forwarded-for");
-  if (forwardedFor) {
-    const first = forwardedFor.split(",")[0]?.trim();
-    if (first) {
-      return first;
-    }
-  }
-  return req.headers.get("x-real-ip")?.trim() || null;
 }
 
 export async function POST(req: Request) {

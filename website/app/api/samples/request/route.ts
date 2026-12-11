@@ -1,12 +1,10 @@
 import { NextResponse } from "next/server";
-import { recordLeadEvent } from "@tbc/crm";
-import { countRollingWindow, resolveClientIp } from "@tbc/rate-limit";
+import { countRollingWindow, resolveClientIp } from "@/lib/request-quota";
 import { createServiceClient, getSessionUser } from "@/lib/supabase-server";
 import { hashClientIp, isDemoIpSaltConfigured } from "@/lib/rate-limit";
 import { PARTNER_TEAMS } from "@/lib/partners";
 import {
   SampleRequestSchema,
-  WEEKLY_VOLUME_LABELS,
   type SampleRequestRow,
 } from "@/lib/samples";
 import {
@@ -172,22 +170,6 @@ export async function POST(req: Request) {
     notifyOperatorSampleRequested(sample, teamName),
     sendSampleReceivedToPhotographer(sample, teamName),
   ]);
-
-  void recordLeadEvent({
-    sourceApp: "editheraphy",
-    leadType: "contact",
-    contact: { fullName: input.name, email: input.email, phone: input.phone },
-    sourcePath: input.sourcePath ?? "/samples/request",
-    payload: {
-      kind: "free_sample",
-      sampleId: sample.id,
-      clientCode: sample.client_code,
-      requestedTeam: staticTeam?.slug ?? "match",
-      volumeLabel: WEEKLY_VOLUME_LABELS[input.weeklyVolume],
-      services: input.services,
-      attribution,
-    },
-  });
 
   return NextResponse.json({
     ok: true,

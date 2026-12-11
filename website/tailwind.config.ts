@@ -6,11 +6,6 @@ const config: Config = {
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",
     "./lib/**/*.{ts,tsx}",
-    // @tbc/support-chat renders SupportChatShell from outside this app's own
-    // directory — without this, Tailwind's content scan never sees its
-    // classes (e.g. z-[120]) and they silently compile out, leaving the
-    // fixed chat trigger with no stacking order.
-    "../../packages/support-chat/src/**/*.{ts,tsx}",
   ],
   theme: {
     extend: {
@@ -37,7 +32,7 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-dm-sans)", "DM Sans", "system-ui", "sans-serif"],
+        sans: ["DM Sans Variable", "system-ui", "sans-serif"],
       },
       backgroundImage: {
         "ep-cta": "linear-gradient(135deg, #2563eb 0%, #0891b2 100%)",

@@ -43,28 +43,10 @@ jobs:
       - name: Check application build prerequisites
         working-directory: website
         run: |
-          node <<'JS'
-          const fs = require('node:fs');
-          const manifest = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-          const missing = [];
-          if (!fs.existsSync('package-lock.json')) missing.push('website/package-lock.json');
-
-          for (const group of ['dependencies', 'devDependencies', 'optionalDependencies']) {
-            for (const [name, spec] of Object.entries(manifest[group] ?? {})) {
-              if (spec.startsWith('file:') && !fs.existsSync(spec.slice(5))) missing.push(name);
-            }
-          }
-
-          const helper = '../../scripts/link-workspace-peers.mjs';
-          if (manifest.scripts?.postinstall?.includes(helper) && !fs.existsSync(helper)) {
-            missing.push(helper);
-          }
-
-          if (missing.length > 0) {
-            console.error('::error::Missing build prerequisites: ' + missing.join(', '));
-            process.exitCode = 1;
-          }
-          JS
+          if [[ ! -f package-lock.json ]]; then
+            echo "::error::Commit website/package-lock.json before deploying."
+            exit 1
+          fi
 
       - uses: actions/setup-node@v4
         with:

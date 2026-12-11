@@ -34,8 +34,8 @@
   --color-ep-white: #ffffff;
   --color-ep-surface: #f8fafc;
   --color-ep-muted: #64748b;
-  --font-display: var(--font-dm-sans);
-  --font-body: var(--font-dm-sans);
+  --font-display: "DM Sans Variable";
+  --font-body: "DM Sans Variable";
 }
 
 @layer base {

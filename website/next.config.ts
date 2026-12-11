@@ -3,13 +3,6 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   compress: true,
-  transpilePackages: [
-    "@tbc/support-chat",
-    "@tbc/admin-auth",
-    "@tbc/rate-limit",
-    "@tbc/crm",
-    "@tbc/ai",
-  ],
   images: {
     remotePatterns: [
       {
