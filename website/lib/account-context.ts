@@ -76,6 +76,33 @@ export async function resolveAccountContext(
     return context("editor", { partnerTeamId: editor.partner_team_id });
   }
 
+  // An approved applicant has an unbound editor row until they sign in
+  // with the verified Google address that the operator approved.
+  const email = user.email?.trim().toLowerCase();
+  const verifiedGoogle = user.identities?.some((identity) =>
+    identity.provider === "google" &&
+    identity.identity_data?.email_verified === true &&
+    typeof identity.identity_data.email === "string" &&
+    identity.identity_data.email.toLowerCase() === email,
+  );
+  if (email && user.email_confirmed_at && verifiedGoogle) {
+    const { data: approved } = await db
+      .from("edi_partner_accounts")
+      .update({ auth_user_id: user.id })
+      .eq("email", email)
+      .is("auth_user_id", null)
+      .select("partner_team_id")
+      .maybeSingle();
+    if (approved) return context("editor", { partnerTeamId: approved.partner_team_id });
+    const { data: bound } = await db
+      .from("edi_partner_accounts")
+      .select("partner_team_id")
+      .eq("email", email)
+      .eq("auth_user_id", user.id)
+      .maybeSingle();
+    if (bound) return context("editor", { partnerTeamId: bound.partner_team_id });
+  }
+
   // 3 — an editor application that hasn't been approved. Matched on email as
   // well as user id: the applicant may have applied before ever signing in, so
   // there is no auth_user_id on the row yet. Without this rung they'd fall
