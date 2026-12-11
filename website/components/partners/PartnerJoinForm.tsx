@@ -37,9 +37,12 @@ export function PartnerJoinForm() {
     "idle",
   );
 
+  const [errorMessage, setErrorMessage] = useState("");
+
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setStatus("loading");
+    setErrorMessage("");
     try {
       const res = await fetch("/api/partners/apply", {
         method: "POST",
@@ -55,26 +58,33 @@ export function PartnerJoinForm() {
           message: message || undefined,
         }),
       });
-      if (!res.ok) throw new Error("failed");
+      if (!res.ok) {
+        const body = await res.json().catch(() => null);
+        setErrorMessage(body?.error ?? "Could not submit your application. Try again.");
+        setStatus("error");
+        return;
+      }
       setStatus("sent");
     } catch {
+      setErrorMessage("Could not submit your application. Try again.");
       setStatus("error");
     }
   }
 
   if (status === "sent") {
     return (
-      <div className="rounded-xl bg-ep-teal/10 p-6 text-center">
+      <div role="status" className="rounded-xl bg-ep-teal/10 p-6 text-center">
         <p className="font-semibold text-ep-navy">Application received!</p>
         <p className="mt-2 text-sm text-ep-muted">
-          We&apos;ll review your portfolio and email you about our decision or any additional work we&apos;d like to see.
+          We&apos;ll review your portfolio and contact you at <strong>{email.trim()}</strong>.
         </p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-5">
+      <p className="text-sm text-ep-muted">Fields marked * are required.</p>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label
@@ -86,6 +96,7 @@ export function PartnerJoinForm() {
           <input
             id="pj-team"
             required
+            minLength={2}
             maxLength={100}
             value={teamName}
             onChange={(e) => setTeamName(e.target.value)}
@@ -102,7 +113,9 @@ export function PartnerJoinForm() {
           </label>
           <input
             id="pj-contact"
+            autoComplete="name"
             required
+            minLength={2}
             maxLength={100}
             value={contactName}
             onChange={(e) => setContactName(e.target.value)}
@@ -121,6 +134,8 @@ export function PartnerJoinForm() {
             id="pj-email"
             required
             type="email"
+            autoComplete="email"
+            maxLength={254}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="team@example.com"
@@ -137,6 +152,7 @@ export function PartnerJoinForm() {
           <input
             id="pj-phone"
             type="tel"
+            autoComplete="tel"
             maxLength={30}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
@@ -167,6 +183,7 @@ export function PartnerJoinForm() {
           id="pj-portfolio"
           required
           type="url"
+          maxLength={2048}
           value={portfolioLink}
           onChange={(e) => setPortfolioLink(e.target.value)}
           placeholder={PORTFOLIO_OPTIONS[portfolioSource].placeholder}
@@ -226,7 +243,7 @@ export function PartnerJoinForm() {
           htmlFor="pj-message"
           className="mb-1 block text-sm font-medium text-ep-navy"
         >
-          Anything else? (optional)
+          Specialties and availability (optional)
         </label>
         <textarea
           id="pj-message"
@@ -234,14 +251,14 @@ export function PartnerJoinForm() {
           maxLength={1500}
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder="Tools you use, monthly capacity, styles you're strongest at…"
+          placeholder="e.g. HDR interiors, Lightroom, available weekdays, 200 images per week"
           className="w-full resize-none rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ep-teal"
         />
       </div>
 
       {status === "error" && (
-        <p className="text-sm text-red-500">
-          Something went wrong — please try again.
+        <p role="alert" className="text-sm text-red-600">
+          {errorMessage}
         </p>
       )}
 

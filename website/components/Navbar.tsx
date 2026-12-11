@@ -10,6 +10,7 @@ const navLinks = [
   { label: "Try AI Editor", href: "/#try-the-editor" },
   { label: "Services", href: "/#services" },
   { label: "Editing Teams", href: "/editors" },
+  { label: "For Editors", href: "/join/editor" },
   { label: "Pricing", href: "/pricing" },
   { label: "Portfolio", href: "/portfolio" },
 ];
@@ -27,11 +28,11 @@ export function Navbar() {
   return (
     <>
       <style>{`
-        .nav-desktop-links { display: flex; align-items: center; gap: 32px; }
+        .nav-desktop-links { display: flex; align-items: center; gap: clamp(12px, 2vw, 28px); }
         .nav-desktop-cta   { display: inline-flex; }
         .nav-mobile-btn    { display: none; }
         .nav-mobile-menu   { display: none; }
-        @media (max-width: 767px) {
+        @media (max-width: 1023px) {
           .nav-desktop-links { display: none !important; }
           .nav-desktop-cta   { display: none !important; }
           .nav-mobile-btn    { display: flex !important; }

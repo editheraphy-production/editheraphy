@@ -18,7 +18,7 @@ For optional AI support chat, set `SUPPORT_CHAT_BASE_URL` to an HTTPS OpenAI-com
 
 ## Editor application review
 
-Applicants can apply from `/editors#join`. Set a unique, randomly generated
+Applicants can apply from `/join/editor`, linked as For Editors in the site navigation. Set a unique, randomly generated
 `EDITOR_ADMIN_PASSWORD` of at least 16 characters in the server environment.
 The `editor` username opens `/admin/applications` and only grants application
 review access. The `admin` username uses `ADMIN_PASSWORD` in password mode.

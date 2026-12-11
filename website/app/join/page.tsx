@@ -26,7 +26,7 @@ const PATHS = [
     blurb:
       "Partner studios pick up assigned jobs, deliver files and raise invoices. We review every team before any client work reaches them.",
     cta: "Apply to join",
-    href: "/editors#join",
+    href: "/join/editor",
     timing: "Reviewed first",
     instant: false,
   },

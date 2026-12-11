@@ -10,7 +10,6 @@ import {
 } from "lucide-react";
 import { MarketingPage } from "@/components/layout/MarketingPage";
 import { PartnerTeamCard } from "@/components/partners/PartnerTeamCard";
-import { PartnerJoinForm } from "@/components/partners/PartnerJoinForm";
 import { PARTNER_TEAMS, PARTNER_COMMISSION_PERCENT } from "@/lib/partners";
 
 export const metadata: Metadata = {
@@ -78,6 +77,11 @@ export default function EditorsPage() {
       title="Your own editing studio — without the hiring risk"
       description="Editheraphy is powered by a curated network of partner editing studios. You get a dedicated team that learns your style; we guarantee the quality, the deadline, and the backup plan."
     >
+      <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-ep-border bg-white p-5">
+        <p className="font-semibold text-ep-navy">Edit real estate photos? Applications are open.</p>
+        <Link href="/join/editor" className="btn-primary inline-flex">Apply as an editor</Link>
+      </div>
+
       {/* Founding teams — featured studios get the larger Spotlight layout,
           the rest fall into the regular grid below. */}
       {(() => {
@@ -167,7 +171,7 @@ export default function EditorsPage() {
         <div className="ep-proof-card p-6 sm:p-10">
           <p className="ep-label">For editing teams</p>
           <h2 className="mt-2 text-2xl font-bold text-ep-navy">
-            Run an editing team? Join the network.
+            Apply as a solo editor or studio.
           </h2>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ep-muted">
             We bring the clients, the brand, the English-language client
@@ -178,7 +182,7 @@ export default function EditorsPage() {
             standardized test set — no client exposure until you pass.
           </p>
           <div className="mt-8">
-            <PartnerJoinForm />
+            <Link href="/join/editor" className="btn-primary inline-flex">Start application</Link>
           </div>
         </div>
       </section>
