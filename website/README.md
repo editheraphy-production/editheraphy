@@ -46,3 +46,36 @@ Only use folders and images the studio has approved for public display. Keep
 the portfolio links submitted with editor applications private. If no folder
 is configured, the card links to the team's studio profile. If no published
 preview is configured, it displays the studio logo and specialties.
+
+## Preview-first workset pilot
+
+Apply the additive [worksets migration](../database/supabase/migrations/20261211090000_preview_first_worksets.sql)
+in staging first. Set `WORKSETS_ENABLED=true` for that environment and use
+Stripe test credentials and a webhook signing secret. The Stripe webhook used
+by the site must subscribe to `checkout.session.completed`. The workset path
+accepts card checkout and validates paid status, attempt, owner, currency and
+amount independently of the legacy paid-first order path. PayPal and manual
+checkout continue to serve legacy orders.
+
+- From `/order`, a verified photographer can choose preview-first or continue
+  using the existing checkout. The pilot allows one open unpaid workset and
+  up to 25 photo edits. Video uses the existing checkout.
+- At `/admin/worksets`, assign an active studio and an optional deadline in
+  IST. The studio starts the workset, uploads finished JPEG, PNG or WebP
+  photos (up to 25 MB each), and submits for quality check. The operator checks
+  the watermarked previews and publishes them. The customer reviews the
+  previews and pays to download the originals from private storage.
+- For a matched photographer with agreed invoice terms, an operator can
+  enable invoicing for future worksets, group ready worksets into an invoice,
+  and record confirmed payments made outside the platform. Invoice-approved
+  originals are released at quality check approval. The operator should use
+  this only for clients whose agreed terms permit release before settlement.
+- Workset activity records messages, status changes and the first pre-payment
+  revision. Resend sends best-effort notices with idempotency keys. Files and
+  status remain available in the portal if delivery of an email fails.
+
+Keep the production flag off until a sandbox workset has completed the full
+cycle with an unassigned test editor and a second photographer used to check
+access. Configure the retention policy for workset originals and previews
+before using real customer uploads. Admin approval for invoice terms is a
+per-account decision. No existing accounts are enrolled by this migration.
