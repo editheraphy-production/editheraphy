@@ -5,6 +5,9 @@ import { useRouter } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import type { SampleStatus } from "@/lib/samples";
 
+const Spinner = ({ on }: { on: boolean }) =>
+    on ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null;
+
 interface TeamOption {
   id: string;
   name: string;
@@ -69,9 +72,6 @@ export function SampleAdminActions(props: SampleAdminActionsProps) {
     Boolean(props.assignedTeamId) &&
     ["assigned", "team_delivered", "changes_requested"].includes(props.status);
   const closed = ["approved", "declined", "cancelled"].includes(props.status);
-
-  const Spinner = ({ on }: { on: boolean }) =>
-    on ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : null;
 
   return (
     <aside className="space-y-5">

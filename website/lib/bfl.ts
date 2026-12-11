@@ -1,16 +1,17 @@
-// Server-only — never import in client components.
-// Black Forest Labs FLUX Kontext Pro client wrapper. Delegates the actual
-// submit/poll HTTP calls to the shared @tbc/ai BFL image provider
-// (packages/ai/src/providers/image/bfl.ts) — this used to be a hand-rolled
-// fetch implementation duplicated byte-for-byte in apps/editheraphy. Same
-// public API, same env var (BFL_API_KEY), same wire format — call sites
-// need zero changes.
-
-import { submitImage, pollImage } from "@tbc/ai";
-import type { ImageJob } from "@tbc/ai";
-
 const BFL_BASE_URL = "https://api.bfl.ai/v1";
-const BFL_DEFAULT_MODEL = "flux-kontext-pro";
+async function bflRequest(url: string, options: RequestInit = {}) {
+  const key = process.env.BFL_API_KEY;
+  if (!key) throw new Error("BFL is not configured");
+  const response = await fetch(url, {
+    ...options,
+    headers: { "x-key": key, "Content-Type": "application/json" },
+    redirect: "error",
+    cache: "no-store",
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!response.ok) throw new Error(`BFL request failed (${response.status})`);
+  return response.json();
+}
 
 export function isBflConfigured(): boolean {
   return Boolean(process.env.BFL_API_KEY);
@@ -43,12 +44,18 @@ export interface CreateKontextEditResult {
 export async function createKontextEdit(
   params: CreateKontextEditParams,
 ): Promise<CreateKontextEditResult> {
-  const job = await submitImage("image_edit", {
-    prompt: params.prompt,
-    inputImageBase64: params.inputImageBase64,
-    outputFormat: "jpeg",
+  const result = await bflRequest(`${BFL_BASE_URL}/flux-kontext-pro`, {
+    method: "POST",
+    body: JSON.stringify({
+      prompt: params.prompt,
+      input_image: params.inputImageBase64,
+      output_format: "jpeg",
+    }),
   });
-  return { requestId: job.requestId, pollingUrl: job.pollingUrl };
+  if (typeof result.id !== "string" || !result.id) {
+    throw new Error("BFL response did not include a request ID");
+  }
+  return { requestId: result.id, pollingUrl: buildPollingUrl(result.id) };
 }
 
 export interface PollKontextResult {
@@ -66,21 +73,14 @@ export interface PollKontextResult {
 export async function pollKontextResult(
   pollingUrl: string,
 ): Promise<PollKontextResult> {
-  // requestId is unused by the BFL provider's pollImage (it polls
-  // pollingUrl directly), so a placeholder is safe here.
-  const job: ImageJob = {
-    provider: "bfl",
-    model: BFL_DEFAULT_MODEL,
-    requestId: "unknown",
-    pollingUrl,
-  };
-  const result = await pollImage(job);
-
-  if (result.status === "ready") {
-    return { status: "Ready", sampleUrl: result.imageUrl };
+  const id = new URL(pollingUrl).searchParams.get("id");
+  if (!id) throw new Error("Missing BFL request ID");
+  const result = await bflRequest(buildPollingUrl(id));
+  if (result.status === "Ready" && typeof result.result?.sample === "string") {
+    return { status: "Ready", sampleUrl: result.result.sample };
   }
-  if (result.status === "failed") {
-    return { status: "Error", error: result.error ?? "Unknown BFL error" };
+  if (result.status === "Pending" || result.status === "Processing") {
+    return { status: "Pending" };
   }
-  return { status: "Pending" };
+  return { status: "Error", error: "BFL could not complete the edit" };
 }

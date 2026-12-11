@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { sendEmail, FROM_EMAIL } from "@/lib/resend";
 import { createServiceClient } from "@/lib/supabase-server";
-import { recordLeadEvent } from "@tbc/crm";
 import {
   PartnerApplySchema,
   TEAM_SIZE_LABELS,
@@ -86,24 +85,6 @@ export async function POST(req: Request) {
         console.error("[partners/apply] notification email failed:", err),
       );
     }
-
-    void recordLeadEvent({
-      sourceApp: "editheraphy",
-      leadType: "partner_application",
-      contact: {
-        fullName: data.contactName,
-        email: data.email,
-        phone: data.phone ?? null,
-      },
-      sourcePath: "/editors",
-      payload: {
-        teamName: data.teamName,
-        portfolioLink: data.portfolioLink,
-        teamSize: TEAM_SIZE_LABELS[data.teamSize],
-        experienceYears: EXPERIENCE_LABELS[data.experienceYears],
-        message: data.message ?? null,
-      },
-    });
 
     return NextResponse.json({ ok: true });
   } catch (err) {

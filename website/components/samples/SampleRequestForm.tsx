@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Lock } from "lucide-react";
 import {
@@ -56,20 +56,9 @@ export function SampleRequestForm({
       : "match",
   );
   const [services, setServices] = useState<SampleService[]>(["hdr_blend"]);
-  const [attribution, setAttribution] = useState<Record<string, string>>({});
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
   const [trackUrl, setTrackUrl] = useState<string | null>(null);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const found: Record<string, string> = {};
-    for (const k of ATTRIBUTION_KEYS) {
-      const v = params.get(k);
-      if (v) found[k] = v.slice(0, 200);
-    }
-    setAttribution(found);
-  }, []);
 
   function toggleService(s: SampleService) {
     setServices((prev) =>
@@ -81,6 +70,12 @@ export function SampleRequestForm({
     e.preventDefault();
     setError("");
     const fd = new FormData(e.currentTarget);
+    const params = new URLSearchParams(window.location.search);
+    const attribution: Record<string, string> = {};
+    for (const key of ATTRIBUTION_KEYS) {
+      const value = params.get(key);
+      if (value) attribution[key] = value.slice(0, 200);
+    }
     setState("sending");
     try {
       const res = await fetch("/api/samples/request", {

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Send, Sparkles, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
@@ -46,7 +46,7 @@ export function ClientSubmissionPanel() {
   const session = useClientSession();
   const qc = useQueryClient();
   const [driveLink, setDriveLink] = useState("");
-  const [stylePreset, setStylePreset] = useState("");
+  const [styleOverride, setStylePreset] = useState<string | null>(null);
   const [instructions, setInstructions] = useState("");
   const [formError, setFormError] = useState("");
   const [sent, setSent] = useState(false);
@@ -89,14 +89,7 @@ export function ClientSubmissionPanel() {
     },
   });
 
-  // Pre-fill the saved style once the profile loads; the photographer can still
-  // override it for this one submission.
-  useEffect(() => {
-    if (profile?.default_style_preset && stylePreset === "") {
-      setStylePreset(profile.default_style_preset);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [profile?.default_style_preset]);
+  const stylePreset = styleOverride ?? profile?.default_style_preset ?? "";
 
   const submit = useMutation({
     mutationFn: async () => {

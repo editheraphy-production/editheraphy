@@ -1,6 +1,4 @@
-import type { SupportChatConfig } from "@tbc/support-chat";
-
-export const editheraphySupportChatConfig: SupportChatConfig = {
+export const editheraphySupportChatConfig = {
   personaName: "Edit",
   personaSubtitle: "Real Estate Editing Advisor",
   personaEmoji: "📸",

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { sendEmail, FROM_EMAIL } from "@/lib/resend";
-import { recordLeadEvent } from "@tbc/crm";
 
 const schema = z.object({
   name: z.string().min(1).max(100),
@@ -51,18 +50,6 @@ export async function POST(req: Request) {
         console.error("Failed to send lead notification email:", err),
       );
     }
-
-    void recordLeadEvent({
-      sourceApp: "editheraphy",
-      leadType: "contact",
-      contact: { fullName: data.name, email: data.email },
-      sourcePath: "/",
-      payload: {
-        volume: data.volume,
-        volumeLabel: VOLUME_LABELS[data.volume] ?? data.volume,
-        message: data.message ?? null,
-      },
-    });
 
     return NextResponse.json({ ok: true });
   } catch (err) {

@@ -4,7 +4,7 @@ import {
   hashClientIp as hashIpWithSalt,
   checkRollingQuota,
   parsePositiveIntEnv,
-} from "@tbc/rate-limit";
+} from "@/lib/request-quota";
 
 // Server-only — never import in client components.
 // Rate limiting / quota enforcement for the public, anonymous "try the AI

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { SupportHandoffSchema } from "@tbc/support-chat";
+import { SupportHandoffSchema } from "@/lib/validations/support";
 import { notifySupportChatHandoff } from "@/lib/resend";
 
 export async function POST(request: Request) {
@@ -17,16 +17,23 @@ export async function POST(request: Request) {
   const { session_id, name, email, phone, conversation_summary, source_path } =
     parsed.data;
 
-  notifySupportChatHandoff({
-    sessionId: session_id,
-    name,
-    email,
-    phone,
-    conversationSummary: conversation_summary,
-    sourcePath: source_path,
-  }).catch((err) =>
-    console.error("[editheraphy/api/support/handoff] notify failed", err),
-  );
+  if (!process.env.RESEND_API_KEY || !process.env.LEAD_NOTIFY_EMAIL) {
+    return NextResponse.json({ error: "Callbacks are unavailable. Please use the contact page." }, { status: 503 });
+  }
+
+  try {
+    await notifySupportChatHandoff({
+      sessionId: session_id,
+      name,
+      email,
+      phone,
+      conversationSummary: conversation_summary,
+      sourcePath: source_path,
+    });
+  } catch (err) {
+    console.error("[support/handoff] notification failed", err);
+    return NextResponse.json({ error: "Could not send your callback request. Please try again." }, { status: 502 });
+  }
 
   return NextResponse.json({
     ok: true,
