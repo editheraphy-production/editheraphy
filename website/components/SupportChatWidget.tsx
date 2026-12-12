@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import { ArrowRight, Send, Sparkles, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { LogoMark } from "@/components/brand/LogoMark";
@@ -102,8 +102,8 @@ export function SupportChatWidget() {
               className="rounded-full bg-ep-blue px-3 py-2 text-xs font-bold text-white hover:bg-blue-800">
               {handoff ? "Back to chat" : "Connect with an Editor"}
             </button>
-            <Link href="/samples/request" onClick={close} className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-ep-blue hover:underline">Request a free sample <ArrowRight size={13} aria-hidden="true" /></Link>
-            <Link href="/editors" onClick={close} className="px-2 py-1 text-xs font-semibold text-ep-blue hover:underline">Browse teams</Link>
+            <SampleJourneyLink href="/samples/request#request" onClick={close} className="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold text-ep-blue hover:underline">Request a free sample <ArrowRight size={13} aria-hidden="true" /></SampleJourneyLink>
+            <SampleJourneyLink href="/editors" onClick={close} className="px-2 py-1 text-xs font-semibold text-ep-blue hover:underline">Browse teams</SampleJourneyLink>
           </div>
           <form onSubmit={submit} className="space-y-2 px-4 pb-4">
             {handoff ? (

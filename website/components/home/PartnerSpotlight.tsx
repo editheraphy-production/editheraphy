@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import { ArrowRight } from "lucide-react";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { PARTNER_TEAMS } from "@/lib/partners";
@@ -45,7 +45,7 @@ export function PartnerSpotlight() {
                 )}
                 <div className="min-w-0">
                   <h3 className="text-lg font-bold text-ep-navy">
-                    <Link href={`/editors/${team.slug}`} className="hover:underline">{team.name}</Link>
+                    <SampleJourneyLink href={`/editors/${team.slug}`} className="hover:underline">{team.name}</SampleJourneyLink>
                   </h3>
                   <p className="mt-0.5 text-xs font-medium text-ep-teal">
                     {team.yearsActive}{" "}
@@ -58,13 +58,13 @@ export function PartnerSpotlight() {
                       &ldquo;{team.tagline}&rdquo;
                     </p>
                   )}
-                  <Link
+                  <SampleJourneyLink
                     href={`/editors/${team.slug}`}
                     className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-ep-blue transition-colors hover:text-ep-blue-hover"
                   >
                     See their work
                     <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
+                  </SampleJourneyLink>
                 </div>
               </article>
             </ScrollReveal>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import { ArrowUpRight } from "lucide-react";
 import { PortfolioGrid } from "@/components/portfolio/PortfolioGrid";
 import { getPublishedPortfolio, showcasePhotos } from "@/lib/portfolio-showcase";
@@ -13,9 +13,9 @@ export async function PortfolioGallery() {
             <h2 id="home-portfolio-title" className="text-3xl font-bold tracking-tight text-ep-navy sm:text-5xl">Real estate editing portfolio</h2>
             <p className="mt-3 text-ep-muted">Explore finished frames and open a comparison to inspect the edit.</p>
           </div>
-          <Link href="/portfolio" className="btn-outline inline-flex items-center gap-2">
+          <SampleJourneyLink href="/portfolio" className="btn-outline inline-flex items-center gap-2">
             View full portfolio <ArrowUpRight size={17} aria-hidden="true" />
-          </Link>
+          </SampleJourneyLink>
         </div>
         <PortfolioGrid photos={photos} />
       </div>

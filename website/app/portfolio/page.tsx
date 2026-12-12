@@ -1,4 +1,6 @@
+import { SAMPLE_OFFER } from "@/lib/sample-offer";
 import type { Metadata } from "next";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import Link from "next/link";
 import { getPublishedPortfolio, showcasePhotos } from "@/lib/portfolio-showcase";
 import { StudioPortfolios } from "@/components/portfolio/StudioPortfolios";
@@ -34,6 +36,12 @@ export default async function PortfolioPage() {
           >
             Order your edits
           </Link>
+        </div>
+        <div className="mt-8 text-center">
+          <p className="font-semibold text-ep-navy">{SAMPLE_OFFER}</p>
+          <SampleJourneyLink href="/samples/request#request" className="btn-outline mt-4 inline-flex">
+            Request a free sample
+          </SampleJourneyLink>
         </div>
       </div>
     </>

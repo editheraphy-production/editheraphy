@@ -1,11 +1,16 @@
 "use client";
 
+import { SAMPLE_OFFER, SAMPLE_HDR } from "@/lib/sample-offer";
 import { useState } from "react";
 import { Plus, Minus } from "lucide-react";
 import { ScrollReveal } from "./ScrollReveal";
 import { VIDEO_WALKTHROUGH_LAUNCH_COPY } from "@/lib/pricing";
 
 const faqs = [
+  {
+    q: "How many photos can I try for free?",
+    a: `${SAMPLE_OFFER} ${SAMPLE_HDR}`,
+  },
   {
     q: "How do I send my photos?",
     a: "Share a Google Drive, Dropbox, or WeTransfer link with your raw files. Include a brief style note or a reference photo — we'll match your preferred look. No special software needed.",

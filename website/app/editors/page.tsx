@@ -1,5 +1,7 @@
+import { SAMPLE_OFFER } from "@/lib/sample-offer";
 import { StudioRefresh } from "@/components/partners/StudioRefresh";
 import type { Metadata } from "next";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Images, Send, UserCheck } from "lucide-react";
 import { MarketingShell } from "@/components/MarketingShell";
@@ -14,7 +16,7 @@ import type { PortfolioItem } from "@/types";
 
 export const metadata: Metadata = {
   title: "Find a Real Estate Photo Editing Team",
-  description: "Compare real estate editing studios, explore their portfolios, and try a free edit on your own listing photos before choosing a team.",
+  description: `Compare editing studios and explore their portfolios. ${SAMPLE_OFFER}`,
 };
 
 export const dynamic = "force-dynamic";
@@ -28,7 +30,7 @@ const steps = [
   {
     icon: Send,
     title: "Send a free sample",
-    description: "Choose a studio and share 3–5 RAW photos with your editing instructions. We can also help you pick a team.",
+    description: "Choose a studio or ask us to help you find a team. Share your photos and editing instructions.",
   },
   {
     icon: UserCheck,
@@ -73,13 +75,13 @@ export default async function EditorsPage() {
               Find an editing team that fits your style
             </h1>
             <p className="mt-4 max-w-md text-base leading-relaxed text-ep-muted sm:text-lg">
-              Compare vetted studios in one place. Try a free edit on your own listing photos before choosing who to work with.
+              Compare vetted studios in one place. {SAMPLE_OFFER}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link href="#studio-portfolios" className="btn-primary inline-flex items-center gap-2">
                 Browse editing teams <ArrowDown size={16} aria-hidden="true" />
               </Link>
-              <Link href="/samples/request" className="btn-outline inline-flex">Request a free sample</Link>
+              <SampleJourneyLink href="/samples/request#request" className="btn-outline inline-flex">Request a free sample</SampleJourneyLink>
             </div>
           </div>
           <figure className="overflow-hidden rounded-2xl border border-ep-border bg-white shadow-sm">
@@ -128,13 +130,13 @@ export default async function EditorsPage() {
             <h2 id="help-match-title" className="font-bold text-ep-navy">Need help choosing a studio?</h2>
             <p className="mt-1 text-sm text-ep-muted">Tell us about your editing style and we’ll help you find a match.</p>
           </div>
-          <Link href="/samples/request" className="inline-flex items-center gap-2 text-sm font-semibold text-ep-blue">
+          <SampleJourneyLink href="/samples/request#request" className="inline-flex items-center gap-2 text-sm font-semibold text-ep-blue">
             Help me choose <ArrowRight size={16} aria-hidden="true" />
-          </Link>
+          </SampleJourneyLink>
         </section>
 
         <div id="join" className="mt-10 flex scroll-mt-24 flex-wrap items-center justify-between gap-4 border-t border-ep-border pt-5 text-sm">
-          <Link href="/pricing" className="font-semibold text-ep-blue">See editing prices</Link>
+          <SampleJourneyLink href="/pricing" className="font-semibold text-ep-blue">See editing prices</SampleJourneyLink>
           <p className="text-ep-muted">
             Edit real estate photos? <Link href="/join/editor" className="font-semibold text-ep-blue hover:underline">Apply as an editor</Link>
           </p>

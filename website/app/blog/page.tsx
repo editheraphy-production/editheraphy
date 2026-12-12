@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import { ArrowRight, BookOpen, CheckCircle2, Image as ImageIcon } from "lucide-react";
 import { blogPosts } from "@/lib/blog";
 
@@ -61,12 +61,12 @@ export default function BlogPage() {
                   <span>{post.category}</span><span aria-hidden="true">·</span><span className="text-ep-muted">{post.readTime}</span>
                 </div>
                 <h3 className="mt-4 text-2xl font-bold leading-tight tracking-tight text-ep-navy sm:text-3xl">
-                  <Link href={`/blog/${post.slug}`} className="rounded-sm hover:text-ep-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ep-blue focus-visible:ring-offset-4">{post.title}</Link>
+                  <SampleJourneyLink href={`/blog/${post.slug}`} className="rounded-sm hover:text-ep-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ep-blue focus-visible:ring-offset-4">{post.title}</SampleJourneyLink>
                 </h3>
                 <p className="mt-4 leading-relaxed text-ep-muted">{post.description}</p>
-                <Link href={`/blog/${post.slug}`} className="mt-6 inline-flex items-center gap-2 rounded-sm font-semibold text-ep-blue hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ep-blue focus-visible:ring-offset-4">
+                <SampleJourneyLink href={`/blog/${post.slug}`} className="mt-6 inline-flex items-center gap-2 rounded-sm font-semibold text-ep-blue hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ep-blue focus-visible:ring-offset-4">
                   Read article <ArrowRight size={17} aria-hidden="true" />
-                </Link>
+                </SampleJourneyLink>
               </div>
             </article>
           ))}

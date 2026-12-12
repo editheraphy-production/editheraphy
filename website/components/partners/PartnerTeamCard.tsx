@@ -1,7 +1,7 @@
 import { StudioSampleAction } from "@/components/samples/StudioSampleAction";
 import type { PublicStudio } from "@/lib/public-studios";
 import Image from "next/image";
-import Link from "next/link";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import {
   MapPin,
   Globe2,
@@ -141,7 +141,7 @@ export function PartnerTeamCard({
   linkToProfile = false,
 }: PartnerTeamCardProps) {
   const name = linkToProfile ? (
-    <Link href={`/editors/${team.slug}`} className="hover:underline">{team.name}</Link>
+    <SampleJourneyLink href={`/editors/${team.slug}`} className="hover:underline">{team.name}</SampleJourneyLink>
   ) : team.name;
   if (variant === "spotlight") {
     return (

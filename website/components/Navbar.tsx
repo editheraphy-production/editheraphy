@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, Sparkles, X } from "lucide-react";
@@ -38,7 +39,7 @@ export function Navbar() {
   function navigationLinks(mobile = false) {
     return (
       <>
-        <Link
+        <SampleJourneyLink
           href="/#try-the-editor"
           onClick={closeMenu}
           className={cn(
@@ -52,12 +53,12 @@ export function Navbar() {
             <span className="rounded-full bg-blue-700 px-2 py-1 text-[9px] font-extrabold leading-none tracking-wider text-white shadow-[0_0_12px_#60a5fa]">BETA</span>
           </span>
           {mobile && <ArrowRight size={16} aria-hidden="true" />}
-        </Link>
+        </SampleJourneyLink>
 
         {customerLinks.map(({ href, label }) => {
           const current = pathname === href || pathname.startsWith(`${href}/`);
           return (
-            <Link
+            <SampleJourneyLink
               key={href}
               href={href}
               aria-current={current ? "page" : undefined}
@@ -71,7 +72,7 @@ export function Navbar() {
             >
               {label}
               {mobile && <ArrowRight size={15} aria-hidden="true" className="text-ep-muted" />}
-            </Link>
+            </SampleJourneyLink>
           );
         })}
       </>
@@ -109,11 +110,11 @@ export function Navbar() {
         className="relative mx-auto max-w-7xl px-4 sm:px-6"
       >
         <div className="flex h-16 items-center justify-between gap-2 xl:gap-4">
-          <Link href="/" onClick={closeMenu} aria-label="Editheraphy home"
+          <SampleJourneyLink href="/" onClick={closeMenu} aria-label="Editheraphy home"
             className={cn("inline-flex shrink-0 items-center gap-2 rounded-lg text-base font-bold tracking-tight text-ep-navy sm:text-lg", focusRing)}>
             <LogoMark size={28} priority />
             <span>Edit<span className="text-ep-blue">heraphy</span></span>
-          </Link>
+          </SampleJourneyLink>
 
           <div className="hidden items-center gap-1 xl:flex xl:gap-2">{navigationLinks()}</div>
 

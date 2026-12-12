@@ -1,3 +1,4 @@
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import Link from "next/link";
 import { ArrowRight, Clock, CheckCircle, Star, Sparkles } from "lucide-react";
 import { HeroBeforeAfter } from "./HeroBeforeAfter";
@@ -130,7 +131,7 @@ export function Hero() {
               animation: "fadeUp 0.55s 0.24s ease both",
             }}
           >
-            <Link
+            <SampleJourneyLink
               href="/#try-the-editor"
               className="btn-primary"
               style={{ gap: "8px" }}
@@ -138,13 +139,13 @@ export function Hero() {
               <Sparkles size={16} />
               Try AI Editor
               <ArrowRight size={16} />
-            </Link>
+            </SampleJourneyLink>
             <Link href="/order" className="btn-outline">
               Place an order
             </Link>
-            <Link href="/samples/request" className="btn-outline">
+            <SampleJourneyLink href="/samples/request#request" className="btn-outline">
               Get free sample
-            </Link>
+            </SampleJourneyLink>
           </div>
 
           <ul

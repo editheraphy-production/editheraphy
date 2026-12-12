@@ -1,7 +1,7 @@
 import { StudioSampleAction } from "@/components/samples/StudioSampleAction";
 import type { PublicStudio } from "@/lib/public-studios";
 import Image from "next/image";
-import Link from "next/link";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import { ArrowRight, Images } from "lucide-react";
 import { StudioPortfolioLink, portfolioLinkStyle } from "@/components/portfolio/StudioPortfolioLink";
 import { getStudioPortfolio, readPortfolioSettings } from "@/lib/studio-portfolios";
@@ -53,7 +53,7 @@ export function StudioPortfolios({
                 )}
                 <div>
                   <h3 className="text-xl font-bold tracking-tight text-ep-navy">
-                    <Link href={`/editors/${team.slug}`} className="hover:underline">{team.name}</Link>
+                    <SampleJourneyLink href={`/editors/${team.slug}`} className="hover:underline">{team.name}</SampleJourneyLink>
                   </h3>
                   {team.tagline && <p className="mt-1 text-sm text-ep-muted">{team.tagline}</p>}
                 </div>
@@ -72,11 +72,11 @@ export function StudioPortfolios({
                     <StudioSampleAction studio={studios.find(({ slug }) => slug === team.slug)} name={team.name} />
                   )}
                   {!studios && folder && <StudioPortfolioLink folder={folder} teamName={team.name} />}
-                  <Link href={`/editors/${team.slug}`} className={portfolioLinkStyle}>
+                  <SampleJourneyLink href={`/editors/${team.slug}`} className={portfolioLinkStyle}>
                     {studios && (folder || preview) && <Images size={17} aria-hidden="true" />}
                     {studios && (folder || preview) ? "View portfolio" : "View studio"}
                     <ArrowRight size={16} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5" aria-hidden="true" />
-                  </Link>
+                  </SampleJourneyLink>
                 </div>
               </div>
             </article>

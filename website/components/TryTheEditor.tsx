@@ -1,5 +1,7 @@
 "use client";
 
+import { SAMPLE_OFFER } from "@/lib/sample-offer";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ArrowRight, Loader2, RotateCcw, ShieldCheck } from "lucide-react";
@@ -309,13 +311,13 @@ export function TryTheEditor() {
                     Order this edit for your full shoot
                     <ArrowRight size={16} />
                   </Link>
-                  <Link
-                    href="/#get-started"
+                  <SampleJourneyLink
+                    href="/samples/request#request"
                     className="btn-outline"
                     style={{ fontSize: "14px" }}
                   >
                     Or request a free sample first
-                  </Link>
+                  </SampleJourneyLink>
                   <button
                     type="button"
                     onClick={resetToIdle}
@@ -341,9 +343,9 @@ export function TryTheEditor() {
             {state.phase === "quota" && (
               <DemoMessageState
                 heading="You've used today's free demo edits"
-                message="Claim your 10 free images instead — same AI editor, no daily limit."
-                ctaLabel="Like it? Get your first 10 images edited free"
-                ctaHref="#get-started"
+                message={SAMPLE_OFFER}
+                ctaLabel="Request a free sample"
+                ctaHref="/samples/request#request"
                 showSecondaryReset
                 onReset={resetToIdle}
               />
@@ -352,9 +354,9 @@ export function TryTheEditor() {
             {state.phase === "unavailable" && (
               <DemoMessageState
                 heading="The live demo is temporarily unavailable"
-                message="But you can still claim 10 free edits below — we'll handle them by hand."
-                ctaLabel="Like it? Get your first 10 images edited free"
-                ctaHref="#get-started"
+                message={SAMPLE_OFFER}
+                ctaLabel="Request a free sample"
+                ctaHref="/samples/request#request"
                 showSecondaryReset
                 onReset={resetToIdle}
               />
@@ -496,10 +498,10 @@ function DemoMessageState({
         {message}
       </p>
       {ctaHref ? (
-        <a href={ctaHref} className="btn-primary" style={{ marginTop: "8px" }}>
+        <SampleJourneyLink href={ctaHref} className="btn-primary" style={{ marginTop: "8px" }}>
           {ctaLabel}
           <ArrowRight size={16} />
-        </a>
+        </SampleJourneyLink>
       ) : (
         <button
           type="button"
