@@ -13,6 +13,7 @@ const customerLinks = [
   { label: "Find Editing Teams", href: "/editors" },
   { label: "Portfolio", href: "/portfolio" },
   { label: "Pricing", href: "/pricing" },
+  { label: "Blog", href: "/blog" },
 ];
 
 const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ep-blue focus-visible:ring-offset-2";
@@ -114,10 +115,10 @@ export function Navbar() {
             <span>Edit<span className="text-ep-blue">heraphy</span></span>
           </Link>
 
-          <div className="hidden items-center gap-1 lg:flex xl:gap-2">{navigationLinks()}</div>
+          <div className="hidden items-center gap-1 xl:flex xl:gap-2">{navigationLinks()}</div>
 
           <div className="flex shrink-0 items-center gap-2 xl:gap-3">
-            <div className="hidden lg:block">{editorApplicationLink()}</div>
+            <div className="hidden xl:block">{editorApplicationLink()}</div>
             <AccountMenu onNavigate={closeMenu} />
             <button
               ref={menuButton}
@@ -126,7 +127,7 @@ export function Navbar() {
               aria-expanded={open}
               aria-controls="mobile-navigation"
               onClick={() => setOpen(!open)}
-              className={cn("inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ep-navy hover:bg-ep-surface lg:hidden", focusRing)}
+              className={cn("inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-ep-navy hover:bg-ep-surface xl:hidden", focusRing)}
             >
               {open ? <X size={22} aria-hidden="true" /> : <Menu size={22} aria-hidden="true" />}
             </button>
@@ -136,7 +137,7 @@ export function Navbar() {
         <div
           id="mobile-navigation"
           hidden={!open}
-          className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-y border-ep-border bg-white p-4 shadow-lg sm:px-6 lg:hidden"
+          className="absolute inset-x-0 top-full max-h-[calc(100dvh-4rem)] overflow-y-auto border-y border-ep-border bg-white p-4 shadow-lg sm:px-6 xl:hidden"
         >
           <div className="grid gap-1">{navigationLinks(true)}</div>
           <div className="mt-3 grid border-t border-ep-border pt-3">{editorApplicationLink(true)}</div>
