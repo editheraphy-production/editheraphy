@@ -1,5 +1,7 @@
 "use client";
 
+import { SAMPLE_HDR } from "@/lib/sample-offer";
+import { ATTRIBUTION_KEYS } from "@/lib/sample-links";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { CheckCircle2, Loader2, Lock } from "lucide-react";
@@ -21,15 +23,6 @@ interface SampleRequestFormProps {
   defaultTeam: string;
 }
 
-const ATTRIBUTION_KEYS = [
-  "utm_source",
-  "utm_medium",
-  "utm_campaign",
-  "utm_term",
-  "utm_content",
-  "gclid",
-  "fbclid",
-];
 
 const inputClass =
   "w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-ep-navy focus:outline-none focus:ring-2 focus:ring-ep-teal";
@@ -254,7 +247,7 @@ export function SampleRequestForm({
 
       <div>
         <label htmlFor="sr-link" className={labelClass}>
-          Link to 3–5 RAW / bracketed photos{" "}
+          Link to your source files{" "}
           <span className="text-ep-coral">*</span>
         </label>
         <input
@@ -266,7 +259,7 @@ export function SampleRequestForm({
           className={inputClass}
         />
         <p className="mt-1 text-xs text-ep-muted">
-          Google Drive, Dropbox or WeTransfer — set sharing to &ldquo;anyone
+          {SAMPLE_HDR} Share via Google Drive, Dropbox or WeTransfer — set sharing to &ldquo;anyone
           with the link&rdquo;.
         </p>
       </div>

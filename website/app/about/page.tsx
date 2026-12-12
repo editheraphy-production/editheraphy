@@ -1,4 +1,6 @@
+import { SAMPLE_OFFER } from "@/lib/sample-offer";
 import type { Metadata } from "next";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import Link from "next/link";
 import { MarketingPage } from "@/components/layout/MarketingPage";
 import { Clock, ShieldCheck, Users } from "lucide-react";
@@ -61,12 +63,12 @@ export default function AboutPage() {
           Ready to clear your backlog?
         </h2>
         <p className="mx-auto mt-2 max-w-md text-sm text-ep-muted">
-          Start with a free 10-image sample edit — no credit card required.
+          {SAMPLE_OFFER}
         </p>
         <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <Link href="/#get-started" className="btn-primary cursor-pointer">
+          <SampleJourneyLink href="/samples/request#request" className="btn-primary cursor-pointer">
             Free sample edit
-          </Link>
+          </SampleJourneyLink>
           <Link href="/order" className="btn-outline cursor-pointer">
             Place an order
           </Link>

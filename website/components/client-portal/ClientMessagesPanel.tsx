@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import { MessageThread } from "@/components/messaging/MessageThread";
 import { useClientSession } from "./ClientPortalShell";
 
@@ -24,12 +24,12 @@ export function ClientMessagesPanel() {
           <p className="rounded-2xl border border-ep-border bg-white p-6 text-sm text-ep-muted">
             You&apos;ll be able to message a studio once you approve a free
             sample.{" "}
-            <Link
-              href="/samples/request"
+            <SampleJourneyLink
+              href="/samples/request#request"
               className="text-ep-blue hover:underline"
             >
               Request one →
-            </Link>
+            </SampleJourneyLink>
           </p>
         )}
       </div>

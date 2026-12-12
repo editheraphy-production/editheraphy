@@ -1,3 +1,4 @@
+import { SAMPLE_OFFER, SAMPLE_HDR } from "@/lib/sample-offer";
 import { initialSampleChoice } from "@/lib/sample-choice";
 import type { Metadata } from "next";
 import { EyeOff, Send, UserCheck, MessagesSquare } from "lucide-react";
@@ -8,13 +9,11 @@ import { SITE_URL } from "@/lib/site-url";
 
 export const metadata: Metadata = {
   title: "Free Real Estate Photo Editing Sample — Pick Your Studio",
-  description:
-    "Send 3–5 RAW listing photos and get a free edited sample from a vetted real-estate editing studio in 24 hours. Choose the studio or let Editheraphy match you. Your identity stays private.",
+  description: SAMPLE_OFFER,
   alternates: { canonical: "/samples/request" },
   openGraph: {
     title: "Get a free edited sample from a vetted editing studio",
-    description:
-      "Pick a partner studio, send RAW photos, approve the edit before you're matched. Private by design.",
+    description: SAMPLE_OFFER,
     url: `${SITE_URL}/samples/request`,
     type: "website",
   },
@@ -24,7 +23,7 @@ const STEPS = [
   {
     icon: Send,
     title: "Pick a studio & send photos",
-    body: "Choose a partner studio — or let us match you — and share 3–5 RAW photos.",
+    body: "Choose a partner studio — or let us match you — and share a link to your source files.",
   },
   {
     icon: EyeOff,
@@ -46,7 +45,11 @@ const STEPS = [
 const FAQS = [
   {
     q: "Is the sample really free?",
-    a: "Yes. Up to 5 photos, no card required. You only pay once you place a real order.",
+    a: SAMPLE_OFFER,
+  },
+  {
+    q: "How do HDR brackets count?",
+    a: SAMPLE_HDR,
   },
   {
     q: "Will the editing studio see who I am?",
@@ -89,7 +92,7 @@ export default async function SampleRequestPage({
         "@type": "Offer",
         price: "0",
         priceCurrency: "USD",
-        description: "Free edited sample of up to 5 photos",
+        description: SAMPLE_OFFER,
       },
     },
     {
@@ -107,7 +110,7 @@ export default async function SampleRequestPage({
     <MarketingPage
       eyebrow="Free editing sample"
       title="Try a dedicated editing studio on your own photos — free"
-      description="Pick one of our vetted partner studios (or let us match you), send a few RAW photos, and approve the edit before anyone is introduced."
+      description={SAMPLE_OFFER}
       backHref="/editors"
       backLabel="Meet the studios"
     >
@@ -135,7 +138,7 @@ export default async function SampleRequestPage({
           Request your free sample
         </h2>
         <p className="mt-2 text-sm text-ep-muted">
-          We’ll confirm studio availability after you submit.
+          {SAMPLE_OFFER}
         </p>
         <div className="mt-8">
           {!defaultTeam && (

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import { ArrowLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -29,13 +29,13 @@ export function PageHero({
       )}
     >
       <div className="mx-auto max-w-5xl">
-        <Link
+        <SampleJourneyLink
           href={backHref}
           className="mb-6 inline-flex cursor-pointer items-center gap-2 text-sm text-ep-muted transition-colors hover:text-ep-blue"
         >
           <ArrowLeft size={14} aria-hidden="true" />
           {backLabel}
-        </Link>
+        </SampleJourneyLink>
         {eyebrow ? <p className="ep-label">{eyebrow}</p> : null}
         <h1
           className="mt-3 font-bold text-ep-navy"

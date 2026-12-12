@@ -1,3 +1,4 @@
+import { SAMPLE_OFFER, SAMPLE_HDR } from "@/lib/sample-offer";
 import { NextResponse } from "next/server";
 import { SupportChatMessageSchema } from "@/lib/validations/support";
 import { completeSupportChat } from "@/lib/support-chat";
@@ -13,6 +14,7 @@ Use plain text and keep the answer to two short sentences. End by offering eithe
 For custom quotes or off-topic questions, offer an editor callback and include [HANDOFF].
 Do not give legal or MLS compliance advice or request sensitive information.
 
+${SAMPLE_OFFER} ${SAMPLE_HDR}
 ${EDITHERAPHY_SUPPORT_FAQ}`;
 
 export async function POST(request: Request) {
@@ -26,7 +28,7 @@ export async function POST(request: Request) {
   const { message, session_id } = parsed.data;
   const fallback = () => {
     const topic = message.toLowerCase();
-    const reply = /sample|trial/.test(topic) ? "Share a few listing photos through our free sample form. You can review the edits before choosing a studio."
+    const reply = /sample|trial/.test(topic) ? SAMPLE_OFFER
       : /turnaround|how long|rush/.test(topic) ? "Standard photo edits target 24 hours after we receive editable files. Connect with an editor to discuss a deadline."
       : /studio|team|choose an editor/.test(topic) ? "Explore our editing teams or request a callback to find a team that fits your style and schedule."
       : /hdr|which edit|staging/.test(topic) ? "Use HDR for bracketed interiors with bright windows. If you’re unsure which edits to order, send a free sample."

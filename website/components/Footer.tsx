@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import { LogoMark } from "@/components/brand/LogoMark";
 import { BUSINESS_ADDRESS, BUSINESS_EMAIL, BUSINESS_PHONE, PARENT_COMPANY_URL } from "@/lib/business-contact";
 
@@ -19,7 +19,7 @@ const companyLinks = [
   { label: "Editing Teams", href: "/editors" },
   { label: "Apply as an Editor", href: "/join/editor" },
   { label: "Contact", href: "/contact" },
-  { label: "Free Sample", href: "/samples/request" },
+  { label: "Free Sample", href: "/samples/request#request" },
   { label: "Privacy Policy", href: "/privacy" },
   { label: "Terms of Service", href: "/terms" },
 ];
@@ -40,7 +40,7 @@ export function Footer() {
           className="footer-grid"
         >
           <div>
-            <Link
+            <SampleJourneyLink
               href="/"
               style={{
                 fontFamily: "var(--font-body), DM Sans, sans-serif",
@@ -57,7 +57,7 @@ export function Footer() {
               <span>
                 Edit<span style={{ color: "var(--ep-blue)" }}>heraphy</span>
               </span>
-            </Link>
+            </SampleJourneyLink>
             <p
               style={{
                 fontFamily: "var(--font-body), DM Sans, sans-serif",
@@ -110,7 +110,7 @@ export function Footer() {
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {serviceLinks.map((item) => (
                 <li key={item.label} style={{ marginBottom: "12px" }}>
-                  <Link
+                  <SampleJourneyLink
                     href={item.href}
                     style={{
                       fontFamily: "var(--font-body), DM Sans, sans-serif",
@@ -124,7 +124,7 @@ export function Footer() {
                     }
                   >
                     {item.label}
-                  </Link>
+                  </SampleJourneyLink>
                 </li>
               ))}
             </ul>
@@ -147,7 +147,7 @@ export function Footer() {
             <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
               {companyLinks.map((item) => (
                 <li key={item.label} style={{ marginBottom: "12px" }}>
-                  <Link
+                  <SampleJourneyLink
                     href={item.href}
                     style={{
                       fontFamily: "var(--font-body), DM Sans, sans-serif",
@@ -161,7 +161,7 @@ export function Footer() {
                     }
                   >
                     {item.label}
-                  </Link>
+                  </SampleJourneyLink>
                 </li>
               ))}
             </ul>

@@ -1,3 +1,4 @@
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getSessionUser } from "@/lib/supabase-server";
@@ -40,9 +41,9 @@ export default async function ClientPortalPage() {
             <p className="mt-2 text-sm text-ep-muted">
               Request a free sample to get matched with an editing studio. Once you approve the sample, you can send shoots and message your studio here.
             </p>
-            <Link href="/samples/request" className="mt-4 inline-block text-sm font-semibold text-ep-blue hover:underline">
+            <SampleJourneyLink href="/samples/request#request" className="mt-4 inline-block text-sm font-semibold text-ep-blue hover:underline">
               Request a free sample
-            </Link>
+            </SampleJourneyLink>
           </section>
         )}
       </div>

@@ -1,3 +1,4 @@
+import { ATTRIBUTION_KEYS } from "@/lib/sample-links";
 import { NextResponse } from "next/server";
 import { countRollingWindow, resolveClientIp } from "@/lib/request-quota";
 import { createServiceClient, getSessionUser } from "@/lib/supabase-server";
@@ -20,15 +21,7 @@ import {
 
 const PER_IP_DAILY_LIMIT = 5;
 const PER_EMAIL_DAILY_LIMIT = 3;
-const ALLOWED_ATTRIBUTION_KEYS = new Set([
-  "utm_source",
-  "utm_medium",
-  "utm_campaign",
-  "utm_term",
-  "utm_content",
-  "gclid",
-  "fbclid",
-]);
+const ALLOWED_ATTRIBUTION_KEYS = new Set(ATTRIBUTION_KEYS);
 
 export async function POST(req: Request) {
   let body: unknown;

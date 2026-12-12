@@ -1,4 +1,6 @@
+import { SAMPLE_OFFER } from "@/lib/sample-offer";
 import type { Metadata } from "next";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, CheckCircle2 } from "lucide-react";
 import { blogPosts } from "@/lib/blog";
@@ -37,9 +39,9 @@ export default function PhotoRejectionArticle() {
     <article>
       <header className="border-b border-ep-border bg-gradient-to-br from-ep-mint via-white to-ep-blue-50 px-4 pb-12 pt-10 sm:px-6 sm:pb-16 sm:pt-14">
         <div className="mx-auto max-w-4xl">
-          <Link href="/blog" className="inline-flex items-center gap-2 rounded-sm text-sm font-medium text-ep-muted hover:text-ep-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ep-blue focus-visible:ring-offset-4">
+          <SampleJourneyLink href="/blog" className="inline-flex items-center gap-2 rounded-sm text-sm font-medium text-ep-muted hover:text-ep-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ep-blue focus-visible:ring-offset-4">
             <ArrowLeft size={16} aria-hidden="true" /> Back to the blog
-          </Link>
+          </SampleJourneyLink>
           <p className="ep-label mt-10">{post.category}</p>
           <h1 className="mt-4 max-w-3xl text-4xl font-bold leading-[1.12] tracking-tight text-ep-navy sm:text-5xl">
             Why real estate photos get rejected by agents and MLS portals
@@ -144,10 +146,10 @@ export default function PhotoRejectionArticle() {
           <section className="rounded-2xl bg-ep-navy p-6 text-white sm:p-9" aria-labelledby="editing-help">
             <h2 id="editing-help" className="text-2xl font-bold text-white">A clearer handoff starts with a good brief</h2>
             <p className="mt-3 text-base leading-7 text-slate-200">
-              Share your style preferences and listing requirements with your editing team. Editheraphy can help with consistent real estate photo edits while you focus on your next shoot.
+              Share your style preferences and listing requirements with your editing team. {SAMPLE_OFFER}
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/samples/request" className="btn-primary">Request a free sample <ArrowRight size={17} aria-hidden="true" /></Link>
+              <SampleJourneyLink href="/samples/request#request" className="btn-primary">Request a free sample <ArrowRight size={17} aria-hidden="true" /></SampleJourneyLink>
               <Link href="/services" className="inline-flex min-h-[46px] items-center rounded-lg border border-white/40 px-5 text-sm font-semibold text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-ep-navy">Explore editing services</Link>
             </div>
           </section>

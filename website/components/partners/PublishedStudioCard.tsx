@@ -1,6 +1,6 @@
 import { StudioSampleAction } from "@/components/samples/StudioSampleAction";
 import Image from "next/image";
-import Link from "next/link";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import { ArrowRight } from "lucide-react";
 import type { PublicStudio } from "@/lib/public-studios";
 import { STUDIO_AVAILABILITY } from "@/lib/studio-availability";
@@ -19,7 +19,7 @@ export function PublishedStudioCard({ team, detail = false }: { team: PublicStud
       </ul>}
       <div className="flex flex-wrap items-center gap-3">
         <StudioSampleAction studio={team} name={team.display_name} />
-        {!detail && <Link href={`/editors/${encodeURIComponent(team.slug)}`} className="btn-outline inline-flex items-center gap-2">View studio <ArrowRight size={16} aria-hidden="true" /></Link>}
+        {!detail && <SampleJourneyLink href={`/editors/${encodeURIComponent(team.slug)}`} className="btn-outline inline-flex items-center gap-2">View studio <ArrowRight size={16} aria-hidden="true" /></SampleJourneyLink>}
       </div>
     </article>
   );

@@ -1,4 +1,6 @@
+import { SAMPLE_OFFER } from "@/lib/sample-offer";
 import type { Metadata } from "next";
+import { SampleJourneyLink } from "@/components/samples/SampleJourneyLink";
 import Link from "next/link";
 import { ArrowRight, Check, Clock3 } from "lucide-react";
 import { PageHero } from "@/components/layout/PageHero";
@@ -85,6 +87,12 @@ export default function PricingPage() {
             <p><strong>Rush delivery</strong> adds {Math.round((RUSH_MULTIPLIER - 1) * 100)}% at checkout for a 6–8 hour turnaround.</p>
           </div>
         </section>
+        <div className="mt-8 text-center">
+          <p className="font-semibold text-ep-navy">{SAMPLE_OFFER}</p>
+          <SampleJourneyLink href="/samples/request#request" className="btn-outline mt-4 inline-flex">
+            Request a free sample
+          </SampleJourneyLink>
+        </div>
       </div>
     </>
   );

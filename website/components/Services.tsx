@@ -1,5 +1,6 @@
 "use client";
 
+import { SAMPLE_OFFER } from "@/lib/sample-offer";
 import { useState } from "react";
 import { Sparkles, Check, ChevronDown } from "lucide-react";
 import { formatCents, SERVICE_PRICES_CENTS, SERVICE_UNITS } from "@/lib/pricing";
@@ -345,8 +346,7 @@ export function Services() {
                 margin: "0 auto",
               }}
             >
-              Six services, transparent pricing. Mix and match every order —
-              your first 10 images are free.
+              Six services, transparent pricing. {SAMPLE_OFFER}
             </p>
             <div
               style={{
@@ -641,7 +641,7 @@ export function Services() {
           >
             Need object removal or pricing for recurring shoots?{" "}
             <a
-              href="#get-started"
+              href="/contact"
               style={{ color: "var(--ep-blue)", textDecoration: "underline" }}
             >
               Contact us for a custom quote.
