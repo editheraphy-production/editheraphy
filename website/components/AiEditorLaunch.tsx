@@ -46,10 +46,10 @@ export function AiEditorLaunch() {
       <div className="grid gap-8 bg-[radial-gradient(ellipse_at_top_left,_#1e40af_0%,_transparent_58%)] p-6 sm:p-10 lg:grid-cols-[1fr_1.05fr] lg:p-12">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full border border-sky-300/40 bg-sky-300/10 px-4 py-2 text-sm font-bold text-sky-100">
-            <Sparkles size={17} aria-hidden="true" /> Coming February 2027
+            <Sparkles size={17} aria-hidden="true" /> Early access waitlist
           </p>
           <h2 id="ai-editor-title" className="mt-5 text-3xl font-bold tracking-tight sm:text-5xl">Editheraphy AI Editor</h2>
-          <p className="mt-4 max-w-md leading-relaxed text-slate-300">Get early access to AI editing tools built for real estate photography.</p>
+          <p className="mt-4 max-w-md leading-relaxed text-slate-300">Join the waitlist for updates about upcoming real estate photo editing tools.</p>
           {joined ? (
             <p role="status" className="mt-6 rounded-xl border border-emerald-300/40 bg-emerald-400/10 p-4 text-emerald-100">You’re on the early-access list.</p>
           ) : (
@@ -60,7 +60,7 @@ export function AiEditorLaunch() {
                   disabled={pending} placeholder="you@studio.com"
                   className="min-w-0 flex-1 rounded-xl border border-slate-600 bg-slate-900 px-4 py-3 text-white outline-none focus:border-sky-300" />
                 <button disabled={pending} className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-300 px-4 py-3 text-sm font-bold text-slate-950 hover:bg-sky-200 disabled:opacity-60">
-                  {pending ? "Joining…" : "Join early access"} <ArrowRight size={16} aria-hidden="true" />
+                  {pending ? "Joining…" : "Join waitlist"} <ArrowRight size={16} aria-hidden="true" />
                 </button>
               </div>
               <div className="hidden" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>

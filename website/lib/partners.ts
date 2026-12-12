@@ -13,7 +13,6 @@ export interface PartnerTeam {
   specialties: string[];
   story: string;
   capacity: "taking_clients" | "waitlist";
-  ratingStatus: "collecting" | "rated";
   // Spotlight fields (optional). A `featured` team renders in the larger
   // Spotlight layout above the regular grid on /editors.
   featured?: boolean;
@@ -40,12 +39,11 @@ export const PARTNER_TEAMS: PartnerTeam[] = [
       "HDR bracket blending",
       "Sky replacement",
       "Twilight conversion",
-      "MLS-ready listing sets",
+      "Listing photo sets",
     ],
     story:
-      "Editheraphy's founding studio and first production partner. Over four years, C. Jeevan's team has turned volume shooters' overnight RAW drops into MLS-ready sets — routinely handling hundreds of images a week without the colour drifting from one listing to the next. Their edge is process, not shortcuts: a tight in-house team, a documented style sheet for every photographer, and a two-pass quality check before anything leaves the studio, so a client's fortieth order looks like their first. Editheraphy's AI-assisted workflow now speeds up the repetitive parts — bracket prep, sky and twilight drafts — but every frame is finished and signed off by a human editor on their team.",
+      "Editheraphy's founding studio and first production partner. C. Jeevan’s team edits listing sets for photographers who want consistent color across shoots. Their edge is process, not shortcuts: a tight in-house team, a documented style sheet for every photographer, and a two-pass quality check before anything leaves the studio, so a client's fortieth order looks like their first. Editheraphy's AI-assisted workflow now speeds up the repetitive parts — bracket prep, sky and twilight drafts — but every frame is finished and signed off by a human editor on their team.",
     capacity: "taking_clients",
-    ratingStatus: "collecting",
     featured: true,
     founder: "C. Jeevan",
     tagline: "The capture is yours, the beautification is ours.",
@@ -71,7 +69,6 @@ export const PARTNER_TEAMS: PartnerTeam[] = [
     story:
       "A younger studio that has built its name on fast, natural-looking interior work. Quick to respond, disciplined about matching a photographer's existing look, and comfortable at volume — clutter removal, interior brightening, and virtual twilight are their day-to-day. Editheraphy's AI tools help them keep turnaround tight; a human editor always makes the final call.",
     capacity: "taking_clients",
-    ratingStatus: "collecting",
     tagline: "Perfect photos, lightning fast.",
     logoUrl: "/images/partners/sunlight-designings-logo.jpg",
   },

@@ -10,8 +10,8 @@ import { AccountMenu } from "@/components/account/AccountMenu";
 import { cn } from "@/lib/utils";
 
 const customerLinks = [
-  { label: "Editing Services", href: "/services" },
   { label: "Find Editing Teams", href: "/editors" },
+  { label: "Editing Services", href: "/services" },
   { label: "Portfolio", href: "/portfolio" },
   { label: "Pricing", href: "/pricing" },
   { label: "Blog", href: "/blog" },
@@ -39,22 +39,6 @@ export function Navbar() {
   function navigationLinks(mobile = false) {
     return (
       <>
-        <SampleJourneyLink
-          href="/#try-the-editor"
-          onClick={closeMenu}
-          className={cn(
-            "inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-xl border border-ep-blue/20 bg-gradient-to-r from-ep-blue-50 to-ep-mint px-3 font-semibold text-ep-blue transition hover:border-ep-blue/50 hover:shadow-sm",
-            mobile ? "justify-between px-4 py-3 text-sm" : "text-sm",
-            focusRing,
-          )}
-        >
-          <span className="inline-flex items-center gap-2">
-            <Sparkles size={16} aria-hidden="true" /> Try AI Editor
-            <span className="rounded-full bg-blue-700 px-2 py-1 text-[9px] font-extrabold leading-none tracking-wider text-white shadow-[0_0_12px_#60a5fa]">BETA</span>
-          </span>
-          {mobile && <ArrowRight size={16} aria-hidden="true" />}
-        </SampleJourneyLink>
-
         {customerLinks.map(({ href, label }) => {
           const current = pathname === href || pathname.startsWith(`${href}/`);
           return (
@@ -75,6 +59,23 @@ export function Navbar() {
             </SampleJourneyLink>
           );
         })}
+        <SampleJourneyLink
+          href="/#try-the-editor"
+          onClick={closeMenu}
+          className={cn(
+            "inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-xl border border-ep-blue/20 bg-gradient-to-r from-ep-blue-50 to-ep-mint px-3 font-semibold text-ep-blue transition hover:border-ep-blue/50 hover:shadow-sm",
+            mobile ? "justify-between px-4 py-3 text-sm" : "text-sm",
+            focusRing,
+          )}
+        >
+          <span className="inline-flex items-center gap-2">
+            <Sparkles size={16} aria-hidden="true" /> AI demo
+            <span className="rounded-full bg-blue-700 px-2 py-1 text-[9px] font-extrabold leading-none tracking-wider text-white shadow-[0_0_12px_#60a5fa]">BETA</span>
+          </span>
+          {mobile && <ArrowRight size={16} aria-hidden="true" />}
+        </SampleJourneyLink>
+
+
       </>
     );
   }

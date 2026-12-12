@@ -17,11 +17,11 @@ const faqs = [
   },
   {
     q: "What file formats do you accept and deliver?",
-    a: "We accept RAW files (CR2, ARW, NEF, DNG) and JPEGs. Delivery is MLS-compliant JPEG at the resolution you specify. We can also deliver layered PSD or XMP sidecar files on request.",
+    a: "We accept RAW files (CR2, ARW, NEF, DNG) and JPEGs. Tell us which JPEG dimensions and file size your listing system requires. Check its upload and disclosure rules before publishing.",
   },
   {
     q: "What if I'm not happy with the edits?",
-    a: "We offer one round of revisions on every order, included in the price. Just mark up the images with your feedback and we'll turn them around within 12 hours. Premium plans include unlimited revisions.",
+    a: "Send marked-up examples and your order details so we can confirm the revision scope and timing.",
   },
   {
     q: "Do you handle video editing too?",
@@ -33,7 +33,7 @@ const faqs = [
   },
   {
     q: "Can I get a dedicated editor?",
-    a: "Yes — Premium plan clients are paired with a dedicated editor who learns your style over time, reducing revision rounds to near zero after the first few orders.",
+    a: "Choose a partner studio and share your style notes. We’ll confirm availability before assigning your work.",
   },
 ];
 

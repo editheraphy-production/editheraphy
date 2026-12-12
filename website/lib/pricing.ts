@@ -39,7 +39,7 @@ export const SERVICE_DESCRIPTIONS: Record<ServiceType, string> = {
   basic_edit:
     "Exposure correction, white balance, color grading, horizon straightening, lens distortion fix.",
   hdr_blend:
-    "3-bracket RAW merge, tone mapping, window pull, full retouch. MLS-ready output.",
+    "3-bracket RAW merge, tone mapping, window pull, full retouch.",
   sky_replacement:
     "Replace overcast or blown-out skies with vibrant blue or dramatic sunset sky.",
   twilight_conversion:

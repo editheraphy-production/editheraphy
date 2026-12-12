@@ -7,11 +7,11 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Editheraphy — Real Estate Photo Editing · 24-Hour Delivery",
+    default: "Editheraphy — Compare Real Estate Editing Teams",
     template: "%s · Editheraphy",
   },
   description:
-    `Professional real estate photo and video editing for US photographers. MLS-ready HDR blends for ${formatCents(SERVICE_PRICES_CENTS.hdr_blend)} per finished image.`,
+    `Compare partner studios and request a sample on your listing photos. HDR blends for ${formatCents(SERVICE_PRICES_CENTS.hdr_blend)} per finished image.`,
   keywords: [
     "real estate photo editing service",
     "real estate photo editor",
@@ -19,12 +19,11 @@ export const metadata: Metadata = {
     "HDR blending",
     "virtual staging",
     "sky replacement",
-    "overnight photo editing",
   ],
   openGraph: {
-    title: "Editheraphy — Real Estate Photo Editing · 24-Hour Delivery",
+    title: "Editheraphy — Compare Real Estate Editing Teams",
     description:
-      `24-hour real estate photo editing. MLS-ready HDR blends for ${formatCents(SERVICE_PRICES_CENTS.hdr_blend)} per finished image.`,
+      `Choose a real estate editing team. HDR blends for ${formatCents(SERVICE_PRICES_CENTS.hdr_blend)} per finished image.`,
     siteName: "Editheraphy",
     type: "website",
     url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://editheraphy.com",
@@ -32,7 +31,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Editheraphy",
-    description: "Professional real estate photo editing. 24-hour turnaround.",
+    description: "Compare editing teams and try an edit on your own listing photos.",
   },
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL ?? "https://editheraphy.com",

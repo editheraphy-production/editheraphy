@@ -121,6 +121,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       status: "ready",
+      simulated: true,
       beforeUrl: `data:${file.type};base64,${inputImageBase64}`,
       afterUrl: `data:${mockOutput.contentType};base64,${mockOutput.outputBuffer.toString("base64")}`,
     });

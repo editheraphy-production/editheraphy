@@ -5,7 +5,7 @@ import { LogoMark } from "@/components/brand/LogoMark";
 import { BUSINESS_ADDRESS, BUSINESS_EMAIL, BUSINESS_PHONE, PARENT_COMPANY_URL } from "@/lib/business-contact";
 
 const serviceLinks = [
-  { label: "Try AI Editor", href: "/#try-the-editor" },
+  { label: "AI demo (beta)", href: "/#try-the-editor" },
   { label: "Order Now", href: "/order" },
   { label: "Pricing", href: "/pricing" },
   { label: "Services", href: "/services" },
@@ -69,7 +69,7 @@ export function Footer() {
               }}
             >
               Professional real estate photo editing for US photographers.
-              24-hour turnaround. MLS-ready. Based in India, serving North
+              Based in India, serving North
               America.
             </p>
             <a

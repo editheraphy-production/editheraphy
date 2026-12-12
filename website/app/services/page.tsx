@@ -42,7 +42,7 @@ export default function ServicesPage() {
     <>
       <PageHero
         eyebrow="Services"
-        title="MLS-ready editing, every listing"
+        title="Real estate photo editing services"
         description="Explore our editing services and drag the sliders to compare the original photos with the finished edits."
       >
         <OrderTrustBadges />
@@ -96,7 +96,7 @@ export default function ServicesPage() {
         <div className="ep-proof-card mt-12 p-6">
           <h3 className="font-semibold text-ep-navy">Rush delivery</h3>
           <p className="mt-2 text-sm text-ep-muted">
-            Need files in 6–8 hours instead of 24? Add rush delivery at checkout
+            Confirm availability for your deadline. Rush delivery targets 6–8 hours
             for an additional 50% on your order total.
           </p>
           <Link

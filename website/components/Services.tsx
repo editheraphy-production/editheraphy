@@ -13,13 +13,13 @@ const services = [
     name: "Single Exposure",
     price: formatCents(SERVICE_PRICES_CENTS.basic_edit),
     description:
-      "Full professional edit of a single RAW or JPEG. Color correction, white balance, perspective fix — everything an MLS listing demands.",
+      "Full professional edit of a single RAW or JPEG. Color correction, white balance, perspective fix.",
     includes: [
       "Color correction & grading",
       "White balance & exposure",
       "Perspective & lens distortion fix",
       "Horizon straightening",
-      "MLS-sized JPEG delivery",
+      "JPEG delivery",
     ],
     premium: false,
     beforeFg: "linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%)",

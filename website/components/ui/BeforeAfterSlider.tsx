@@ -10,6 +10,7 @@ interface BeforeAfterSliderProps {
   afterAlt?: string;
   label?: string;
   className?: string;
+  priority?: boolean;
 }
 
 export function BeforeAfterSlider({
@@ -19,6 +20,7 @@ export function BeforeAfterSlider({
   afterAlt = "After editing",
   label = "Compare before and after",
   className = "",
+  priority = false,
 }: BeforeAfterSliderProps) {
   const [position, setPosition] = useState(50);
 
@@ -26,9 +28,9 @@ export function BeforeAfterSlider({
     <div className={`relative isolate select-none overflow-hidden rounded-xl bg-ep-navy focus-within:ring-2 focus-within:ring-inset focus-within:ring-white ${className}`}>
       {/* Studio portfolios also accept externally hosted images. */}
       {/* eslint-disable @next/next/no-img-element */}
-      <img src={afterSrc} alt={afterAlt} loading="lazy" draggable={false}
+      <img src={afterSrc} alt={afterAlt} loading={priority ? "eager" : "lazy"} draggable={false}
         className="block h-full w-full object-cover" />
-      <img src={beforeSrc} alt={beforeAlt} loading="lazy" draggable={false}
+      <img src={beforeSrc} alt={beforeAlt} loading={priority ? "eager" : "lazy"} draggable={false}
         className="absolute inset-0 h-full w-full object-cover"
         style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }} />
       {/* eslint-enable @next/next/no-img-element */}

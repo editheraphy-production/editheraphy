@@ -22,7 +22,7 @@ type DemoState =
   | { phase: "idle" }
   | { phase: "submitting" }
   | { phase: "processing"; id: string }
-  | { phase: "ready"; beforeUrl: string; afterUrl: string }
+  | { phase: "ready"; simulated?: boolean; beforeUrl: string; afterUrl: string }
   | { phase: "error"; message: string }
   | { phase: "quota" }
   | { phase: "unavailable" };
@@ -30,7 +30,7 @@ type DemoState =
 const POLL_INTERVAL_MS = 2500;
 const MAX_POLL_MS = 120_000;
 
-export function TryTheEditor() {
+export function TryTheEditor({ testMode }: { testMode: boolean }) {
   const [state, setState] = useState<DemoState>({ phase: "idle" });
   const [preset, setPreset] = useState<AiEditPreset>("standard");
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -147,6 +147,7 @@ export function TryTheEditor() {
           phase: "ready",
           beforeUrl: json.beforeUrl,
           afterUrl: json.afterUrl,
+          simulated: json.simulated === true,
         });
         return;
       }
@@ -170,18 +171,17 @@ export function TryTheEditor() {
   return (
     <section
       id="try-the-editor"
-      aria-labelledby="ai-editor-title"
+      aria-label="AI demo and waitlist"
       className="scroll-mt-20 bg-ep-surface px-4 py-16 sm:px-6 sm:py-24"
     >
-      <AiEditorLaunch />
-      <div className="mx-auto mt-14 max-w-[720px]">
+      <div className="mx-auto mb-14 max-w-[720px]">
         <ScrollReveal>
           <div style={{ textAlign: "center", marginBottom: "48px" }}>
             <p
               className="ep-label"
               style={{ justifyContent: "center", marginBottom: "16px" }}
             >
-              Live demo
+              AI photo demo
             </p>
             <h2
               style={{
@@ -194,7 +194,7 @@ export function TryTheEditor() {
                 marginBottom: "16px",
               }}
             >
-              Try the current photo demo{" "}
+              Try a sky or twilight edit{" "}
               <span
                 style={{
                   display: "inline-block",
@@ -209,7 +209,7 @@ export function TryTheEditor() {
                   padding: "4px 10px",
                 }}
               >
-                Beta
+                {testMode ? "Test mode" : "Beta"}
               </span>
             </h2>
             <p
@@ -221,10 +221,9 @@ export function TryTheEditor() {
                 margin: "0 auto",
               }}
             >
-              Upload one photo. Watch our AI editor transform it in seconds — no
-              account, no payment. AI editing is in active development: it
-              assists our editing teams, and a human editor always finishes
-              every paid order.
+              {testMode
+                ? "This test uses a simulated result. It does not run an AI edit."
+                : "Upload one photo to try the beta. This preview is separate from a partner studio’s sample edit. No account or payment required."}
             </p>
           </div>
         </ScrollReveal>
@@ -305,10 +304,12 @@ export function TryTheEditor() {
                       margin: 0,
                     }}
                   >
-                    That&apos;s the same editing your real listings would get.
+                    {testMode || state.simulated
+                      ? "Test preview only. This simulation did not run an AI edit."
+                      : "This beta preview may differ from a studio’s finished edit."}
                   </p>
                   <Link href="/order" className="btn-primary">
-                    Order this edit for your full shoot
+                    Order studio editing
                     <ArrowRight size={16} />
                   </Link>
                   <SampleJourneyLink
@@ -353,7 +354,7 @@ export function TryTheEditor() {
 
             {state.phase === "unavailable" && (
               <DemoMessageState
-                heading="The live demo is temporarily unavailable"
+                heading="The beta demo is temporarily unavailable"
                 message={SAMPLE_OFFER}
                 ctaLabel="Request a free sample"
                 ctaHref="/samples/request#request"
@@ -364,6 +365,7 @@ export function TryTheEditor() {
           </div>
         </ScrollReveal>
       </div>
+      <AiEditorLaunch />
     </section>
   );
 }
@@ -429,7 +431,7 @@ function DemoProcessingState() {
           margin: 0,
         }}
       >
-        Editing your photo… typically 15–30 seconds
+        Processing your preview…
       </p>
       <p
         style={{
@@ -439,7 +441,7 @@ function DemoProcessingState() {
           margin: 0,
         }}
       >
-        Real AI editing takes a little time — worth the wait.
+        Keep this page open while we prepare your preview.
       </p>
     </div>
   );
