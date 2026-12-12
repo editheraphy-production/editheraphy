@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ExternalLink } from "lucide-react";
@@ -13,6 +14,7 @@ type Application = {
   email: string;
   phone: string | null;
   portfolio_link: string;
+  logo_url: string | null;
   message: string | null;
   status: "pending" | "approved" | "rejected";
   reviewed_at: string | null;
@@ -180,6 +182,7 @@ function ApplicationCard({ application, onPasscode }: {
         </div>
       </dl>
 
+      {application.logo_url && <Image unoptimized src={application.logo_url} alt="" width={64} height={64} className="size-16 rounded-lg object-contain" />}
       {application.message && (
         <p className="mt-4 rounded-lg bg-gray-50 p-3 text-sm text-gray-700">
           {application.message}

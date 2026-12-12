@@ -13,7 +13,7 @@ export const PartnerApplySchema = z.object({
     .refine((value) => /^https?:\/\//i.test(value) && isHttpUrl(value), "Enter a portfolio URL starting with http:// or https://."),
   teamSize: z.enum(["solo", "2to5", "6to15", "gt15"], "Choose a team size."),
   experienceYears: z.enum(["lt1", "1to3", "3to5", "gt5"], "Choose your experience."),
-  message: z.string().trim().min(20, "Describe your specialties and availability in at least 20 characters.").max(1500),
+  message: z.string().trim().max(1500).optional(),
 });
 
 export type PartnerApplyInput = z.infer<typeof PartnerApplySchema>;

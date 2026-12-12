@@ -29,6 +29,7 @@ type ApplicationRow = {
   portfolio_link: string;
   team_size: string;
   experience_years: string;
+  logo_url: string | null;
   message: string | null;
   status: "pending" | "approved" | "rejected";
   reviewed_at: string | null;
@@ -62,7 +63,7 @@ export default async function AdminApplicationsPage({
     const db = createServiceClient();
     let query = db
       .from("edi_partner_applications")
-      .select("id, created_at, team_name, contact_name, email, phone, portfolio_link, team_size, experience_years, message, status, reviewed_at, review_note, edi_partner_teams(display_name, bio)", { count: "exact" });
+      .select("id, created_at, team_name, contact_name, email, phone, portfolio_link, team_size, experience_years, logo_url, message, status, reviewed_at, review_note, edi_partner_teams(display_name, bio)", { count: "exact" });
     if (status.value !== "all") query = query.eq("status", status.value);
     const [result, teamResult] = await Promise.all([
       query.order("created_at", { ascending: false }).order("id", { ascending: false })

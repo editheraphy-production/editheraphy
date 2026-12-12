@@ -1,3 +1,4 @@
+import { StudioRefresh } from "@/components/partners/StudioRefresh";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, Images, Send, UserCheck } from "lucide-react";
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
   description: "Compare real estate editing studios, explore their portfolios, and try a free edit on your own listing photos before choosing a team.",
 };
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 const steps = [
   {
@@ -63,6 +64,7 @@ export default async function EditorsPage() {
 
   return (
     <MarketingShell contentClassName="min-h-screen bg-ep-mint pt-16 pb-24 md:pb-12">
+      <StudioRefresh />
       <section aria-labelledby="editors-title" className="border-b border-ep-border bg-gradient-to-br from-ep-mint via-white to-ep-blue-50">
         <div className="mx-auto grid max-w-6xl items-center gap-8 px-5 py-10 sm:px-8 sm:py-14 lg:grid-cols-[1fr_1.05fr] lg:gap-12">
           <div>
