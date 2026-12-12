@@ -1,3 +1,4 @@
+import { StudioSampleAction } from "@/components/samples/StudioSampleAction";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -17,9 +18,8 @@ export function PublishedStudioCard({ team, detail = false }: { team: PublicStud
         {team.specialties.map((specialty: string) => <li key={specialty} className="rounded-full border border-ep-border px-3 py-1 text-xs">{specialty}</li>)}
       </ul>}
       <div className="flex flex-wrap items-center gap-3">
-        {team.acceptsSamples && <Link href={`/samples/request?team=${encodeURIComponent(team.slug)}#request`} className="btn-primary inline-flex">Request a free sample</Link>}
+        <StudioSampleAction studio={team} name={team.display_name} />
         {!detail && <Link href={`/editors/${encodeURIComponent(team.slug)}`} className="btn-outline inline-flex items-center gap-2">View studio <ArrowRight size={16} aria-hidden="true" /></Link>}
-        {detail && !team.acceptsSamples && <Link href="/samples/request" className="btn-outline inline-flex">Find an available studio</Link>}
       </div>
     </article>
   );

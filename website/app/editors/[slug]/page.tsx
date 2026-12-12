@@ -49,8 +49,8 @@ async function loadPreview(id: string | undefined) {
 export default async function StudioPage({ params }: PageProps) {
   const { slug } = await params;
   const team = PARTNER_TEAMS.find((studio) => studio.slug === slug);
+  const [published] = await publicStudios(slug);
   if (!team) {
-    const published = (await publicStudios(slug))[0];
     if (!published) notFound();
     return <MarketingPage title={published.display_name} backHref="/editors" backLabel="All editing teams">
       <PublishedStudioCard team={published} detail />
@@ -62,7 +62,7 @@ export default async function StudioPage({ params }: PageProps) {
 
   return (
     <MarketingPage title={team.name} backHref="/editors" backLabel="All editing teams">
-      <PartnerTeamCard team={team} variant={team.featured ? "spotlight" : "default"} />
+      <PartnerTeamCard team={team} studio={published} variant={team.featured ? "spotlight" : "default"} />
 
       {(preview || folder) && (
         <section aria-labelledby="studio-portfolio-title" className="mt-10">
