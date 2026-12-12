@@ -1,7 +1,13 @@
 "use client";
 
+import { getCountries, getCountryCallingCode, parsePhoneNumberFromString, type CountryCode } from "libphonenumber-js/min";
 import { useState, type FormEvent } from "react";
 import { EXPERIENCE_LABELS, PartnerApplySchema, TEAM_SIZE_LABELS } from "@/lib/validations/partner";
+
+const regions = new Intl.DisplayNames(["en"], { type: "region" });
+const countries = getCountries().map(code => ({
+  code, name: regions.of(code) ?? code, dial: getCountryCallingCode(code),
+})).sort((a, b) => a.name.localeCompare(b.name, "en"));
 
 const portfolioOptions = {
   drive: { label: "Google Drive", placeholder: "https://drive.google.com/…" },
@@ -12,7 +18,6 @@ const fields = [
   { name: "teamName", label: "Editor / studio name", autoComplete: "organization", maxLength: 100 },
   { name: "contactName", label: "Contact person", autoComplete: "name", maxLength: 100 },
   { name: "email", label: "Email", type: "email", autoComplete: "email", maxLength: 254 },
-  { name: "phone", label: "Phone / WhatsApp", type: "tel", autoComplete: "tel", maxLength: 30, placeholder: "+91 …" },
 ];
 const selection = [
   { name: "teamSize", label: "Team size", options: TEAM_SIZE_LABELS },
@@ -32,7 +37,12 @@ export function PartnerJoinForm() {
     event.preventDefault();
     if (status === "loading") return;
     const form = event.currentTarget;
-    const parsed = PartnerApplySchema.safeParse(Object.fromEntries(new FormData(form)));
+    const body = new FormData(form);
+    const country = body.get("country") as CountryCode;
+    const number = String(body.get("phone")).trim();
+    const phone = parsePhoneNumberFromString(number, { defaultCountry: country, extract: false });
+    body.set("phone", phone?.number ?? (number.startsWith("+") ? number : "+" + getCountryCallingCode(country) + number));
+    const parsed = PartnerApplySchema.safeParse(Object.fromEntries(body));
     setFailure("");
     if (!parsed.success) {
       const next = parsed.error.flatten().fieldErrors;
@@ -45,7 +55,7 @@ export function PartnerJoinForm() {
     setStatus("loading");
     try {
       const response = await fetch("/api/partners/apply", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(parsed.data),
+        method: "POST", body,
       });
       if (!response.ok) {
         const body = await response.json().catch(() => null);
@@ -82,6 +92,22 @@ export function PartnerJoinForm() {
           <input id={`pj-${name}`} name={name} className={input} required {...props} {...validation(name)} />
           {fieldError(name)}
         </div>)}
+        <div>
+          <label className={label} htmlFor="pj-phone">Phone / WhatsApp</label>
+          <div className="flex gap-2">
+            <select aria-label="Country calling code" name="country" defaultValue="IN" className={input + " max-w-[48%]"}>
+              {countries.map(({ code, name, dial }) => <option key={code} value={code}>+{dial} {name}</option>)}
+            </select>
+            <input id="pj-phone" name="phone" className={input + " min-w-0"} type="tel" autoComplete="tel-national" maxLength={30} required {...validation("phone")} />
+          </div>
+          {fieldError("phone")}
+        </div>
+      </div>
+      <div>
+        <label className={label} htmlFor="pj-logo">Studio logo (optional)</label>
+        <input id="pj-logo" name="logo" type="file" className={input} accept="image/png,image/jpeg,image/webp" {...validation("logo")} />
+        <p className="mt-1 text-sm text-ep-muted">PNG, JPEG or WebP up to 2 MB. Shown publicly after approval.</p>
+        {fieldError("logo")}
       </div>
       <div>
         <label className={label} htmlFor="pj-source">Portfolio source</label>
@@ -105,8 +131,8 @@ export function PartnerJoinForm() {
         </div>)}
       </div>
       <div>
-        <label className={label} htmlFor="pj-message">Specialties and availability</label>
-        <textarea id="pj-message" name="message" required rows={3} minLength={20} maxLength={1500}
+        <label className={label} htmlFor="pj-message">Specialties and availability (optional)</label>
+        <textarea id="pj-message" name="message" rows={3} maxLength={1500}
           placeholder="Describe your services and when you’re available." className={input} {...validation("message")} />
         {fieldError("message")}
       </div>

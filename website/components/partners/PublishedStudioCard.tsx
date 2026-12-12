@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { PublicStudio } from "@/lib/public-studios";
@@ -7,6 +8,7 @@ export function PublishedStudioCard({ team, detail = false }: { team: PublicStud
   return (
     <article className="space-y-4 rounded-3xl border border-ep-border bg-white p-6 shadow-sm">
       <div className="flex flex-wrap items-center gap-3">
+        {team.logo_url && <Image unoptimized src={team.logo_url} alt="" width={64} height={64} className="size-16 rounded-lg object-contain" />}
         {!detail && <h3 className="text-xl font-bold text-ep-navy">{team.display_name}</h3>}
         <span className="rounded-full bg-ep-surface px-3 py-1 text-xs font-semibold text-ep-navy">{STUDIO_AVAILABILITY[team.availability]}</span>
       </div>

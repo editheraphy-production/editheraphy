@@ -12,7 +12,7 @@ import { createServiceClient } from "@/lib/supabase-server";
 
 type PageProps = { params: Promise<{ slug: string }> };
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return PARTNER_TEAMS.map(({ slug }) => ({ slug }));

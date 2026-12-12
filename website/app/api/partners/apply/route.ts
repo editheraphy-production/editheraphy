@@ -1,3 +1,4 @@
+import sharp from "sharp";
 import { BUSINESS_EMAIL } from "@/lib/business-contact";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -21,8 +22,27 @@ function escapeHtml(s: string): string {
 
 export async function POST(req: Request) {
   try {
-    const body = await req.json().catch(() => null);
+    const form = req.headers.get("content-type")?.startsWith("multipart/form-data")
+      ? await req.formData() : null;
+    const body = form ? Object.fromEntries(form) : await req.json().catch(() => null);
     const data = PartnerApplySchema.parse(body);
+
+    const logo = form?.get("logo");
+    let logoUrl: string | null = null;
+    if (logo instanceof File && logo.size) {
+      try {
+        if (logo.size > 2 * 1024 * 1024) throw new Error("Logo too large");
+        const image = sharp(Buffer.from(await logo.arrayBuffer()), { limitInputPixels: 16000000 });
+        const { format } = await image.metadata();
+        if (!["png", "jpeg", "webp"].includes(format)) throw new Error("Invalid format");
+        const thumbnail = await image.rotate().resize(192, 192, { fit: "inside", withoutEnlargement: true })
+          .webp({ quality: 85 }).toBuffer();
+        logoUrl = "data:image/webp;base64," + thumbnail.toString("base64");
+      } catch {
+        const error = "Choose a valid PNG, JPEG or WebP logo up to 2 MB and 16 megapixels.";
+        return NextResponse.json({ error, fields: { logo: [error] } }, { status: 400 });
+      }
+    }
 
     const db = createServiceClient();
     const { error: insertError } = await db
@@ -35,7 +55,8 @@ export async function POST(req: Request) {
         portfolio_link: data.portfolioLink,
         team_size: data.teamSize,
         experience_years: data.experienceYears,
-        message: data.message ?? null,
+        message: data.message || null,
+        logo_url: logoUrl,
       });
 
     // 23505 = unique_violation on the open-application-per-email index.
