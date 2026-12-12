@@ -16,6 +16,11 @@ Use separate project credentials for local or preview tests.
   development or Preview database applied the same SQL under the original
   versions `20261211160638` and `20261211200549`, reconcile its migration
   history before applying migrations again.
+- The AI Editor waitlist and editor onboarding migrations are recorded in
+  production as `20261212002220` and `20261212002230`. If a development or
+  Preview database applied the same SQL as `20261211230703` and
+  `20261211233342`, reconcile that database’s migration history before
+  applying migrations again.
 - Browser roles can access only the portal rows and columns used by their
   account. Orders, applications, messages and payment processing go through
   the website's server routes. Workset and working-asset buckets are private.
