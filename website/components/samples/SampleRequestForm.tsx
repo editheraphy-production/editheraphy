@@ -18,7 +18,7 @@ interface TeamOption {
 
 interface SampleRequestFormProps {
   teams: TeamOption[];
-  defaultTeam?: string;
+  defaultTeam: string;
 }
 
 const ATTRIBUTION_KEYS = [
@@ -49,11 +49,8 @@ export function SampleRequestForm({
   teams,
   defaultTeam,
 }: SampleRequestFormProps) {
-  const [team, setTeam] = useState(
-    defaultTeam && teams.some((t) => t.slug === defaultTeam)
-      ? defaultTeam
-      : "match",
-  );
+  const [team, setTeam] = useState(defaultTeam);
+  const [unavailable, setUnavailable] = useState<string[]>([]);
   const [services, setServices] = useState<SampleService[]>(["hdr_blend"]);
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [error, setError] = useState("");
@@ -67,6 +64,7 @@ export function SampleRequestForm({
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (!team) return setError("Choose a studio or select Help me find a team.");
     setError("");
     const fd = new FormData(e.currentTarget);
     const params = new URLSearchParams(window.location.search);
@@ -99,7 +97,10 @@ export function SampleRequestForm({
         error?: string;
         trackUrl?: string;
       };
-      if (res.status === 409) setTeam("match");
+      if (res.status === 409) {
+        setUnavailable((slugs) => [...slugs, team]);
+        setTeam("");
+      }
       if (!res.ok) throw new Error(json.error ?? "Something went wrong");
       setTrackUrl(json.trackUrl ?? null);
       setState("sent");
@@ -144,9 +145,9 @@ export function SampleRequestForm({
           {[
             {
               slug: "match",
-              name: "Match me",
+              name: "Help me find a team",
             },
-            ...teams,
+            ...teams.filter(({ slug }) => !unavailable.includes(slug)),
           ].map((t) => (
             <label
               key={t.slug}
@@ -158,6 +159,8 @@ export function SampleRequestForm({
             >
               <input
                 type="radio"
+                required
+                disabled={state === "sending"}
                 name="team"
                 value={t.slug}
                 checked={team === t.slug}

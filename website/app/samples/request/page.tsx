@@ -1,9 +1,9 @@
+import { initialSampleChoice } from "@/lib/sample-choice";
 import type { Metadata } from "next";
 import { EyeOff, Send, UserCheck, MessagesSquare } from "lucide-react";
 import { MarketingPage } from "@/components/layout/MarketingPage";
 import { SampleRequestForm } from "@/components/samples/SampleRequestForm";
-import { createServiceClient } from "@/lib/supabase-server";
-import { sampleStudios } from "@/lib/sample-studios";
+import { publicStudios } from "@/lib/public-studios";
 import { SITE_URL } from "@/lib/site-url";
 
 export const metadata: Metadata = {
@@ -58,7 +58,7 @@ const FAQS = [
   },
   {
     q: "What if my chosen studio is busy?",
-    a: "Editheraphy routes your sample to a vetted backup studio and tells you before you approve anything.",
+    a: "We record your preference. The owner confirms availability and handles assignment.",
   },
 ];
 
@@ -68,15 +68,10 @@ export default async function SampleRequestPage({
   searchParams: Promise<{ team?: string }>;
 }) {
   const { team } = await searchParams;
-  let teams: { slug: string; name: string }[] = [];
-  try {
-    const { data, error } = await sampleStudios(createServiceClient(), true).order("display_name");
-    if (error) throw error;
-    teams = data.map(({ slug, display_name }) => ({ slug, name: display_name }));
-  } catch (error) {
-    console.error("[samples] Could not list studios", error);
-  }
-  const defaultTeam = typeof team === "string" && teams.some(({ slug }) => slug === team) ? team : undefined;
+  const teams = (await publicStudios())
+    .filter((studio) => studio.acceptsSamples)
+    .map(({ slug, display_name }) => ({ slug, name: display_name }));
+  const defaultTeam = initialSampleChoice(team, teams);
 
   const jsonLd = [
     {
@@ -143,10 +138,10 @@ export default async function SampleRequestPage({
           We’ll confirm studio availability after you submit.
         </p>
         <div className="mt-8">
-          {typeof team === "string" && team !== "match" && !defaultTeam && (
-            <p className="mb-4 text-sm text-ep-muted">This studio is currently unavailable for samples. Choose another studio or select Match me.</p>
+          {!defaultTeam && (
+            <p className="mb-4 text-sm text-ep-muted">This studio is currently unavailable for samples. Choose another studio or select Help me find a team.</p>
           )}
-          <SampleRequestForm teams={teams} defaultTeam={defaultTeam} />
+          <SampleRequestForm key={defaultTeam} teams={teams} defaultTeam={defaultTeam} />
         </div>
       </section>
 

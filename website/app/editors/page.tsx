@@ -114,7 +114,7 @@ export default async function EditorsPage() {
         </section>
 
         <div className="mt-12 sm:mt-16">
-          <StudioPortfolios items={previews} showSampleAction />
+          <StudioPortfolios items={previews} studios={approved} />
           {studios.length > 0 && <section className="mt-8" aria-labelledby="approved-studios">
             <h2 id="approved-studios" className="mb-4 text-xl font-bold text-ep-navy">More editing teams</h2>
             <div className="grid gap-5 md:grid-cols-2">

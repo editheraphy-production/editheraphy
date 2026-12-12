@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { countRollingWindow, resolveClientIp } from "@/lib/request-quota";
 import { createServiceClient, getSessionUser } from "@/lib/supabase-server";
 import { hashClientIp, isDemoIpSaltConfigured } from "@/lib/rate-limit";
-import { sampleStudios } from "@/lib/sample-studios";
+import { loadPublicStudios } from "@/lib/public-studios";
 import {
   redactContactDetails,
   SampleRequestSchema,
@@ -99,15 +99,16 @@ export async function POST(req: Request) {
 
   let requestedTeam: { id: string; display_name: string } | null = null;
   if (input.team !== "match") {
-    const { data, error } = await sampleStudios(db, true).eq("slug", input.team).maybeSingle();
-    if (error) {
-      console.error("[samples/request] studio lookup failed:", error.code);
+    try {
+      const [studio] = await loadPublicStudios(db, input.team);
+      if (!studio?.acceptsSamples) {
+        return NextResponse.json({ error: "That studio is no longer available. Choose another studio or select Help me find a team." }, { status: 409 });
+      }
+      requestedTeam = studio;
+    } catch (error) {
+      console.error("[samples/request] studio lookup failed:", error);
       return NextResponse.json({ error: "Could not check studio availability. Please try again." }, { status: 503 });
     }
-    if (!data) {
-      return NextResponse.json({ error: "That studio is no longer available. Choose another studio or submit with Match me." }, { status: 409 });
-    }
-    requestedTeam = data;
   }
 
   const attribution = Object.fromEntries(

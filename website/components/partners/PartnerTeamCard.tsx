@@ -1,3 +1,5 @@
+import { StudioSampleAction } from "@/components/samples/StudioSampleAction";
+import type { PublicStudio } from "@/lib/public-studios";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -14,6 +16,7 @@ import type { PartnerTeam } from "@/lib/partners";
 
 interface PartnerTeamCardProps {
   team: PartnerTeam;
+  studio?: PublicStudio;
   variant?: "default" | "spotlight";
   linkToProfile?: boolean;
 }
@@ -124,19 +127,6 @@ function SpecialtyTags({ team }: { team: PartnerTeam }) {
   );
 }
 
-function SampleCta({ team }: { team: PartnerTeam }) {
-  return (
-    <Link
-      href={`/samples/request?team=${team.slug}#request`}
-      className="btn-primary inline-flex cursor-pointer"
-      data-cta="sample_request_team"
-      data-team={team.slug}
-    >
-      Get a free sample from {team.name}
-    </Link>
-  );
-}
-
 const PRIVACY_NOTE = (
   <p className="text-xs text-ep-muted">
     Client names are never published — we protect our photographers&apos;
@@ -146,6 +136,7 @@ const PRIVACY_NOTE = (
 
 export function PartnerTeamCard({
   team,
+  studio,
   variant = "default",
   linkToProfile = false,
 }: PartnerTeamCardProps) {
@@ -200,7 +191,7 @@ export function PartnerTeamCard({
             </p>
             <SpecialtyTags team={team} />
             <div>
-              <SampleCta team={team} />
+              <StudioSampleAction studio={studio} name={team.name} />
             </div>
             {PRIVACY_NOTE}
           </div>
@@ -242,7 +233,7 @@ export function PartnerTeamCard({
       )}
 
       <div className="mt-auto space-y-4 pt-5">
-        <SampleCta team={team} />
+        <StudioSampleAction studio={studio} name={team.name} />
         {PRIVACY_NOTE}
       </div>
     </article>

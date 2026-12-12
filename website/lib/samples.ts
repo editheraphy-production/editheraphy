@@ -154,7 +154,7 @@ export const SampleRequestSchema = z.object({
     .max(SAMPLE_SERVICES.length),
   styleNotes: optionalText(2000),
   // Active team slug, or "match" to let Editheraphy pick.
-  team: z.string().trim().min(1).max(80).default("match"),
+  team: z.string().trim().min(1).max(80),
   attribution: z
     .record(z.string().max(40), z.string().max(200))
     .optional()
