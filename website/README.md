@@ -102,7 +102,7 @@ confirmation and ordinary password reset use Supabase Auth's SMTP and
 templates. Store deployment secrets in Vercel and SMTP settings in Supabase.
 
 Before releasing the updated approvals and assignment flows, apply the
-[editor onboarding migration](../database/supabase/migrations/20261211233342_editor_onboarding_and_availability.sql).
+[editor onboarding migration](../database/supabase/migrations/20261212002230_editor_onboarding_and_availability.sql).
 Approval publishes the team and produces a one-time setup passcode. The editor
 verifies their application email first, then enters the passcode and sets a
 password. The passcode expires after 24 hours and allows five incorrect
@@ -136,7 +136,7 @@ preview is configured, it displays the studio logo and specialties.
 
 ## AI Editor early access
 
-Apply the [AI Editor waitlist migration](../database/supabase/migrations/20261211230703_ai_editor_waitlist.sql)
+Apply the [AI Editor waitlist migration](../database/supabase/migrations/20261212002220_ai_editor_waitlist.sql)
 to the target Supabase database before releasing the form. The form stores
 one entry per email in `edi_ai_editor_waitlist`, using the existing
 server-side Supabase credentials. The table is available in Supabase Table
