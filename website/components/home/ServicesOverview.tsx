@@ -25,7 +25,7 @@ export const ServicesOverview: FC = () => (
         Every service your listings need
       </h2>
       <p className="text-gray-500 text-center mb-12 max-w-xl mx-auto">
-        Professional edits delivered in 24 hours. Pay per image or save more
+        Confirm timing for your shoot. Pay per image or save more
         with a monthly plan.
       </p>
 

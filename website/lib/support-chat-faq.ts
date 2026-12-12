@@ -5,7 +5,7 @@ export const EDITHERAPHY_SUPPORT_FAQ = `# Editheraphy Productions — Support FA
 ## How listing images should be edited
 
 **Q: How should real estate photos be edited for MLS listings?**
-A: Aim for **bright, true-to-life interiors**, straight vertical lines, balanced windows (HDR or bracket blending), clean skies, and clutter-free rooms. Avoid over-saturation or fake-looking twilight. We deliver MLS-ready sizes per your workflow — you remain responsible for local disclosure rules.
+A: Aim for **bright, true-to-life interiors**, straight vertical lines, balanced windows (HDR or bracket blending), clean skies, and clutter-free rooms. Avoid over-saturation or fake-looking twilight. Share your listing system’s size requirements and check local disclosure rules.
 
 **Q: What services do you offer?**
 A: HDR blending, sky replacement, lawn greening, twilight conversion, virtual staging, object removal, and floor plans — all tuned for **listing marketing**, not artistic portfolios.
@@ -22,7 +22,7 @@ A: Standard target is **24 hours** from when we receive editable files (RAW, bra
 ## Saving time, money & building trust
 
 **Q: How does Editheraphy save me time?**
-A: You shoot; we edit overnight. No hiring, training, or managing in-house editors. Consistent style across every listing frees you to book more shoots.
+A: We edit your photos on an agreed schedule. No hiring, training, or managing in-house editors. Consistent style across every listing frees you to book more shoots.
 
 **Q: How does outsourcing save money vs DIY?**
 A: You avoid software subscriptions, hardware upgrades, and hours per shoot. You can order per image or ask for a quote for recurring shoots.

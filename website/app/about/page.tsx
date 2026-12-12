@@ -8,24 +8,24 @@ import { Clock, ShieldCheck, Users } from "lucide-react";
 export const metadata: Metadata = {
   title: "About — Editheraphy Productions",
   description:
-    "Managed real estate photo editing for US photographers — India-based team, 24-hour MLS-ready delivery.",
+    "Managed real estate photo editing for US photographers — compare partner studios and try a sample.",
 };
 
 const values = [
   {
     icon: Users,
     title: "Dedicated editor team",
-    body: "You work with a consistent India-based editing team managed by Editheraphy — not a freelancer marketplace. We learn your style and property types over time.",
+    body: "You choose a partner studio. Editheraphy coordinates editing, quality checks and delivery.",
   },
   {
     icon: Clock,
-    title: "Overnight by design",
-    body: "Upload before bed (US evening). Our editors work through the Indian morning. Download MLS-ready files before your next shoot day.",
+    title: "Plan your delivery",
+    body: "Share your deadline, file count and editing requirements so we can confirm timing.",
   },
   {
     icon: ShieldCheck,
-    title: "MLS-ready is the baseline",
-    body: "Every delivery is sized, compressed, and colour-graded to MLS specs — ready to upload to the listing without a second pass.",
+    title: "Listing requirements",
+    body: "Send your listing system’s image specifications. Check your local rules for edits and disclosures before publishing.",
   },
 ];
 
@@ -38,11 +38,7 @@ export default function AboutPage() {
     >
       <div className="prose prose-slate max-w-none">
         <p className="text-base leading-relaxed text-ep-muted">
-          Real estate photography is a volume game. The more shoots you book,
-          the more editing piles up — and editing is what caps your income. We
-          built Editheraphy as a structured managed service: transparent
-          per-image pricing, a 24-hour SLA, and overnight turnaround that uses
-          the India–US timezone gap in your favour.
+          Compare portfolios, try an edit on your own photos and share your style preferences with the studio you choose.
         </p>
       </div>
 

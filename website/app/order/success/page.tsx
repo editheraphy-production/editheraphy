@@ -8,8 +8,8 @@ export const metadata: Metadata = { title: "Order Confirmed" };
 
 const NEXT_STEPS = [
   "We download your files from the link you shared.",
-  "Our editors work overnight (IST) on your listing.",
-  "You receive an email with your MLS-ready download link.",
+  "Our editors work on your listing.",
+  "You receive an email with your download link.",
 ] as const;
 
 export default async function OrderSuccessPage({

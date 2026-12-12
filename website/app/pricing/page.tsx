@@ -22,7 +22,7 @@ const payAsYouGo: ServiceType[] = [
 const options = [
   {
     name: "Pay as you go", price: hdrPrice, unit: "USD per HDR image",
-    features: ["Mix and match edits by service", "MLS-ready photo delivery", "24-hour standard photo turnaround"],
+    features: ["Mix and match edits by service", "JPEG photo delivery", "Confirm timing for each shoot"],
     href: "/order", action: "Start an order", featured: true,
   },
   {
@@ -72,7 +72,7 @@ export default function PricingPage() {
               <li key={type} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-4 sm:px-6">
                 <span className="font-semibold text-ep-navy">{SERVICE_LABELS[type]}</span>
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
-                  <span className="text-ep-muted">{type === "virtual_staging" ? "48 hr" : "24 hr"}</span>
+                  <span className="text-ep-muted">{type === "virtual_staging" ? "48 hr target" : "24 hr target"}</span>
                   <span className="font-bold text-ep-blue">{formatCents(SERVICE_PRICES_CENTS[type])} <span className="font-normal text-ep-muted">{SERVICE_UNITS[type]}</span></span>
                 </div>
               </li>
@@ -84,7 +84,7 @@ export default function PricingPage() {
           </ul>
           <div className="mt-4 flex items-start gap-3 rounded-xl border border-ep-border bg-ep-surface p-4 text-sm text-ep-navy">
             <Clock3 size={18} className="shrink-0 text-ep-blue" aria-hidden="true" />
-            <p><strong>Rush delivery</strong> adds {Math.round((RUSH_MULTIPLIER - 1) * 100)}% at checkout for a 6–8 hour turnaround.</p>
+            <p><strong>Rush delivery</strong> adds {Math.round((RUSH_MULTIPLIER - 1) * 100)}% at checkout for a 6–8 hour target. Confirm timing for your job before ordering.</p>
           </div>
         </section>
         <div className="mt-8 text-center">

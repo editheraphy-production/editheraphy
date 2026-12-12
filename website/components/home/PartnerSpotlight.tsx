@@ -15,7 +15,7 @@ export function PartnerSpotlight() {
           <div className="mx-auto max-w-2xl text-center">
             <p className="ep-label justify-center">The team behind the edits</p>
             <h2 className="mt-4 text-2xl font-extrabold tracking-tight text-ep-navy sm:text-3xl">
-              Real editing studios, not a black box
+              Meet the partner studios
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-ep-muted">
               Your listings are finished by a dedicated partner studio that

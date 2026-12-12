@@ -7,7 +7,6 @@ interface EditPair {
   id: string;
   service: string;
   tag: string;
-  deliveredIn: string;
   beforeImage: string;
   afterImage: string;
   beforeFallback: string;
@@ -19,7 +18,6 @@ const editPairs: EditPair[] = [
     id: "single-exposure",
     service: "Single Exposure Edit",
     tag: "Color · Exposure · Correction",
-    deliveredIn: "11 hrs",
     beforeImage: "/images/before-after/single-exposure-before.jpg",
     afterImage: "/images/before-after/single-exposure-after.jpg",
     beforeFallback: "linear-gradient(135deg, #e2e8f0 0%, #cbd5e1 100%)",
@@ -29,7 +27,6 @@ const editPairs: EditPair[] = [
     id: "sky-replacement",
     service: "Sky Replacement",
     tag: "Exterior · Sky · Drone",
-    deliveredIn: "9 hrs",
     beforeImage: "/images/before-after/sky-replacement-before.jpg",
     afterImage: "/images/before-after/sky-replacement-after.jpg",
     beforeFallback: "linear-gradient(180deg, #94a3b8 0%, #e2e8f0 100%)",
@@ -40,7 +37,6 @@ const editPairs: EditPair[] = [
     id: "twilight",
     service: "Twilight Conversion",
     tag: "Exterior · Premium · No reshoot",
-    deliveredIn: "14 hrs",
     beforeImage: "/images/before-after/twilight-before.jpg",
     afterImage: "/images/before-after/twilight-after.jpg",
     beforeFallback: "linear-gradient(180deg, #fde68a 0%, #d97706 100%)",
@@ -50,8 +46,7 @@ const editPairs: EditPair[] = [
   {
     id: "object-removal",
     service: "Object Removal",
-    tag: "Declutter · Clean · MLS-ready",
-    deliveredIn: "8 hrs",
+    tag: "Declutter · Clean",
     beforeImage: "/images/before-after/object-removal-before.jpg",
     afterImage: "/images/before-after/object-removal-after.jpg",
     beforeFallback: "linear-gradient(135deg, #e2e8f0 0%, #f1f5f9 100%)",
@@ -61,7 +56,6 @@ const editPairs: EditPair[] = [
     id: "multiple-exposure",
     service: "Multiple Exposure (HDR)",
     tag: "HDR Blend · Interior · Natural",
-    deliveredIn: "12 hrs",
     beforeImage: "/images/before-after/multiple-exposure-before.jpg",
     afterImage: "/images/before-after/multiple-exposure-after.jpg",
     beforeFallback: "linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%)",
@@ -71,7 +65,6 @@ const editPairs: EditPair[] = [
     id: "virtual-staging",
     service: "Virtual Staging",
     tag: "Empty room · Furnished · Lifestyle",
-    deliveredIn: "18 hrs",
     beforeImage: "/images/before-after/virtual-staging-before.jpg",
     afterImage: "/images/before-after/virtual-staging-after.jpg",
     beforeFallback: "linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%)",
@@ -296,22 +289,7 @@ function SliderCard({ pair }: { pair: EditPair }) {
             {pair.tag}
           </p>
         </div>
-        <span
-          style={{
-            fontFamily: "var(--font-body), DM Sans, sans-serif",
-            fontSize: "12px",
-            fontWeight: 600,
-            color: "var(--ep-blue)",
-            background: "var(--ep-blue-50)",
-            border: "1px solid var(--ep-blue-100)",
-            padding: "4px 10px",
-            borderRadius: "20px",
-            whiteSpace: "nowrap",
-            flexShrink: 0,
-          }}
-        >
-          ⏱ {pair.deliveredIn}
-        </span>
+
       </div>
     </div>
   );
@@ -354,8 +332,7 @@ export function BeforeAfterSection() {
                 margin: "0 auto",
               }}
             >
-              Real estate images edited to MLS standards — across all six
-              services.
+              Compare each original photo with the finished edit.
             </p>
           </div>
         </ScrollReveal>

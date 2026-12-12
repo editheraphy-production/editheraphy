@@ -75,7 +75,7 @@ export default async function ListingsPage() {
             Need edits for your next listing?
           </h2>
           <p className="text-white/70 mb-6">
-            Order MLS-ready photo edits or try our AI sky and twilight tools
+            Order listing photo edits or try our AI sky and twilight tools
             first.
           </p>
           <div className="flex gap-3 justify-center flex-wrap">

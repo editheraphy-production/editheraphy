@@ -6,7 +6,6 @@ import {
   MapPin,
   Globe2,
   Users,
-  Star,
   CheckCircle2,
   Instagram,
   Facebook,
@@ -100,14 +99,6 @@ function DetailList({ team }: { team: PartnerTeam }) {
         <Users size={15} className="shrink-0 text-ep-blue" aria-hidden />
         <span>{team.activeClientsBand}</span>
       </div>
-      <div className="flex items-center gap-2">
-        <Star size={15} className="shrink-0 text-ep-amber" aria-hidden />
-        <span>
-          {team.ratingStatus === "collecting"
-            ? "Collecting verified client reviews"
-            : "Rated by verified clients"}
-        </span>
-      </div>
     </dl>
   );
 }
@@ -130,7 +121,7 @@ function SpecialtyTags({ team }: { team: PartnerTeam }) {
 const PRIVACY_NOTE = (
   <p className="text-xs text-ep-muted">
     Client names are never published — we protect our photographers&apos;
-    businesses. Reviews appear only after verified, delivered orders.
+    businesses.
   </p>
 );
 

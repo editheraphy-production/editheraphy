@@ -14,7 +14,7 @@ const STEPS = [
   {
     icon: Link2,
     title: "Copy the share link",
-    detail: "Paste it in the field below — we'll download and edit overnight.",
+    detail: "Paste it in the field below — we'll access the files from there.",
   },
 ] as const;
 

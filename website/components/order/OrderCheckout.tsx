@@ -255,8 +255,8 @@ export function OrderCheckout({ paymentMode, cancelled }: { paymentMode: Payment
         <aside className="space-y-3 lg:sticky lg:top-24">
           <OrderSummary />
           <div className="space-y-2 px-1 text-xs text-ep-muted">
-            <p className="flex items-center gap-2"><Clock3 size={15} className="text-ep-teal" aria-hidden="true" /> 24-hour standard photo editing turnaround</p>
-            <p className="flex items-center gap-2"><ShieldCheck size={15} className="text-ep-teal" aria-hidden="true" /> MLS-ready output</p>
+            <p className="flex items-center gap-2"><Clock3 size={15} className="text-ep-teal" aria-hidden="true" /> Standard photo target is 24 hours after file access. Confirm deadlines for your order.</p>
+            <p className="flex items-center gap-2"><ShieldCheck size={15} className="text-ep-teal" aria-hidden="true" /> Check image and disclosure rules with your listing system.</p>
           </div>
         </aside>
       </div>
